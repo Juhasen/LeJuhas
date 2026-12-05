@@ -29,6 +29,19 @@ describe('useWallet', () => {
     expect(localStorage.getItem(KEY)).toBeNull();
   });
 
+  it('replaces unparseable stored JSON with the defaults on first load', async () => {
+    localStorage.setItem(KEY, '{not json');
+    vi.resetModules();
+    const fresh = await import('./walletStore.ts');
+    await Promise.resolve();
+    const { balance, currency } = fresh.useWallet.getState();
+    expect({ balance, currency }).toEqual({ balance: 1000, currency: 'PLN' });
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({
+      state: { balance: 1000, currency: 'PLN' },
+      version: 1,
+    });
+  });
+
   it('deposits a valid amount', () => {
     expect(useWallet.getState().deposit(100)).toBe('ok');
     expect(state().balance).toBe(1100);

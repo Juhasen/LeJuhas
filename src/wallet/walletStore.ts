@@ -73,8 +73,9 @@ export const useWallet = create<WalletState>()(
             }
           : { ...current, ...DEFAULTS },
       // Unparseable JSON throws before merge runs, so restore the defaults here.
+      // Deferred: on first load this runs inside create(), before useWallet exists.
       onRehydrateStorage: () => (_state, error) => {
-        if (error) useWallet.setState(DEFAULTS);
+        if (error) queueMicrotask(() => useWallet.setState(DEFAULTS));
       },
     },
   ),
