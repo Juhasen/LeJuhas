@@ -2,16 +2,16 @@
 
 ## Summary
 
-**Result: pass.** All five CI steps from `.github/workflows/ci.yml` exit 0 locally (9/9 Vitest tests pass). The production preview (`:4173`) and dev server (`:5173`) both return 200 and render the shell. Every `playwright-cli` check from the spec's Testing Decisions passes: the top bar shows `LeJuhas`, `1 000,00 zł` and a Settings button over the Lobby, unknown game slugs and paths show "Not found", "Back to Lobby" returns to `/`, there is no horizontal scroll at 375 px (nor at 320 px), and Tab reaches the title link and then the Settings button, each with a visible 2 px gold focus ring. The manual doc checks also pass for `GLOSSARY.md`, the ADR and the CI trigger. One small cosmetic issue is noted below. It does not block.
+**Result: pass.** This is a re-validation at HEAD `fcc5c1c`, which changed only `.github/workflows/ci.yml` (`actions/checkout@v5` to `@v7`) after the earlier pass at `8110504`. Every check below was run again. All five CI steps from `.github/workflows/ci.yml` exit 0 locally (9/9 Vitest tests pass). The production preview (`:4173`) and dev server (`:5173`) both return 200 and render the shell. Every `playwright-cli` check from the spec's Testing Decisions passes: the top bar shows `LeJuhas`, `1 000,00 zł` and a Settings button over the Lobby, unknown game slugs and paths show "Not found", "Back to Lobby" returns to `/`, there is no horizontal scroll at 375 px (nor at 320 px), and Tab reaches the title link and then the Settings button, each with a visible 2 px gold focus ring. The manual doc checks also pass for `GLOSSARY.md`, the ADR and the CI trigger. One small cosmetic issue is noted below. It does not block.
 
 ## Environment
 
-- Worktree: `C:/Users/Krystian/orca/workspaces/LeJuhas/deliver-2`, branch `feat/app-scaffold-shell-routing` (HEAD `8110504`).
-- Node v24.11.0, npm 11.4.1, Vitest 5.1.2, playwright-cli 0.1.24 (Chromium, session `lejuhas2`).
+- Worktree: `C:/Users/Krystian/orca/workspaces/LeJuhas/deliver-2`, branch `feat/app-scaffold-shell-routing` (HEAD `fcc5c1c`).
+- Node v24.11.0, npm 11.4.1, Vitest 5.1.2, playwright-cli 0.1.24 (Chromium, session `lejuhas2v`).
 - Production preview: `npm run preview -- --port 4173 --strictPort` (after `npm run build`), `http://localhost:4173/`.
 - Dev server: `npm run dev -- --port 5173 --strictPort`, `http://localhost:5173/`.
 - Both servers were started detached and stopped by PID at the end of the run.
-- Cluster Lock: not taken. This Delivery runs no deploy, `kubectl` or Hyper-V lab command, so the lock does not apply. The lock was held by another worktree (`RUSiW/hyperv-scripts-quality-review`) and was left untouched.
+- Cluster Lock: not taken. This Delivery runs no deploy, `kubectl` or Hyper-V lab command, so the lock does not apply. On the re-validation run the lock was still held by another worktree (`RUSiW/hyperv-scripts-quality-review`) and was left untouched.
 
 ## CI checks
 
@@ -42,7 +42,7 @@ Source: `.github/workflows/ci.yml` (job `check`; `actions/checkout` and `actions
 | 09 Console errors | `playwright-cli console` | No errors | 3 messages, 0 errors, 0 warnings (React DevTools info only) | pass |
 | 10 Glossary terms | Search `GLOSSARY.md` | Lobby, Game, Wallet, Balance, Spin, Bet, Payline defined | All 7 present | pass |
 | 11 ADR content | Read `docs/adr/0001-v1-frontend-stack.md` | Status Accepted, Context, Decision, Consequences, Alternatives; trade-offs; PixiJS upgrade path | All sections present. Status is `Accepted`. Trade-offs cover no backend (per-browser state) and plain CSS limits. PixiJS is named for #5 under its own ADR. | pass |
-| 12 CI trigger | Read `.github/workflows/ci.yml` | `on: pull_request` only | `on: pull_request` | pass |
+| 12 CI trigger | Read `.github/workflows/ci.yml` | `on: pull_request` only | `on: pull_request`; checkout step is `actions/checkout@v7` | pass |
 | Mobile (Maestro) | n/a | n/a | n/a | n/a (not selected) |
 | Hyper-V lab | n/a | n/a | n/a | n/a (not selected) |
 
@@ -94,4 +94,4 @@ No API calls exist in this Delivery (there is no backend), so there are no `.htt
 
 ## Not verified
 
-- The CI run on the Delivery PR: no PR exists yet because the push is not part of this stage. The same steps pass locally.
+- The CI run on the Delivery PR: no PR exists yet because the push is not part of this stage. The same `run:` steps pass locally. The `uses:` steps, including the new `actions/checkout@v7` with SHA-256 repository support, run only in GitHub Actions and were not exercised here.
