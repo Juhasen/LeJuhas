@@ -15,3 +15,21 @@ afterEach(() => {
   useWallet.setState({ balance: DEFAULT_BALANCE, currency: DEFAULT_CURRENCY });
   localStorage.clear();
 });
+
+// jsdom lacks <dialog> behaviour: open/close and method="dialog" forms.
+if (!HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    if (!this.hasAttribute('open')) return;
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  };
+  document.addEventListener('submit', (event) => {
+    const form = event.target as HTMLFormElement;
+    if (form.getAttribute('method') !== 'dialog') return;
+    event.preventDefault();
+    form.closest('dialog')?.close();
+  });
+}

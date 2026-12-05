@@ -1,10 +1,14 @@
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import { formatBalance } from '../lib/formatBalance.ts';
-
-// #3 replaces this with the wallet store's Balance.
-const PLACEHOLDER_BALANCE = 1000;
+import { useWallet } from '../wallet/walletStore.ts';
+import { SettingsDialog } from './SettingsDialog.tsx';
 
 export function TopBar() {
+  const balance = useWallet((s) => s.balance);
+  const currency = useWallet((s) => s.currency);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
   return (
     <header className="top-bar">
       <Link to="/" className="top-bar__title">
@@ -12,9 +16,15 @@ export function TopBar() {
       </Link>
       <div className="top-bar__actions">
         <output aria-label="Balance" className="top-bar__balance">
-          {formatBalance(PLACEHOLDER_BALANCE, 'PLN')}
+          {formatBalance(balance, currency)}
         </output>
-        <button type="button" aria-label="Settings" className="icon-button">
+        <button
+          type="button"
+          aria-label="Settings"
+          aria-haspopup="dialog"
+          className="icon-button"
+          onClick={() => dialogRef.current?.showModal()}
+        >
           <svg
             aria-hidden="true"
             width="22"
@@ -31,6 +41,7 @@ export function TopBar() {
           </svg>
         </button>
       </div>
+      <SettingsDialog ref={dialogRef} />
     </header>
   );
 }
