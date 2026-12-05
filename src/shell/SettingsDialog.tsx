@@ -8,7 +8,8 @@ import {
   type DepositResult,
 } from '../wallet/walletStore.ts';
 
-const AMOUNT_ERROR = 'Enter a whole amount from 1 to 1 000 000.';
+// Non-breaking spaces keep the number on one line.
+const AMOUNT_ERROR = 'Enter a whole amount from 1 to 1 000 000.';
 const LIMIT_ERROR = 'Balance limit reached.';
 const presetLabel = new Intl.NumberFormat('pl-PL', { useGrouping: 'always' });
 

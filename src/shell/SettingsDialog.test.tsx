@@ -66,7 +66,9 @@ describe('Settings dialog', () => {
     const input = await addCustom('0');
     expect(screen.getByText(ERROR)).toBeInTheDocument();
     expect(input).toHaveAttribute('aria-invalid', 'true');
-    expect(input).toHaveAccessibleDescription(ERROR);
+    expect(input).toHaveAccessibleDescription(
+      /^Enter a whole amount from 1 to 1\s000\s000\.$/,
+    );
     expect(input).toHaveValue('0');
     expect(topBarBalance()).toBe(formatBalance(1000, 'PLN'));
   });
