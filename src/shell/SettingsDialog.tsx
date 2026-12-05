@@ -5,7 +5,6 @@ import {
   PRESET_AMOUNTS,
   parseAddAmount,
   useWallet,
-  type DepositResult,
 } from '../wallet/walletStore.ts';
 
 // Non-breaking spaces keep the number on one line.
@@ -28,28 +27,31 @@ export function SettingsDialog({
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
 
-  function succeed(message: string) {
+  function showStatus(message: string) {
     setError('');
     setStatus(message);
   }
 
   function addPreset(amount: number) {
     const result = deposit(amount);
-    if (result === 'ok') succeed(`Added ${formatBalance(amount, currency)}`);
-    else succeed(LIMIT_ERROR);
+    if (result === 'ok') showStatus(`Added ${formatBalance(amount, currency)}`);
+    else showStatus(LIMIT_ERROR);
   }
 
   function addCustom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const amount = parseAddAmount(custom);
-    const result: DepositResult = amount === null ? 'invalid' : deposit(amount);
-    if (result === 'ok') {
-      setCustom('');
-      succeed(`Added ${formatBalance(amount!, currency)}`);
+    setStatus('');
+    if (amount === null) {
+      setError(AMOUNT_ERROR);
       return;
     }
-    setStatus('');
-    setError(result === 'limit' ? LIMIT_ERROR : AMOUNT_ERROR);
+    if (deposit(amount) === 'limit') {
+      setError(LIMIT_ERROR);
+      return;
+    }
+    setCustom('');
+    showStatus(`Added ${formatBalance(amount, currency)}`);
   }
 
   function clear() {
@@ -108,7 +110,7 @@ export function SettingsDialog({
                 checked={currency === code}
                 onChange={() => {
                   setCurrency(code);
-                  succeed('');
+                  showStatus('');
                 }}
               />
               {code}
@@ -160,7 +162,7 @@ export function SettingsDialog({
           className="settings__button settings__reset"
           onClick={() => {
             reset();
-            succeed('Wallet reset');
+            showStatus('Wallet reset');
           }}
         >
           Reset wallet
