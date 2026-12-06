@@ -57,11 +57,7 @@ export function SlotMachine({
         <h1>Slot Machine</h1>
       </div>
 
-      <div
-        className="slot__grid"
-        role="group"
-        aria-label="Slot machine reels"
-      >
+      <div className="slot__grid" role="group" aria-label="Slot machine reels">
         {grid.map((row, rowIndex) =>
           row.map((symbolId, colIndex) => {
             const symbol = SYMBOL_MAP[symbolId];

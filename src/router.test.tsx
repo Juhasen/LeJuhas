@@ -26,9 +26,10 @@ describe('routes', () => {
   it('renders the Lobby with registered game cards and no Coming soon text at /', () => {
     renderAt('/');
     expect(screen.getByRole('heading', { name: 'Lobby' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'Slot Machine' }),
-    ).toHaveAttribute('href', '/games/slot-machine');
+    expect(screen.getByRole('link', { name: 'Slot Machine' })).toHaveAttribute(
+      'href',
+      '/games/slot-machine',
+    );
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
     expectTopBar();
   });
@@ -37,7 +38,7 @@ describe('routes', () => {
     renderAt('/');
     await userEvent.click(screen.getByRole('link', { name: 'Slot Machine' }));
     expect(
-      await screen.findByRole('heading', { name: 'Slot Machine' }),
+      await screen.findByRole('heading', { name: 'Slot Machine', level: 1 }),
     ).toBeInTheDocument();
     expectTopBar();
   });
@@ -45,7 +46,7 @@ describe('routes', () => {
   it('lazy-loads Slot Machine on direct navigation to /games/slot-machine', async () => {
     renderAt('/games/slot-machine');
     expect(
-      await screen.findByRole('heading', { name: 'Slot Machine' }),
+      await screen.findByRole('heading', { name: 'Slot Machine', level: 1 }),
     ).toBeInTheDocument();
     expectTopBar();
   });
