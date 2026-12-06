@@ -63,6 +63,45 @@ describe('useWallet', () => {
     expect(state().balance).toBe(MAX_BALANCE);
   });
 
+  it('withdraws a valid amount', () => {
+    expect(useWallet.getState().withdraw(50)).toBe('ok');
+    expect(state().balance).toBe(950);
+  });
+
+  it('returns insufficient when withdrawing more than balance and allows exact balance', () => {
+    expect(useWallet.getState().withdraw(1001)).toBe('insufficient');
+    expect(state()).toEqual({ balance: 1000, currency: 'PLN' });
+    expect(useWallet.getState().withdraw(1000)).toBe('ok');
+    expect(state().balance).toBe(0);
+  });
+
+  it.each([0, -5, 12.5, Number.NaN])(
+    'rejects withdraw(%s) as invalid without changing state',
+    (amount) => {
+      expect(useWallet.getState().withdraw(amount)).toBe('invalid');
+      expect(state()).toEqual({ balance: 1000, currency: 'PLN' });
+    },
+  );
+
+  it('credits a valid amount', () => {
+    expect(useWallet.getState().credit(250)).toBe('ok');
+    expect(state().balance).toBe(1250);
+  });
+
+  it('clamps credit at MAX_BALANCE and returns ok', () => {
+    useWallet.setState({ balance: MAX_BALANCE - 50 });
+    expect(useWallet.getState().credit(200)).toBe('ok');
+    expect(state().balance).toBe(MAX_BALANCE);
+  });
+
+  it.each([0, -5, 12.5, Number.NaN])(
+    'rejects credit(%s) as invalid without changing state',
+    (amount) => {
+      expect(useWallet.getState().credit(amount)).toBe('invalid');
+      expect(state()).toEqual({ balance: 1000, currency: 'PLN' });
+    },
+  );
+
   it('changes only the currency', () => {
     useWallet.getState().setCurrency('EUR');
     expect(state()).toEqual({ balance: 1000, currency: 'EUR' });

@@ -23,9 +23,31 @@ function expectTopBar() {
 }
 
 describe('routes', () => {
-  it('renders the Lobby under the top bar at /', () => {
+  it('renders the Lobby with registered game cards and no Coming soon text at /', () => {
     renderAt('/');
     expect(screen.getByRole('heading', { name: 'Lobby' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Slot Machine' })).toHaveAttribute(
+      'href',
+      '/games/slot-machine',
+    );
+    expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Slot Machine inside AppShell when clicking its Lobby card', async () => {
+    renderAt('/');
+    await userEvent.click(screen.getByRole('link', { name: 'Slot Machine' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Slot Machine', level: 1 }),
+    ).toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Slot Machine on direct navigation to /games/slot-machine', async () => {
+    renderAt('/games/slot-machine');
+    expect(
+      await screen.findByRole('heading', { name: 'Slot Machine', level: 1 }),
+    ).toBeInTheDocument();
     expectTopBar();
   });
 

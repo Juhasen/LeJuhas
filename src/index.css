@@ -354,3 +354,238 @@ main p {
     transform: none;
   }
 }
+
+/* Utilities */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Lobby game grid */
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 160ms ease;
+}
+
+.game-card:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game-card:hover {
+    border-color: var(--accent);
+  }
+}
+
+.game-card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.game-card p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.game-card__cta {
+  margin-top: 0.25rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Slot Machine */
+
+.slot {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+.slot__header {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.slot__header h1 {
+  margin: 0;
+}
+
+.slot__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.slot__cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-height: 4.5rem;
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
+  font-weight: 700;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  user-select: none;
+}
+
+.slot__status {
+  min-height: 1.5em;
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+}
+
+.slot__status--win {
+  color: var(--accent);
+}
+
+.slot__hint {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--danger);
+  text-align: center;
+}
+
+.slot__bets {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.slot__bets legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.slot__bets label {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.slot__bets label + label {
+  border-left: 0;
+}
+
+.slot__bets label:first-of-type {
+  border-radius: 8px 0 0 8px;
+}
+
+.slot__bets label:last-of-type {
+  border-radius: 0 8px 8px 0;
+}
+
+.slot__bets input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.slot__bets label:has(:checked) {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.slot__bets label:has(:focus-visible) {
+  position: relative;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.slot__spin {
+  min-height: 48px;
+  padding: 0 1.5rem;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    filter 160ms ease;
+}
+
+.slot__spin:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slot__spin:not(:disabled):hover {
+    filter: brightness(1.06);
+  }
+}
+
+.slot__spin:disabled {
+  color: var(--text-muted);
+  background: var(--surface);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card,
+  .slot__spin {
+    transition: none;
+  }
+
+  .game-card:active,
+  .slot__spin:not(:disabled):active {
+    transform: none;
+  }
+}

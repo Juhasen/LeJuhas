@@ -33,11 +33,15 @@ function isValidPersisted(
 }
 
 export type DepositResult = 'ok' | 'invalid' | 'limit';
+export type WithdrawResult = 'ok' | 'invalid' | 'insufficient';
+export type CreditResult = 'ok' | 'invalid';
 
 export interface WalletState {
   balance: number;
   currency: Currency;
   deposit(amount: number): DepositResult;
+  withdraw(amount: number): WithdrawResult;
+  credit(amount: number): CreditResult;
   setCurrency(currency: Currency): void;
   reset(): void;
 }
@@ -53,6 +57,22 @@ export const useWallet = create<WalletState>()(
         const balance = get().balance + amount;
         if (balance > MAX_BALANCE) return 'limit';
         set({ balance });
+        return 'ok';
+      },
+      withdraw(amount) {
+        if (!Number.isInteger(amount) || amount < 1) {
+          return 'invalid';
+        }
+        const current = get().balance;
+        if (amount > current) return 'insufficient';
+        set({ balance: current - amount });
+        return 'ok';
+      },
+      credit(amount) {
+        if (!Number.isInteger(amount) || amount < 1) {
+          return 'invalid';
+        }
+        set({ balance: Math.min(MAX_BALANCE, get().balance + amount) });
         return 'ok';
       },
       setCurrency: (currency) => set({ currency }),
