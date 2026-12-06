@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useOutletContext } from 'react-router';
 import { formatBalance } from '../../lib/formatBalance.ts';
+import type { AppShellContext } from '../../shell/shellContext.ts';
 import { useWallet } from '../../wallet/walletStore.ts';
 import {
   BET_PRESETS,
@@ -54,8 +55,12 @@ export interface SlotMachineProps {
 
 export function SlotMachine({
   createSpinRng = defaultCreateSpinRng,
+  onOpenSettings,
   reelDurationsMs = REEL_DURATIONS_MS,
 }: SlotMachineProps) {
+  const outletContext = useOutletContext<AppShellContext | null>();
+  const openSettings = onOpenSettings ?? outletContext?.openSettings;
+
   const balance = useWallet((s) => s.balance);
   const currency = useWallet((s) => s.currency);
   const withdraw = useWallet((s) => s.withdraw);
@@ -90,6 +95,7 @@ export function SlotMachine({
   }, [credit]);
 
   const insufficientBalance = balance < bet;
+  const showInsufficientFunds = !isSpinning && insufficientBalance;
   const winningCells = getWinningCellKeys(activeWins);
 
   function handleSpin() {
@@ -296,9 +302,21 @@ export function SlotMachine({
         )}
       </p>
 
-      <p role="status" className="slot__hint">
-        {insufficientBalance ? 'Not enough balance for this bet.' : ''}
-      </p>
+      <div className="slot__hint">
+        <span role="status" className="slot__hint-text">
+          {showInsufficientFunds ? 'Not enough balance for this bet.' : ''}
+        </span>
+        {showInsufficientFunds && (
+          <button
+            type="button"
+            className="slot__add-funds"
+            aria-haspopup="dialog"
+            onClick={() => openSettings?.()}
+          >
+            Add money
+          </button>
+        )}
+      </div>
 
       <fieldset className="slot__bets">
         <legend>Bet</legend>

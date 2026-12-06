@@ -6,9 +6,11 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, createMemoryRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatBalance } from '../../lib/formatBalance.ts';
+import { routes } from '../../router.tsx';
 import { useWallet } from '../../wallet/walletStore.ts';
 import {
   REDUCED_MOTION_SPIN_MS,
@@ -252,27 +254,95 @@ describe('SlotMachine', () => {
     expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
   });
 
-  it('disables Spin and shows insufficient-balance hint when balance < bet', async () => {
+  it('disables Spin, shows insufficient-balance prompt with Add money button, and invokes onOpenSettings', async () => {
     useWallet.setState({ balance: 5 });
+    const onOpenSettings = vi.fn();
     const user = userEvent.setup();
-    renderSlotMachine({ createSpinRng: createLosingRng });
+    renderSlotMachine({ createSpinRng: createLosingRng, onOpenSettings });
 
     // Default bet is 10 > 5
     const spinButton = screen.getByRole('button', { name: 'Spin' });
     expect(spinButton).toBeDisabled();
-    expect(
-      screen.getByText('Not enough balance for this bet.'),
-    ).toBeInTheDocument();
+    const hintText = screen.getByText('Not enough balance for this bet.');
+    expect(hintText).toHaveAttribute('role', 'status');
+    const addMoneyButton = screen.getByRole('button', { name: 'Add money' });
+    expect(addMoneyButton).toHaveAttribute('aria-haspopup', 'dialog');
+
+    await user.click(addMoneyButton);
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
 
     await user.click(spinButton);
     expect(useWallet.getState().balance).toBe(5);
 
-    // Switching to affordable bet 5 re-enables Spin and clears hint
+    // Switching to affordable bet 5 re-enables Spin and clears prompt
     await user.click(screen.getByRole('radio', { name: '5' }));
     expect(spinButton).toBeEnabled();
     expect(
       screen.queryByText('Not enough balance for this bet.'),
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Add money' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('opens Settings from Add money inside AppShell and re-enables Spin after topping up', async () => {
+    useWallet.setState({ balance: 5 });
+    const user = userEvent.setup();
+    render(
+      <RouterProvider
+        router={createMemoryRouter(routes, {
+          initialEntries: ['/games/slot-machine'],
+        })}
+      />,
+    );
+
+    const spinButton = await screen.findByRole('button', { name: 'Spin' });
+    expect(spinButton).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Add money' }));
+    const dialog = screen.getByRole('dialog', { name: 'Settings' });
+    expect(dialog).toHaveAttribute('open');
+
+    await user.click(within(dialog).getByRole('button', { name: '+500' }));
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Close settings' }),
+    );
+
+    expect(useWallet.getState().balance).toBe(505);
+    expect(spinButton).toBeEnabled();
+    expect(
+      screen.queryByText('Not enough balance for this bet.'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Add money' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('suppresses insufficient-funds prompt while spinning when balance drops to 0 until settle', () => {
+    vi.useFakeTimers();
+    useWallet.setState({ balance: 10 });
+    renderSlotMachine({ createSpinRng: createLosingRng });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    expect(useWallet.getState().balance).toBe(0);
+    expect(
+      screen.queryByText('Not enough balance for this bet.'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Add money' }),
+    ).not.toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+
+    expect(
+      screen.getByText('Not enough balance for this bet.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Add money' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Spin' })).toBeDisabled();
   });
 
   it('opens the Paytable dialog with symbol multipliers, current-bet payouts, and paylines, then closes', async () => {
