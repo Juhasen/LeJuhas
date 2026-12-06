@@ -1,13 +1,10 @@
-import { useRef } from 'react';
 import { Link } from 'react-router';
 import { formatBalance } from '../lib/formatBalance.ts';
 import { useWallet } from '../wallet/walletStore.ts';
-import { SettingsDialog } from './SettingsDialog.tsx';
 
-export function TopBar() {
+export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
   const balance = useWallet((s) => s.balance);
   const currency = useWallet((s) => s.currency);
-  const dialogRef = useRef<HTMLDialogElement>(null);
 
   return (
     <header className="top-bar">
@@ -23,7 +20,7 @@ export function TopBar() {
           aria-label="Settings"
           aria-haspopup="dialog"
           className="icon-button"
-          onClick={() => dialogRef.current?.showModal()}
+          onClick={onOpenSettings}
         >
           <svg
             aria-hidden="true"
@@ -41,7 +38,6 @@ export function TopBar() {
           </svg>
         </button>
       </div>
-      <SettingsDialog ref={dialogRef} />
     </header>
   );
 }
