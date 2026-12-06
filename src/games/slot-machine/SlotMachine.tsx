@@ -72,7 +72,8 @@ export function SlotMachine({
   const [spinCount, setSpinCount] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
   const [reelStrips, setReelStrips] = useState<
-    readonly [readonly SymbolId[], readonly SymbolId[], readonly SymbolId[]] | null
+    | readonly [readonly SymbolId[], readonly SymbolId[], readonly SymbolId[]]
+    | null
   >(null);
   const [activeWins, setActiveWins] = useState<readonly PaylineWin[]>([]);
   const [spinId, setSpinId] = useState(0);
@@ -193,7 +194,9 @@ export function SlotMachine({
                 <div
                   key={`${colIndex}-${spinId}`}
                   className={`slot__reel-strip slot__reel-strip--col-${colIndex}`}
-                  style={{ animationDuration: `${reelDurationsMs[colIndex]}ms` }}
+                  style={{
+                    animationDuration: `${reelDurationsMs[colIndex]}ms`,
+                  }}
                 >
                   {reelStrips[colIndex].map((symbolId, itemIndex) => {
                     const symbol = SYMBOL_MAP[symbolId];

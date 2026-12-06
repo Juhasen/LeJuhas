@@ -1,10 +1,4 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
@@ -12,10 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatBalance } from '../../lib/formatBalance.ts';
 import { routes } from '../../router.tsx';
 import { useWallet } from '../../wallet/walletStore.ts';
-import {
-  REDUCED_MOTION_SPIN_MS,
-  REEL_DURATIONS_MS,
-} from './reelAnimation.ts';
+import { REDUCED_MOTION_SPIN_MS, REEL_DURATIONS_MS } from './reelAnimation.ts';
 import { SlotMachine, type SlotMachineProps } from './SlotMachine.tsx';
 
 function renderSlotMachine(props: SlotMachineProps = {}) {
