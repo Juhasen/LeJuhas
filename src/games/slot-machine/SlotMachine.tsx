@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { formatBalance } from '../../lib/formatBalance.ts';
 import { useWallet } from '../../wallet/walletStore.ts';
+import { PaytableDialog } from './PaytableDialog.tsx';
 import {
   BET_PRESETS,
   DEFAULT_BET,
@@ -36,6 +37,7 @@ export function SlotMachine({
   const [grid, setGrid] = useState<Grid>(INITIAL_GRID);
   const [lastResult, setLastResult] = useState<SpinResult | null>(null);
   const [spinCount, setSpinCount] = useState(0);
+  const paytableRef = useRef<HTMLDialogElement>(null);
 
   const insufficientBalance = balance < bet;
 
@@ -54,7 +56,17 @@ export function SlotMachine({
     <section className="slot">
       <div className="slot__header">
         <Link to="/">Back to Lobby</Link>
-        <h1>Slot Machine</h1>
+        <div className="slot__header-row">
+          <h1>Slot Machine</h1>
+          <button
+            type="button"
+            className="slot__paytable-trigger"
+            aria-haspopup="dialog"
+            onClick={() => paytableRef.current?.showModal()}
+          >
+            Paytable
+          </button>
+        </div>
       </div>
 
       <div className="slot__grid" role="group" aria-label="Slot machine reels">
@@ -130,6 +142,8 @@ export function SlotMachine({
       >
         Spin
       </button>
+
+      <PaytableDialog ref={paytableRef} bet={bet} currency={currency} />
     </section>
   );
 }

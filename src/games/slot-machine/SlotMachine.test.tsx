@@ -152,4 +152,44 @@ describe('SlotMachine', () => {
       screen.queryByText('Not enough balance for this bet.'),
     ).not.toBeInTheDocument();
   });
+
+  it('opens the Paytable dialog with symbol multipliers, current-bet payouts, and paylines, then closes', async () => {
+    const user = userEvent.setup();
+    renderSlotMachine();
+
+    await user.click(screen.getByRole('radio', { name: '25' }));
+    await user.click(screen.getByRole('button', { name: 'Paytable' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Paytable' });
+    expect(dialog).toHaveAttribute('open');
+
+    const rows = within(dialog).getAllByRole('row');
+    // 1 header row + 7 symbol rows
+    expect(rows).toHaveLength(8);
+    expect(rows[1]).toHaveTextContent('Seven');
+    expect(rows[1]).toHaveTextContent('100×');
+    expect(rows[1]).toHaveTextContent(
+      formatBalance(2500, 'PLN').replace(/\s/g, ' '),
+    );
+    expect(rows[7]).toHaveTextContent('Cherry');
+    expect(rows[7]).toHaveTextContent('3×');
+    expect(rows[7]).toHaveTextContent(
+      formatBalance(75, 'PLN').replace(/\s/g, ' '),
+    );
+
+    for (const label of [
+      'Top row',
+      'Middle row',
+      'Bottom row',
+      'Diagonal ↘',
+      'Diagonal ↗',
+    ]) {
+      expect(within(dialog).getByText(label)).toBeInTheDocument();
+    }
+
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Close paytable' }),
+    );
+    expect(dialog).not.toHaveAttribute('open');
+  });
 });

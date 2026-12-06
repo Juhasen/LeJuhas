@@ -435,8 +435,42 @@ main p {
   gap: 0.25rem;
 }
 
+.slot__header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
 .slot__header h1 {
   margin: 0;
+}
+
+.slot__paytable-trigger {
+  min-height: 44px;
+  padding: 0 0.875rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 160ms ease;
+}
+
+.slot__paytable-trigger:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slot__paytable-trigger:hover {
+    border-color: var(--accent);
+  }
 }
 
 .slot__grid {
@@ -578,14 +612,177 @@ main p {
   cursor: not-allowed;
 }
 
+/* Paytable modal */
+
+.paytable {
+  width: min(28rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transform-origin: center;
+}
+
+.paytable[open] {
+  transition:
+    opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.paytable::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.paytable[open]::backdrop {
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@starting-style {
+  .paytable[open] {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  .paytable[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.paytable__panel {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.paytable__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.paytable h2,
+.paytable h3 {
+  margin: 0;
+}
+
+.paytable h2 {
+  font-size: 1.25rem;
+}
+
+.paytable h3 {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.paytable__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.paytable__table th,
+.paytable__table td {
+  padding: 0.5rem 0.375rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.paytable__table th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.paytable__table th:not(:first-child),
+.paytable__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.paytable__symbol {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.paytable__glyph {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  font-weight: 700;
+}
+
+.paytable__rules {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.paytable__lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paytable__line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  font-size: 0.8125rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.paytable__mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 0.5rem);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.paytable__mini-cell {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--border);
+  border-radius: 2px;
+}
+
+.paytable__mini-cell--active {
+  background: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .game-card,
-  .slot__spin {
+  .slot__spin,
+  .slot__paytable-trigger {
     transition: none;
   }
 
   .game-card:active,
-  .slot__spin:not(:disabled):active {
+  .slot__spin:not(:disabled):active,
+  .slot__paytable-trigger:active {
     transform: none;
+  }
+
+  .paytable[open] {
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  @starting-style {
+    .paytable[open] {
+      transform: none;
+    }
   }
 }
