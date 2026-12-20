@@ -153,3 +153,7 @@ Side Bet of half the Bet (rounded down) offered when the dealer shows an ace. It
 ## Rebet
 
 Table Game shortcut that sets the next Bet to the previous round's Bet (`Rebet`) or to twice that amount (`Rebet x2`). The player still starts the round.
+
+## Round history
+
+The append-only, capped log of every settled Spin or Round across all Games. It persists in the browser and is cleared by Reset wallet. Each entry holds the Game, the time, the Bet, the payout and a short summary. It is separate from the Balance.

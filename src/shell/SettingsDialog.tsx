@@ -6,6 +6,7 @@ import {
   parseAddAmount,
   useWallet,
 } from '../wallet/walletStore.ts';
+import { useHistory } from '../wallet/historyStore.ts';
 
 // Non-breaking spaces keep the number on one line.
 const AMOUNT_ERROR = 'Enter a whole amount from 1 to 1 000 000.';
@@ -162,6 +163,7 @@ export function SettingsDialog({
           className="settings__button settings__reset"
           onClick={() => {
             reset();
+            useHistory.getState().clear();
             showStatus('Wallet reset');
           }}
         >

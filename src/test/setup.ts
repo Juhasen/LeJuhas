@@ -7,6 +7,7 @@ import {
   DEFAULT_CURRENCY,
   useWallet,
 } from '../wallet/walletStore.ts';
+import { useHistory } from '../wallet/historyStore.ts';
 
 // Lazy-loaded views transform cold under parallel CPU load (RTP simulation).
 configure({ asyncUtilTimeout: 10_000 });
@@ -17,6 +18,7 @@ afterEach(cleanup);
 // Persist's setState writes to storage, so clear storage last.
 afterEach(() => {
   useWallet.setState({ balance: DEFAULT_BALANCE, currency: DEFAULT_CURRENCY });
+  useHistory.setState({ entries: [] });
   useMinesRound.setState({ round: null });
   localStorage.clear();
 });

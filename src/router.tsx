@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 import { GAMES } from './games/registry.ts';
 import { AppShell } from './shell/AppShell.tsx';
 import { GameLoadingFallback } from './shell/GameLoadingFallback.tsx';
+import { History } from './views/History.tsx';
 import { Lobby } from './views/Lobby.tsx';
 import { NotFound } from './views/NotFound.tsx';
 
@@ -16,6 +17,7 @@ export const routes: RouteObject[] = [
         lazy: game.lazy,
         HydrateFallback: GameLoadingFallback,
       })),
+      { path: 'history', Component: History },
       { path: 'games/:slug', Component: NotFound },
       { path: '*', Component: NotFound },
     ],
