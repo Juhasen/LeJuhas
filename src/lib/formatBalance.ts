@@ -14,3 +14,8 @@ export function formatBalance(amount: number, currency: Currency): string {
     useGrouping: 'always',
   }).format(amount);
 }
+
+/** Like formatBalance, with a leading + for a positive net. */
+export function formatNet(net: number, currency: Currency): string {
+  return (net > 0 ? '+' : '') + formatBalance(net, currency);
+}
