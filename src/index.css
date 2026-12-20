@@ -1331,6 +1331,10 @@ main p {
   width: min(34rem, calc(100vw - 2rem));
 }
 
+.paytable--wide .paytable__panel > * {
+  min-width: 0;
+}
+
 .paytable__sub {
   display: block;
   font-size: 0.75rem;
@@ -1340,6 +1344,41 @@ main p {
 
 .paytable__mini-grid--5 {
   grid-template-columns: repeat(5, 0.45rem);
+}
+
+@media (max-width: 26rem) {
+  .paytable--wide {
+    width: min(34rem, calc(100vw - 1rem));
+  }
+
+  .paytable--wide .paytable__panel {
+    padding: 0.75rem;
+  }
+
+  .paytable--wide .paytable__table {
+    font-size: 0.75rem;
+  }
+
+  .paytable--wide .paytable__table th {
+    font-size: 0.75rem;
+  }
+
+  .paytable--wide .paytable__table th,
+  .paytable--wide .paytable__table td {
+    padding: 0.375rem 0.2rem;
+  }
+
+  .paytable--wide .paytable__symbol {
+    gap: 0.25rem;
+  }
+
+  .paytable--wide .paytable__glyph {
+    min-width: 1.125rem;
+  }
+
+  .paytable--wide .paytable__sub {
+    font-size: 0.625rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
