@@ -24,7 +24,7 @@ One play round of a slot Game. A Spin takes the Bet from the Balance, produces a
 
 ## Bet
 
-An amount the player stakes on an outcome. In a slot Game it is the fixed amount staked on each Spin, taken from the Balance when the Spin starts. In a Mines Game it is taken from the Balance when the Round starts. In Lucky Wheel Show it is staked on a segment type during the Betting phase and taken from the Balance when betting closes. On a table Game it is the chips staked on a Hand, built from chips before the deal; Double, Split and Insurance take extra chips from the Balance as extra Bets. In Rocket Crash it is taken from the Balance when the Round starts.
+An amount the player stakes on an outcome. In a slot Game it is the fixed amount staked on each Spin, taken from the Balance when the Spin starts. In a Mines Game it is taken from the Balance when the Round starts. In Lucky Wheel Show it is staked on a segment type during the Betting phase and taken from the Balance when betting closes. On a table Game it is the chips staked on a Hand or table spot before play starts; Double, Split and Insurance in Blackjack take extra chips from the Balance as extra Bets. In Rocket Crash it is taken from the Balance when the Round starts.
 
 ## Payline
 
@@ -76,7 +76,11 @@ A bonus Feature of complimentary Spins awarded by Scatters that play at the trig
 
 ## Round
 
-One play cycle of a non-slot Game. In Mines, it runs from the Bet being taken to the Round ending in a Cash out or a Mine hit, and an unfinished Round is persisted and survives a page reload. In Lucky Wheel Show, it is a Betting phase, then the Top Multiplier draw, the wheel spin and the result; Rounds follow each other while the player stays on the Game, and a Round in which the player placed no Bets still runs as a spectator Round. In Rocket Crash, it runs from the Bet being taken to the rocket reaching its Crash point; cashing out locks in the win while the Round continues to the crash. Do not call a Round a Spin: Spin belongs to slot Games.
+One play cycle of a non-slot Game. In Mines, it runs from the Bet being taken to the Round ending in a Cash out or a Mine hit, and an unfinished Round is persisted and survives a page reload. In Lucky Wheel Show, it is a Betting phase, then the Top Multiplier draw, the wheel spin and the result; Rounds follow each other while the player stays on the Game, and a Round in which the player placed no Bets still runs as a spectator Round. In European Roulette, it runs from placing Bets on table spots through spinning the wheel to settling on the winning Pocket. In Rocket Crash, it runs from the Bet being taken to the rocket reaching its Crash point; cashing out locks in the win while the Round continues to the crash. Do not call a Round a Spin: Spin belongs to slot Games.
+
+## Pocket
+
+One of the 37 numbered compartments on the European Roulette wheel: green `0`, plus 18 red and 18 black numbers from `1` to `36`.
 
 ## Tile
 

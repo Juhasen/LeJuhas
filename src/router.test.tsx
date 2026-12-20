@@ -57,6 +57,9 @@ describe('routes', () => {
       'href',
       '/games/rocket-crash',
     );
+    expect(
+      screen.getByRole('link', { name: 'European Roulette' }),
+    ).toHaveAttribute('href', '/games/roulette');
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
     expectTopBar();
   });
@@ -193,6 +196,33 @@ describe('routes', () => {
     renderAt('/games/rocket-crash');
     expect(
       await screen.findByRole('heading', { name: 'Rocket Crash', level: 1 }),
+    ).toBeInTheDocument();
+    expectTopBar();
+  }, 15_000);
+
+  it('lazy-loads European Roulette inside AppShell when clicking its Lobby card', async () => {
+    renderAt('/');
+    await userEvent.click(
+      screen.getByRole('link', { name: 'European Roulette' }),
+    );
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'European Roulette', level: 1 },
+        { timeout: 10_000 },
+      ),
+    ).toBeInTheDocument();
+    expectTopBar();
+  }, 15_000);
+
+  it('lazy-loads European Roulette on direct navigation to /games/roulette', async () => {
+    renderAt('/games/roulette');
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'European Roulette', level: 1 },
+        { timeout: 10_000 },
+      ),
     ).toBeInTheDocument();
     expectTopBar();
   }, 15_000);
