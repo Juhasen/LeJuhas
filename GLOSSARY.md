@@ -24,7 +24,7 @@ One play round of a slot Game. A Spin takes the Bet from the Balance, produces a
 
 ## Bet
 
-An amount the player stakes on an outcome. In a slot Game it is the fixed amount staked on each Spin, taken from the Balance when the Spin starts. In a Mines Game it is taken from the Balance when the Round starts. In Lucky Wheel Show it is staked on a segment type during the Betting phase and taken from the Balance when betting closes. On a table Game it is the chips staked on a Hand or table spot before play starts; Double, Split and Insurance in Blackjack take extra chips from the Balance as extra Bets.
+An amount the player stakes on an outcome. In a slot Game it is the fixed amount staked on each Spin, taken from the Balance when the Spin starts. In a Mines Game it is taken from the Balance when the Round starts. In Lucky Wheel Show it is staked on a segment type during the Betting phase and taken from the Balance when betting closes. On a table Game it is the chips staked on a Hand or table spot before play starts; Double, Split and Insurance in Blackjack take extra chips from the Balance as extra Bets. In Rocket Crash it is taken from the Balance when the Round starts.
 
 ## Payline
 
@@ -76,7 +76,7 @@ A bonus Feature of complimentary Spins awarded by Scatters that play at the trig
 
 ## Round
 
-One play cycle of a non-slot Game. In Mines, it runs from the Bet being taken to the Round ending in a Cash out or a Mine hit, and an unfinished Round is persisted and survives a page reload. In Lucky Wheel Show, it is a Betting phase, then the Top Multiplier draw, the wheel spin and the result; Rounds follow each other while the player stays on the Game, and a Round in which the player placed no Bets still runs as a spectator Round. In European Roulette, it runs from placing Bets on table spots through spinning the wheel to settling on the winning Pocket. Do not call a Round a Spin: Spin belongs to slot Games.
+One play cycle of a non-slot Game. In Mines, it runs from the Bet being taken to the Round ending in a Cash out or a Mine hit, and an unfinished Round is persisted and survives a page reload. In Lucky Wheel Show, it is a Betting phase, then the Top Multiplier draw, the wheel spin and the result; Rounds follow each other while the player stays on the Game, and a Round in which the player placed no Bets still runs as a spectator Round. In European Roulette, it runs from placing Bets on table spots through spinning the wheel to settling on the winning Pocket. In Rocket Crash, it runs from the Bet being taken to the rocket reaching its Crash point; cashing out locks in the win while the Round continues to the crash. Do not call a Round a Spin: Spin belongs to slot Games.
 
 ## Pocket
 
@@ -96,11 +96,19 @@ A losing Tile. Mine positions are fixed when the Round starts. Revealing one end
 
 ## Multiplier
 
-The factor applied to the Bet when the player cashes out. After `k` revealed Gems with `m` Mines it is `0.97 / P(k safe picks)`, so the return to player is 97% for every Mine count. The Multiplier is not rounded; the payout is floored to a whole number.
+The factor applied to the Bet when the player cashes out. In Mines, after `k` revealed Gems with `m` Mines it is `0.97 / P(k safe picks)`, so the return to player is 97% for every Mine count. In Rocket Crash, it starts at 1.00× and grows over elapsed time until the Crash point. The Multiplier is not rounded; the payout is floored to a whole number.
 
 ## Cash out
 
-Ending a Round by taking the current payout (`floor(Bet × Multiplier)`) into the Balance. Needs at least one revealed Gem.
+Ending a player's stake in a Round by taking the current payout (`floor(Bet × Multiplier)`) into the Balance. In Mines it needs at least one revealed Gem; in Rocket Crash it must happen strictly before the Crash point (a tie loses).
+
+## Crash point
+
+The predetermined Multiplier at which a Rocket Crash Round ends. It is drawn before the Round starts and can be 1.00× (an instant crash).
+
+## Auto cash-out
+
+An optional target Multiplier set before a Rocket Crash Round starts. When the Crash point is strictly greater than the target, the stake cashes out automatically at that exact target Multiplier.
 
 ## Betting phase
 

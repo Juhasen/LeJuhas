@@ -1,0 +1,122 @@
+﻿### Result
+{"lobby":{"path":"/","href":"/games/rocket-crash","text":"Rocket CrashRising multiplier · cash out before the crashPlay"},"gameUi":{"path":"/games/rocket-crash","h1":"Rocket Crash","chart":"Rocket flight chart ready at 1.00×","history":"No crashes yet","autoInput":true,"helpHasLeaveRule":true,"header":"LeJuhas1 000,00 zł","buttons":["","Start round","","+100","+500","+1 000","Add","Reset wallet"]},"playRound":{"before":"LeJuhas1 000,00 zł","afterStart":"LeJuhas990,00 zł","canCashOut":true,"cashedOut":true,"actionStatus":"Cashed out at 1.06× for 10,00 zł.","afterAction":"LeJuhas1 000,00 zł","finalStatus":"Cashed out at 1.06× for 10,00 zł.","historyText":"2.60×","afterFinish":"LeJuhas1 000,00 zł"},"leaveMidRound":{"path":"/","beforeLeave":"LeJuhas1 000,00 zł","afterLeave":"LeJuhas990,00 zł"},"mobile":{"innerWidth":375,"scrollWidth":375,"clientWidth":375,"noOverflow":true}}
+### Ran Playwright code
+```js
+await (async (page) => {
+  const results = {};
+
+  // 1. Lobby check
+  await page.waitForSelector('a[href="/games/rocket-crash"]');
+  const lobbyLink = page.locator('a[href="/games/rocket-crash"]');
+  results.lobby = {
+    path: new URL(page.url()).pathname,
+    href: await lobbyLink.getAttribute('href'),
+    text: (await lobbyLink.textContent())?.trim(),
+  };
+  await page.screenshot({ path: '.changes/rocket-crash/validation/screenshots/02-lobby.png' });
+
+  // Navigate to Rocket Crash
+  await lobbyLink.click();
+  await page.waitForSelector('h1');
+
+  // 2. Game UI check
+  results.gameUi = await page.evaluate(() => {
+    const h1 = document.querySelector('h1')?.textContent?.trim();
+    const chart = document.querySelector('svg[role="img"]')?.getAttribute('aria-label');
+    const history = document.querySelector('.rocket-crash__history')?.textContent?.trim();
+    const autoInput = !!document.querySelector('input[inputmode="decimal"]');
+    const helpText = document.querySelector('details')?.textContent?.trim();
+    const header = document.querySelector('header')?.textContent?.trim();
+    const buttons = Array.from(document.querySelectorAll('button')).map((b) =>
+      b.textContent?.trim(),
+    );
+    return {
+      path: location.pathname,
+      h1,
+      chart,
+      history,
+      autoInput,
+      helpHasLeaveRule: helpText?.toLowerCase().includes('leaving') ?? false,
+      header,
+      buttons,
+    };
+  });
+  await page.screenshot({ path: '.changes/rocket-crash/validation/screenshots/03-game-initial.png' });
+
+  // 3. Play a Round: start, balance drop, cash out, wait for history update
+  const getHeader = async () => (await page.locator('header').textContent())?.trim() || '';
+  const before = await getHeader();
+  const startBtn = page.getByRole('button', { name: 'Start round' });
+  await startBtn.click();
+  await page.waitForTimeout(350);
+  const afterStart = await getHeader();
+  const cashOutBtn = page.getByRole('button', { name: /Cash out/i });
+  const canCashOut = (await cashOutBtn.isVisible()) && (await cashOutBtn.isEnabled());
+  let cashedOut = false;
+  if (canCashOut) {
+    await cashOutBtn.click();
+    cashedOut = true;
+    await page.waitForTimeout(200);
+  }
+  const actionStatus = (await page.locator('[aria-live="polite"]').first().textContent())?.trim() || '';
+  const afterAction = await getHeader();
+  await page.screenshot({ path: '.changes/rocket-crash/validation/screenshots/04-round-result.png' });
+
+  // Wait up to 35s for round to crash and record history
+  const startWait = Date.now();
+  let historyText = '';
+  while (Date.now() - startWait < 35000) {
+    historyText = (await page.locator('.rocket-crash__history').textContent())?.trim() || '';
+    const startVisible = await page.getByRole('button', { name: 'Start round' }).isVisible();
+    if (!historyText.includes('No crashes yet') && startVisible) {
+      break;
+    }
+    await page.waitForTimeout(250);
+  }
+  const finalStatus = (await page.locator('[aria-live="polite"]').first().textContent())?.trim() || '';
+  const afterFinish = await getHeader();
+  results.playRound = {
+    before,
+    afterStart,
+    canCashOut,
+    cashedOut,
+    actionStatus,
+    afterAction,
+    finalStatus,
+    historyText,
+    afterFinish,
+  };
+
+  // 4. Navigate back to Lobby mid-Round
+  const beforeLeave = await getHeader();
+  await page.getByRole('button', { name: 'Start round' }).click();
+  await page.waitForTimeout(100);
+  await page.getByRole('link', { name: /Back to Lobby/i }).click();
+  await page.waitForSelector('a[href="/games/rocket-crash"]');
+  const afterLeave = await getHeader();
+  results.leaveMidRound = {
+    path: new URL(page.url()).pathname,
+    beforeLeave,
+    afterLeave,
+  };
+  await page.screenshot({ path: '.changes/rocket-crash/validation/screenshots/05-back-to-lobby.png' });
+
+  // 5. Mobile viewport 375x812
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('http://127.0.0.1:4173/games/rocket-crash');
+  await page.waitForSelector('h1');
+  results.mobile = await page.evaluate(() => ({
+    innerWidth: window.innerWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+    noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+  }));
+  await page.screenshot({ path: '.changes/rocket-crash/validation/screenshots/06-mobile-375x812.png' });
+
+  return results;
+}
+)(page);
+```
+### Page
+- Page URL: http://127.0.0.1:4173/games/rocket-crash
+- Page Title: LeJuhas
