@@ -30,6 +30,14 @@ An amount the player stakes on an outcome. In a slot Game it is the fixed amount
 
 A line of reel positions that a slot Game evaluates after a Spin. Matching symbols along a Payline produce a win.
 
+## Wild
+
+A special slot symbol that substitutes for any regular paying symbol to complete or extend a winning Payline. It does not substitute for a Scatter.
+
+## Feature
+
+A bonus mode triggered during a Game that plays under special rules—such as multipliers or retriggers—until it finishes.
+
 ## Coin
 
 A special slot symbol that displays a cash multiplier of the **Bet** or a **Fixed Jackpot** label instead of paying on a **Payline**. Landing enough Coins in a single **Spin** triggers a **Hold-and-Win** bonus.
@@ -60,11 +68,11 @@ A grid cell marked when it hosts a winning symbol. On its second hit it carries 
 
 ## Scatter
 
-A special symbol that triggers a bonus feature based on how many appear anywhere on the grid, independent of Paylines or Clusters.
+A special slot symbol that can pay anywhere on the reels or trigger a bonus Feature based on how many appear anywhere on the grid, independent of Paylines or Clusters.
 
 ## Free Spins
 
-A bonus round of Spins awarded by Scatters that play at the triggering Bet without deducting from the Balance.
+A bonus Feature of complimentary Spins awarded by Scatters that play at the triggering Bet without deducting from the Balance. Wins earned across Free Spins are paid to the Wallet.
 
 ## Round
 

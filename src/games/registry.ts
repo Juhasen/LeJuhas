@@ -5,6 +5,7 @@ import { luckyWheelGame } from './lucky-wheel/index.ts';
 import { blackjackGame } from './blackjack/index.ts';
 import { minesGame } from './mines/index.ts';
 import { slotMachineGame } from './slot-machine/index.ts';
+import { timberRushGame } from './timber-rush/index.ts';
 
 export interface GameDefinition {
   readonly slug: string;
@@ -15,6 +16,7 @@ export interface GameDefinition {
 
 export const GAMES: readonly GameDefinition[] = [
   slotMachineGame,
+  timberRushGame,
   goldVaultGame,
   crownCascadeGame,
   luckyWheelGame,

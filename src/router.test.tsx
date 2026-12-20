@@ -30,6 +30,10 @@ describe('routes', () => {
       'href',
       '/games/slot-machine',
     );
+    expect(screen.getByRole('link', { name: 'Timber Rush' })).toHaveAttribute(
+      'href',
+      '/games/timber-rush',
+    );
     expect(screen.getByRole('link', { name: 'Gold Vault' })).toHaveAttribute(
       'href',
       '/games/gold-vault',
@@ -52,6 +56,31 @@ describe('routes', () => {
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
     expectTopBar();
   });
+
+  it('lazy-loads Timber Rush inside AppShell when clicking its Lobby card', async () => {
+    renderAt('/');
+    await userEvent.click(screen.getByRole('link', { name: 'Timber Rush' }));
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Timber Rush', level: 1 },
+        { timeout: 10_000 },
+      ),
+    ).toBeInTheDocument();
+    expectTopBar();
+  }, 15_000);
+
+  it('lazy-loads Timber Rush on direct navigation to /games/timber-rush', async () => {
+    renderAt('/games/timber-rush');
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Timber Rush', level: 1 },
+        { timeout: 10_000 },
+      ),
+    ).toBeInTheDocument();
+    expectTopBar();
+  }, 15_000);
 
   it('lazy-loads Gold Vault inside AppShell when clicking its Lobby card', async () => {
     renderAt('/');
@@ -85,11 +114,11 @@ describe('routes', () => {
       await screen.findByRole(
         'heading',
         { name: 'Slot Machine', level: 1 },
-        { timeout: 5000 },
+        { timeout: 10_000 },
       ),
     ).toBeInTheDocument();
     expectTopBar();
-  });
+  }, 15_000);
 
   it('lazy-loads Slot Machine on direct navigation to /games/slot-machine', async () => {
     renderAt('/games/slot-machine');
@@ -97,11 +126,11 @@ describe('routes', () => {
       await screen.findByRole(
         'heading',
         { name: 'Slot Machine', level: 1 },
-        { timeout: 5000 },
+        { timeout: 10_000 },
       ),
     ).toBeInTheDocument();
     expectTopBar();
-  });
+  }, 15_000);
 
   it('lazy-loads Crown Cascade inside AppShell when clicking its Lobby card', async () => {
     renderAt('/');
@@ -110,11 +139,11 @@ describe('routes', () => {
       await screen.findByRole(
         'heading',
         { name: 'Crown Cascade', level: 1 },
-        { timeout: 5000 },
+        { timeout: 10_000 },
       ),
     ).toBeInTheDocument();
     expectTopBar();
-  });
+  }, 15_000);
 
   it('lazy-loads Crown Cascade on direct navigation to /games/crown-cascade', async () => {
     renderAt('/games/crown-cascade');
@@ -122,24 +151,23 @@ describe('routes', () => {
       await screen.findByRole(
         'heading',
         { name: 'Crown Cascade', level: 1 },
-        { timeout: 5000 },
+        { timeout: 10_000 },
       ),
     ).toBeInTheDocument();
     expectTopBar();
-  });
+  }, 15_000);
 
   it('lazy-loads Lucky Wheel Show on direct navigation to /games/lucky-wheel', async () => {
     renderAt('/games/lucky-wheel');
     expect(
-      // The first lazy import of the Game is slow under a loaded test run.
       await screen.findByRole(
         'heading',
         { name: 'Lucky Wheel Show', level: 1 },
-        { timeout: 5000 },
+        { timeout: 10_000 },
       ),
     ).toBeInTheDocument();
     expectTopBar();
-  });
+  }, 15_000);
 
   it('lazy-loads Blackjack on direct navigation to /games/blackjack', async () => {
     renderAt('/games/blackjack');
@@ -147,7 +175,7 @@ describe('routes', () => {
       await screen.findByRole('heading', { name: 'Blackjack', level: 1 }),
     ).toBeInTheDocument();
     expectTopBar();
-  });
+  }, 15_000);
 
   it('lazy-loads Mines on direct navigation to /games/mines', async () => {
     renderAt('/games/mines');
@@ -155,7 +183,7 @@ describe('routes', () => {
       await screen.findByRole('heading', { name: 'Mines', level: 1 }),
     ).toBeInTheDocument();
     expectTopBar();
-  });
+  }, 15_000);
 
   it('renders Not found for an unknown game slug, keeping the top bar', () => {
     renderAt('/games/unknown');

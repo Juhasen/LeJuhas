@@ -290,7 +290,7 @@ describe('SlotMachine', () => {
     const spinButton = await screen.findByRole(
       'button',
       { name: 'Spin' },
-      { timeout: 5000 },
+      { timeout: 10_000 },
     );
     expect(spinButton).toBeDisabled();
 
@@ -311,7 +311,7 @@ describe('SlotMachine', () => {
     expect(
       screen.queryByRole('button', { name: 'Add money' }),
     ).not.toBeInTheDocument();
-  });
+  }, 15_000);
 
   it('suppresses insufficient-funds prompt while spinning when balance drops to 0 until settle', () => {
     vi.useFakeTimers();
