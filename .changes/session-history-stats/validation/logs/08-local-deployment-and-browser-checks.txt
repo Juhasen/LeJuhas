@@ -1,0 +1,18 @@
+$ npm run build && npx vite preview --port 4173 --strictPort
+$ curl.exe -s -o NUL -w "%{http_code}" http://localhost:4173/        -> 200
+$ curl.exe -s -o NUL -w "%{http_code}" http://localhost:4173/history -> 200 (SPA fallback)
+
+playwright-cli session session-history-stats, results (eval output):
+1 fresh: Lobby cards "No rounds yet"; /history "No rounds yet. Play a game and it shows up here."
+2 after 3 spins: Lobby card "3 rounds · net +50,00 zł"; History rows newest first:
+  15:17:18 Slot Machine 10,00 zł 0,00 zł -10,00 zł No win
+  15:17:17 Slot Machine 10,00 zł 40,00 zł +30,00 zł Win: Middle row
+  15:17:16 Slot Machine 10,00 zł 40,00 zł +30,00 zł Win: Bottom row
+  Biggest win 30,00 zł (net +50 = 30+30-10)
+  filter Game=Timber Rush: 0 rows, "No rounds match these filters."; Slot Machine + today From/To: 3 rows; To=2020-01-01 (inverted): 0 rows + empty message
+3 reload: 3 rows still shown
+4 localStorage['lejuhas-history']='{bad' + reload: empty log, console 0 errors
+5 USD: row "$10.00 $0.00 -$10.00", totals "$30.00 / $0.00 / -$30.00" (was zł)
+6 320x700: documentElement scrollWidth 320 <= clientWidth 320; tr/td display block, td::before "Time: "; Settings button right edge 304 px
+7 Reset wallet: tbody rows 0, empty message, localStorage {"state":{"entries":[]},"version":1}; Lobby card "No rounds yet"
+console after last check: 0 messages, 0 errors
