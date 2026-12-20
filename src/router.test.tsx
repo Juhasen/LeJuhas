@@ -37,6 +37,10 @@ describe('routes', () => {
       'href',
       '/games/blackjack',
     );
+    expect(screen.getByRole('link', { name: /Mines/ })).toHaveAttribute(
+      'href',
+      '/games/mines',
+    );
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
     expectTopBar();
   });
@@ -75,6 +79,14 @@ describe('routes', () => {
     renderAt('/games/blackjack');
     expect(
       await screen.findByRole('heading', { name: 'Blackjack', level: 1 }),
+    ).toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Mines on direct navigation to /games/mines', async () => {
+    renderAt('/games/mines');
+    expect(
+      await screen.findByRole('heading', { name: 'Mines', level: 1 }),
     ).toBeInTheDocument();
     expectTopBar();
   });

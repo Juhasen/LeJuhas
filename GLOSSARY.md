@@ -24,7 +24,7 @@ One play round of a slot Game. A Spin takes the Bet from the Balance, produces a
 
 ## Bet
 
-An amount the player stakes on an outcome. In a slot Game it is the fixed amount staked on each Spin, taken from the Balance when the Spin starts. In Lucky Wheel Show it is staked on a segment type during the Betting phase and taken from the Balance when betting closes. On a table Game it is the chips staked on a Hand, built from chips before the deal; Double, Split and Insurance take extra chips from the Balance as extra Bets.
+An amount the player stakes on an outcome. In a slot Game it is the fixed amount staked on each Spin, taken from the Balance when the Spin starts. In a Mines Game it is taken from the Balance when the Round starts. In Lucky Wheel Show it is staked on a segment type during the Betting phase and taken from the Balance when betting closes. On a table Game it is the chips staked on a Hand, built from chips before the deal; Double, Split and Insurance take extra chips from the Balance as extra Bets.
 
 ## Payline
 
@@ -32,7 +32,27 @@ A line of reel positions that a slot Game evaluates after a Spin. Matching symbo
 
 ## Round
 
-One play cycle of Lucky Wheel Show: a Betting phase, then the Top Multiplier draw, the wheel spin and the result. Rounds follow each other while the player stays on the Game. A Round in which the player placed no Bets still runs; it is a spectator Round. Do not call a Round a Spin: Spin belongs to slot Games.
+One play cycle of a non-slot Game. In Mines, it runs from the Bet being taken to the Round ending in a Cash out or a Mine hit, and an unfinished Round is persisted and survives a page reload. In Lucky Wheel Show, it is a Betting phase, then the Top Multiplier draw, the wheel spin and the result; Rounds follow each other while the player stays on the Game, and a Round in which the player placed no Bets still runs as a spectator Round. Do not call a Round a Spin: Spin belongs to slot Games.
+
+## Tile
+
+One of the 25 cells of the Mines grid. A Tile is hidden until revealed, then shows a Gem or a Mine.
+
+## Gem
+
+A safe Tile. Each revealed Gem raises the Multiplier.
+
+## Mine
+
+A losing Tile. Mine positions are fixed when the Round starts. Revealing one ends the Round and loses the Bet.
+
+## Multiplier
+
+The factor applied to the Bet when the player cashes out. After `k` revealed Gems with `m` Mines it is `0.97 / P(k safe picks)`, so the return to player is 97% for every Mine count. The Multiplier is not rounded; the payout is floored to a whole number.
+
+## Cash out
+
+Ending a Round by taking the current payout (`floor(Bet × Multiplier)`) into the Balance. Needs at least one revealed Gem.
 
 ## Betting phase
 

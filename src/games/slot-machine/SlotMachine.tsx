@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { formatBalance } from '../../lib/formatBalance.ts';
+import { createRandomSeed, createRng } from '../../lib/rng.ts';
 import type { AppShellContext } from '../../shell/shellContext.ts';
 import { useWallet } from '../../wallet/walletStore.ts';
 import {
@@ -17,7 +18,6 @@ import {
   type SpinResult,
   type SymbolId,
 } from './math.ts';
-import { createRandomSeed, createRng } from '../../lib/rng.ts';
 import { PaytableDialog } from './PaytableDialog.tsx';
 import {
   PAYLINE_SVG_COORDS,

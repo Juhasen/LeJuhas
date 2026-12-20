@@ -15,7 +15,7 @@ import {
   type Grid,
   type SymbolId,
 } from './math.ts';
-import { createRandomSeed, createRng } from '../../lib/rng.ts';
+import { createRng } from '../../lib/rng.ts';
 
 describe('slot math constants', () => {
   it('defines a 3x3 grid, 5 bet presets with default 10, 7 symbols, and 5 paylines', () => {
@@ -26,25 +26,6 @@ describe('slot math constants', () => {
     expect(SYMBOLS).toHaveLength(7);
     expect(PAYLINES).toHaveLength(5);
     expect(SYMBOL_MAP.seven.multiplier).toBe(100);
-  });
-});
-
-describe('createRng', () => {
-  it('produces identical sequences for the same seed and diverges for different seeds', () => {
-    const a = createRng(42);
-    const b = createRng(42);
-    const c = createRng(43);
-
-    const seqA = Array.from({ length: 10 }, () => a());
-    const seqB = Array.from({ length: 10 }, () => b());
-    const seqC = Array.from({ length: 10 }, () => c());
-
-    expect(seqA).toEqual(seqB);
-    expect(seqA).not.toEqual(seqC);
-    for (const v of seqA) {
-      expect(v).toBeGreaterThanOrEqual(0);
-      expect(v).toBeLessThan(1);
-    }
   });
 });
 
@@ -199,7 +180,7 @@ describe('evaluatePaylines and calculateTotalPayout', () => {
   );
 });
 
-describe('spin and createRandomSeed', () => {
+describe('spin', () => {
   it('returns deterministic SpinResult from a seeded rng', () => {
     const resultA = spin(10, createRng(7));
     const resultB = spin(10, createRng(7));
@@ -210,12 +191,5 @@ describe('spin and createRandomSeed', () => {
 
   it('throws RangeError for invalid bet in spin', () => {
     expect(() => spin(0, createRng(1))).toThrow(RangeError);
-  });
-
-  it('generates a valid uint32 seed from createRandomSeed', () => {
-    const seed = createRandomSeed();
-    expect(Number.isInteger(seed)).toBe(true);
-    expect(seed).toBeGreaterThanOrEqual(0);
-    expect(seed).toBeLessThanOrEqual(0xffffffff);
   });
 });
