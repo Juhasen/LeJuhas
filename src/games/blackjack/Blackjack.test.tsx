@@ -106,6 +106,16 @@ describe('Blackjack view', () => {
     expect(screen.getByRole('button', { name: 'Deal' })).toBeEnabled();
   });
 
+  it('remounts cards each round so the deal animation replays', async () => {
+    renderTable(['10', '9', '8', '7', '10', '10', '9', '8', '7', '10']);
+    await dealBet('10');
+    await click('Stand (S)');
+    const first = document.querySelector('.bj__card');
+    await click('Rebet');
+    await click('Deal');
+    expect(document.querySelector('.bj__card')).not.toBe(first);
+  });
+
   it('shows the empty state and disables chips at Balance 0', () => {
     useWallet.setState({ balance: 0 });
     renderTable([]);

@@ -97,6 +97,8 @@ export function Blackjack({
   const tableRef = useRef<HTMLElement>(null);
   const [pendingBet, setPendingBet] = useState(0);
   const [notice, setNotice] = useState('');
+  // Keys the card containers so every new round remounts cards and replays deal-in.
+  const [round, setRound] = useState(0);
 
   const money = (n: number) => formatBalance(n, currency);
   const signed = (n: number) => (n > 0 ? `+${money(n)}` : money(n));
@@ -115,6 +117,7 @@ export function Blackjack({
     }
     if (next.phase === 'settled' && next.returned > 0) credit(next.returned);
     stateRef.current = next;
+    if (action.type === 'deal') setRound((r) => r + 1);
     setNotice('');
     setState(next);
   }
@@ -216,10 +219,10 @@ export function Blackjack({
         className={`bj__hand${isActive ? ' bj__hand--active' : ''}`}
         aria-current={isActive || undefined}
       >
-        <h3 className="bj__hand-title">
+        <h2 className="bj__hand-title">
           {state.hands.length > 1 ? `Hand ${index + 1}` : 'Your hand'}
           {isActive && state.hands.length > 1 && ' (active)'}
-        </h3>
+        </h2>
         <div className="bj__cards">
           {hand.cards.map((card, i) => (
             <CardView key={i} card={card} delayMs={i < 2 ? i * 160 : 0} />
@@ -252,12 +255,12 @@ export function Blackjack({
         onKeyDown={handleKeyDown}
       >
         {dealt && (
-          <div className="bj__hand">
-            <h3 className="bj__hand-title">Dealer</h3>
+          <div key={`dealer-${round}`} className="bj__hand">
+            <h2 className="bj__hand-title">Dealer</h2>
             <div className="bj__cards">
               {state.dealer.map((card, i) => (
                 <CardView
-                  key={`${i}-${hidden && i === 1}`}
+                  key={i}
                   card={hidden && i === 1 ? null : card}
                   delayMs={i < 2 ? (i * 2 + 1) * 80 : 0}
                 />
@@ -271,7 +274,9 @@ export function Blackjack({
         )}
 
         {dealt && (
-          <div className="bj__hands">{state.hands.map(renderHand)}</div>
+          <div key={`hands-${round}`} className="bj__hands">
+            {state.hands.map(renderHand)}
+          </div>
         )}
 
         <p role="status" className="bj__status">
