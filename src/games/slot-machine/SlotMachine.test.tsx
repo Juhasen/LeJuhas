@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router/dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatBalance } from '../../lib/formatBalance.ts';
 import { routes } from '../../router.tsx';
+import { useHistory } from '../../wallet/historyStore.ts';
 import { useWallet } from '../../wallet/walletStore.ts';
 import { REDUCED_MOTION_SPIN_MS, REEL_DURATIONS_MS } from './reelAnimation.ts';
 import { SlotMachine, type SlotMachineProps } from './SlotMachine.tsx';
@@ -378,5 +379,83 @@ describe('SlotMachine', () => {
       within(dialog).getByRole('button', { name: 'Close paytable' }),
     );
     expect(dialog).not.toHaveAttribute('open');
+  });
+});
+
+describe('SlotMachine round history', () => {
+  function spinOnce() {
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+  }
+
+  it('records a losing spin once, only after it settles', () => {
+    vi.useFakeTimers();
+    renderSlotMachine({ createSpinRng: createLosingRng });
+    spinOnce();
+    expect(useHistory.getState().entries).toHaveLength(0);
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+    expect(useHistory.getState().entries).toMatchObject([
+      { gameSlug: 'slot-machine', bet: 10, payout: 0, summary: 'No win' },
+    ]);
+  });
+
+  it('records a winning spin with payline names', () => {
+    vi.useFakeTimers();
+    renderSlotMachine({ createSpinRng: createAllCherryWinRng });
+    spinOnce();
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+    const [entry] = useHistory.getState().entries;
+    expect(entry).toMatchObject({ bet: 10, payout: 150 });
+    expect(entry.summary).toMatch(/^Win: .+/);
+  });
+
+  it('records a losing spin unmounted mid-spin exactly once with payout 0', () => {
+    vi.useFakeTimers();
+    const { unmount } = renderSlotMachine({ createSpinRng: createLosingRng });
+    spinOnce();
+    unmount();
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION * 2);
+    });
+    expect(useHistory.getState().entries).toMatchObject([
+      { bet: 10, payout: 0, summary: 'No win' },
+    ]);
+  });
+
+  it('records and credits a winning spin unmounted mid-spin once', () => {
+    vi.useFakeTimers();
+    const { unmount } = renderSlotMachine({
+      createSpinRng: createAllCherryWinRng,
+    });
+    spinOnce();
+    unmount();
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION * 2);
+    });
+    expect(useHistory.getState().entries).toHaveLength(1);
+    expect(useWallet.getState().balance).toBe(1000 - 10 + 150);
+  });
+
+  it('still settles when the history write fails', () => {
+    vi.useFakeTimers();
+    renderSlotMachine({ createSpinRng: createAllCherryWinRng });
+    const setItem = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      key,
+      value,
+    ) {
+      if (key === 'lejuhas-history') throw new Error('quota');
+      setItem.call(this, key, value);
+    });
+    spinOnce();
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+    expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
+    expect(useWallet.getState().balance).toBe(1000 - 10 + 150);
   });
 });

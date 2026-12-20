@@ -4,6 +4,7 @@ import { Link, useOutletContext } from 'react-router';
 import { formatBalance } from '../../lib/formatBalance.ts';
 import { createRandomSeed, createRng } from '../../lib/rng.ts';
 import type { AppShellContext } from '../../shell/shellContext.ts';
+import { recordRound } from '../../wallet/historyStore.ts';
 import { useWallet } from '../../wallet/walletStore.ts';
 import {
   BET_PRESETS,
@@ -81,12 +82,21 @@ export function SlotMachine({
   const paytableRef = useRef<HTMLDialogElement>(null);
   const settleTimerRef = useRef<number | null>(null);
   const pendingPayoutRef = useRef<number>(0);
+  const pendingBetRef = useRef<number>(0);
+  const pendingSummaryRef = useRef<string>('');
 
   useEffect(() => {
     return () => {
-      if (settleTimerRef.current !== null) {
-        window.clearTimeout(settleTimerRef.current);
+      const pending = settleTimerRef.current !== null;
+      if (pending) {
+        window.clearTimeout(settleTimerRef.current!);
         settleTimerRef.current = null;
+        recordRound({
+          gameSlug: 'slot-machine',
+          bet: pendingBetRef.current,
+          payout: pendingPayoutRef.current,
+          summary: pendingSummaryRef.current,
+        });
       }
       if (pendingPayoutRef.current > 0) {
         credit(pendingPayoutRef.current);
@@ -106,6 +116,13 @@ export function SlotMachine({
     const rng = createSpinRng();
     const result = spin(bet, rng);
     pendingPayoutRef.current = result.totalPayout;
+    pendingBetRef.current = bet;
+    pendingSummaryRef.current =
+      result.wins.length === 0
+        ? 'No win'
+        : `Win: ${result.wins
+            .map((win) => PAYLINE_LABEL_MAP[win.paylineId] ?? win.paylineId)
+            .join(', ')}`;
 
     const reducedMotion =
       typeof window !== 'undefined' &&
@@ -145,6 +162,12 @@ export function SlotMachine({
 
     settleTimerRef.current = window.setTimeout(() => {
       settleTimerRef.current = null;
+      recordRound({
+        gameSlug: 'slot-machine',
+        bet: pendingBetRef.current,
+        payout: pendingPayoutRef.current,
+        summary: pendingSummaryRef.current,
+      });
       if (pendingPayoutRef.current > 0) {
         credit(pendingPayoutRef.current);
         pendingPayoutRef.current = 0;
