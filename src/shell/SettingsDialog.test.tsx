@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router/dom';
 import { describe, expect, it } from 'vitest';
 import { formatBalance } from '../lib/formatBalance.ts';
 import { routes } from '../router.tsx';
+import { recordRound, useHistory } from '../wallet/historyStore.ts';
 
 const ERROR = 'Enter a whole amount from 1 to 1 000 000.';
 
@@ -85,6 +86,14 @@ describe('Settings dialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Reset wallet' }));
     expect(topBarBalance()).toBe(formatBalance(1000, 'PLN'));
     expect(screen.getByText('Wallet reset')).toHaveAttribute('role', 'status');
+  });
+
+  it('reset wallet also clears the round history', async () => {
+    recordRound({ gameSlug: 'slot-machine', bet: 10, payout: 0, summary: 'x' });
+    await openSettings();
+    await userEvent.click(screen.getByRole('button', { name: 'Reset wallet' }));
+    expect(useHistory.getState().entries).toEqual([]);
+    expect(screen.getByText('Wallet reset')).toBeInTheDocument();
   });
 
   it('closes from the close button and clears the form', async () => {
