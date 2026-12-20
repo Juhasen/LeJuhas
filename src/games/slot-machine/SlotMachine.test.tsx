@@ -287,7 +287,11 @@ describe('SlotMachine', () => {
       />,
     );
 
-    const spinButton = await screen.findByRole('button', { name: 'Spin' });
+    const spinButton = await screen.findByRole(
+      'button',
+      { name: 'Spin' },
+      { timeout: 5000 },
+    );
     expect(spinButton).toBeDisabled();
 
     await user.click(screen.getByRole('button', { name: 'Add money' }));

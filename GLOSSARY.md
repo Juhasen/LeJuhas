@@ -30,6 +30,26 @@ An amount the player stakes on an outcome. In a slot Game it is the fixed amount
 
 A line of reel positions that a slot Game evaluates after a Spin. Matching symbols along a Payline produce a win.
 
+## Cluster
+
+A group of 5 or more identical paying symbols touching horizontally or vertically on a cluster-pays slot grid.
+
+## Tumble
+
+A cascade step inside a Spin in which winning symbols are removed, symbols above fall down, new symbols drop in from the top, and the grid is evaluated again until no winning Cluster remains.
+
+## Multiplier Spot
+
+A grid cell marked when it hosts a winning symbol. On its second hit it carries a 2× multiplier, doubling on each further hit up to the game's cap, and multiplies Cluster wins covering that cell from its second hit onward.
+
+## Scatter
+
+A special symbol that triggers a bonus feature based on how many appear anywhere on the grid, independent of Paylines or Clusters.
+
+## Free Spins
+
+A bonus round of Spins awarded by Scatters that play at the triggering Bet without deducting from the Balance.
+
 ## Round
 
 One play cycle of a non-slot Game. In Mines, it runs from the Bet being taken to the Round ending in a Cash out or a Mine hit, and an unfinished Round is persisted and survives a page reload. In Lucky Wheel Show, it is a Betting phase, then the Top Multiplier draw, the wheel spin and the result; Rounds follow each other while the player stays on the Game, and a Round in which the player placed no Bets still runs as a spectator Round. Do not call a Round a Spin: Spin belongs to slot Games.
