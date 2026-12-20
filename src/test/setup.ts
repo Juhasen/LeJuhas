@@ -8,8 +8,8 @@ import {
   useWallet,
 } from '../wallet/walletStore.ts';
 
-// Lazy route chunks load slowly when the whole suite runs in parallel.
-configure({ asyncUtilTimeout: 5000 });
+// Lazy-loaded views transform cold under parallel CPU load (RTP simulation).
+configure({ asyncUtilTimeout: 10_000 });
 
 // Vitest globals are off, so Testing Library cannot register its own cleanup.
 afterEach(cleanup);

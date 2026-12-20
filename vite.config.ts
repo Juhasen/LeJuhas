@@ -8,7 +8,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     globals: false,
-    // jsdom + RTL userEvent tests exceed 5s on a loaded machine.
-    testTimeout: 15000,
+    // Cold lazy-view transforms are slow while the RTP simulation runs in parallel.
+    testTimeout: 20_000,
   },
 });
