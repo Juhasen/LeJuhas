@@ -1,0 +1,5 @@
+﻿$ curl.exe -s -o NUL -w "%{http_code}" http://localhost:4173/
+200
+
+$ curl.exe -s -o NUL -w "%{http_code}" http://localhost:4173/games/roulette
+200
