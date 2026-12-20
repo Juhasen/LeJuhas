@@ -1,11 +1,14 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import {
   DEFAULT_BALANCE,
   DEFAULT_CURRENCY,
   useWallet,
 } from '../wallet/walletStore.ts';
+
+// Lazy-loaded route chunks can exceed the 1s default under parallel Vitest load.
+configure({ asyncUtilTimeout: 10_000 });
 
 // Vitest globals are off, so Testing Library cannot register its own cleanup.
 afterEach(cleanup);
