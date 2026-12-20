@@ -1,0 +1,496 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, createMemoryRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { formatBalance } from '../../lib/formatBalance.ts';
+import { routes } from '../../router.tsx';
+import { useWallet } from '../../wallet/walletStore.ts';
+import { GoldVault, type GoldVaultProps } from './GoldVault.tsx';
+import {
+  REDUCED_MOTION_SPIN_MS,
+  REEL_DURATIONS_MS,
+  RESPIN_DURATION_MS,
+} from './reelAnimation.ts';
+
+function renderGoldVault(props: GoldVaultProps = {}) {
+  return render(
+    <MemoryRouter>
+      <GoldVault {...props} />
+    </MemoryRouter>,
+  );
+}
+
+// Total cell weight = 120:
+// j:[0,18), q:[18,35), k:[35,51), a:[51,66), cash:[66,79), key:[79,90), bag:[90,99), diamond:[99,105), coin:[105,120)
+const SYM_ROLL = {
+  j: 0 / 120,
+  q: 18 / 120,
+  k: 35 / 120,
+  a: 51 / 120,
+  cash: 66 / 120,
+  key: 79 / 120,
+  bag: 90 / 120,
+  diamond: 99 / 120,
+  coin: 110 / 120,
+} as const;
+
+// Coin value weights (total 1000): 1x [0,300), 2x [300,560), ..., mini 20x [977,992), minor 50x [992,998), major 250x [998,1000)
+const COIN_ROLL = {
+  cash1: 0 / 1000,
+  cash2: 300 / 1000,
+  mini: 980 / 1000,
+} as const;
+
+function sequenceRng(values: readonly number[], fallback = 0.5): () => number {
+  let i = 0;
+  return () => (i < values.length ? values[i++] : fallback);
+}
+
+/** 5x3 grid with zero winning paylines and zero coins. */
+function createLosingRng(): () => number {
+  return sequenceRng(
+    [
+      SYM_ROLL.j,
+      SYM_ROLL.q,
+      SYM_ROLL.k,
+      SYM_ROLL.a,
+      SYM_ROLL.cash,
+      SYM_ROLL.key,
+      SYM_ROLL.bag,
+      SYM_ROLL.diamond,
+      SYM_ROLL.j,
+      SYM_ROLL.q,
+      SYM_ROLL.k,
+      SYM_ROLL.a,
+      SYM_ROLL.cash,
+      SYM_ROLL.key,
+      SYM_ROLL.bag,
+    ],
+    SYM_ROLL.j,
+  );
+}
+
+/** 3x Diamond on top row only (cols 0..2), rest distinct non-matching symbols. */
+function createThreeDiamondTopWinRng(): () => number {
+  return sequenceRng(
+    [
+      SYM_ROLL.diamond,
+      SYM_ROLL.diamond,
+      SYM_ROLL.diamond,
+      SYM_ROLL.q,
+      SYM_ROLL.k,
+      SYM_ROLL.a,
+      SYM_ROLL.cash,
+      SYM_ROLL.key,
+      SYM_ROLL.bag,
+      SYM_ROLL.j,
+      SYM_ROLL.k,
+      SYM_ROLL.j,
+      SYM_ROLL.q,
+      SYM_ROLL.a,
+      SYM_ROLL.cash,
+    ],
+    SYM_ROLL.j,
+  );
+}
+
+/** 6 Coins (5x 1x cash + 1x Mini 20x = 25x bet) and no base payline wins. */
+function createSixCoinBonusTriggerRng(): () => number {
+  return sequenceRng(
+    [
+      SYM_ROLL.coin,
+      COIN_ROLL.cash1,
+      SYM_ROLL.q,
+      SYM_ROLL.coin,
+      COIN_ROLL.cash1,
+      SYM_ROLL.a,
+      SYM_ROLL.coin,
+      COIN_ROLL.mini,
+      SYM_ROLL.key,
+      SYM_ROLL.coin,
+      COIN_ROLL.cash1,
+      SYM_ROLL.diamond,
+      SYM_ROLL.coin,
+      COIN_ROLL.cash1,
+      SYM_ROLL.q,
+      SYM_ROLL.k,
+      SYM_ROLL.a,
+      SYM_ROLL.coin,
+      COIN_ROLL.cash1,
+      SYM_ROLL.key,
+      SYM_ROLL.bag,
+    ],
+    SYM_ROLL.j,
+  );
+}
+
+/** All 15 cells are 1x cash Coins -> immediate 15/15 Grand award. */
+function createFullFifteenCoinRng(): () => number {
+  const vals: number[] = [];
+  for (let i = 0; i < 15; i++) {
+    vals.push(SYM_ROLL.coin, COIN_ROLL.cash1);
+  }
+  return sequenceRng(vals, SYM_ROLL.j);
+}
+
+/** 14 Coins (all 1x cash) + 1 regular symbol at [2,4]. */
+function createFourteenCoinRng(): () => number {
+  const vals: number[] = [];
+  for (let i = 0; i < 14; i++) {
+    vals.push(SYM_ROLL.coin, COIN_ROLL.cash1);
+  }
+  vals.push(SYM_ROLL.j);
+  return sequenceRng(vals, SYM_ROLL.j);
+}
+
+const MAX_REEL_DURATION = Math.max(...REEL_DURATIONS_MS);
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe('GoldVault', () => {
+  it('renders 5x3 reel grid, jackpot ladder in active currency, and updates jackpots on bet/currency change', async () => {
+    const user = userEvent.setup();
+    renderGoldVault();
+
+    const reels = screen.getByRole('group', { name: 'Gold Vault reels' });
+    expect(reels.querySelectorAll('[data-cell]')).toHaveLength(15);
+
+    const jackpots = screen.getByRole('region', { name: 'Fixed jackpots' });
+    // Default bet = 10, currency = PLN
+    expect(jackpots).toHaveTextContent('Grand');
+    expect(jackpots).toHaveTextContent(
+      formatBalance(10000, 'PLN').replace(/\s/g, ' '),
+    );
+    expect(jackpots).toHaveTextContent('Major');
+    expect(jackpots).toHaveTextContent(
+      formatBalance(2500, 'PLN').replace(/\s/g, ' '),
+    );
+    expect(jackpots).toHaveTextContent('Minor');
+    expect(jackpots).toHaveTextContent(
+      formatBalance(500, 'PLN').replace(/\s/g, ' '),
+    );
+    expect(jackpots).toHaveTextContent('Mini');
+    expect(jackpots).toHaveTextContent(
+      formatBalance(200, 'PLN').replace(/\s/g, ' '),
+    );
+
+    await user.click(screen.getByRole('radio', { name: '25' }));
+    expect(jackpots).toHaveTextContent(
+      formatBalance(25000, 'PLN').replace(/\s/g, ' '),
+    );
+
+    act(() => {
+      useWallet.setState({ currency: 'USD' });
+    });
+    expect(jackpots).toHaveTextContent(
+      formatBalance(25000, 'USD').replace(/\s/g, ' '),
+    );
+  });
+
+  it('deducts bet, credits 3x payline win on settle, and spans SVG polyline only across the 3 winning cells', () => {
+    vi.useFakeTimers();
+    const { container } = renderGoldVault({
+      createSpinRng: createThreeDiamondTopWinRng,
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    expect(useWallet.getState().balance).toBe(990);
+    expect(screen.getByRole('button', { name: 'Spinning…' })).toBeDisabled();
+
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+
+    // 3x Diamond = 10x * 10 = 100 -> 1000 - 10 + 100 = 1090
+    expect(useWallet.getState().balance).toBe(1090);
+    expect(container.querySelectorAll('[data-winning="true"]')).toHaveLength(3);
+    const polylines = container.querySelectorAll('polyline[data-payline]');
+    expect(polylines).toHaveLength(1);
+    expect(polylines[0]).toHaveAttribute('data-payline', 'top');
+    expect(polylines[0]).toHaveAttribute('points', '50,50 150,50 250,50');
+  });
+
+  it('runs the full Vault Bonus flow: enters bonus, resets respins on new Coin, ends at 0 respins, credits once, and returns on Continue', () => {
+    vi.useFakeTimers();
+    const rngQueue: Array<() => number> = [
+      createSixCoinBonusTriggerRng(),
+      // Respin 1: miss all 9 empty cells
+      () => 0.99,
+      // Respin 2: hit first empty cell [0,1] with 2x cash, miss remaining 8
+      sequenceRng([0.01, COIN_ROLL.cash2], 0.99),
+      // Respins 3, 4, 5: miss all empty cells -> end bonus
+      () => 0.99,
+      () => 0.99,
+      () => 0.99,
+    ];
+    let callIdx = 0;
+
+    const { container } = renderGoldVault({
+      createSpinRng: () => rngQueue[callIdx++] ?? (() => 0.99),
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    expect(useWallet.getState().balance).toBe(990);
+
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+
+    // Entered Vault Bonus: distinct frame, HUD, Respin button, Bet locked, not yet credited
+    expect(container.querySelector('.vault--bonus')).toBeInTheDocument();
+    const hud = screen.getByLabelText('Vault Bonus status');
+    expect(hud).toHaveTextContent(/Respins left: 3/i);
+    expect(hud).toHaveTextContent(/Locked Coins: 6\/15/i);
+    expect(useWallet.getState().balance).toBe(990);
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).toBeDisabled();
+    }
+    expect(
+      screen.queryByRole('button', { name: 'Spin' }),
+    ).not.toBeInTheDocument();
+
+    // Respin 1 (miss) -> 2 respins left, no extra debit
+    fireEvent.click(screen.getByRole('button', { name: 'Respin' }));
+    expect(useWallet.getState().balance).toBe(990);
+    act(() => {
+      vi.advanceTimersByTime(RESPIN_DURATION_MS);
+    });
+    expect(hud).toHaveTextContent(/Respins left: 2/i);
+    expect(hud).toHaveTextContent(/Locked Coins: 6\/15/i);
+
+    // Respin 2 (hit 2x coin) -> resets to 3 respins, 7/15 locked
+    fireEvent.click(screen.getByRole('button', { name: 'Respin' }));
+    act(() => {
+      vi.advanceTimersByTime(RESPIN_DURATION_MS);
+    });
+    expect(hud).toHaveTextContent(/Respins left: 3/i);
+    expect(hud).toHaveTextContent(/Locked Coins: 7\/15/i);
+
+    // Respins 3, 4, 5 (misses) -> bonus ends
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'Respin' }));
+      act(() => {
+        vi.advanceTimersByTime(RESPIN_DURATION_MS);
+      });
+    }
+
+    // Total bonus payout = (5*1 + 20 + 2) * 10 = 270 -> 990 + 270 = 1260
+    expect(useWallet.getState().balance).toBe(1260);
+    expect(
+      screen.queryByRole('button', { name: 'Respin' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Spin' }),
+    ).not.toBeInTheDocument();
+
+    const summary = screen.getByRole('region', {
+      name: 'Vault Bonus summary',
+    });
+    expect(summary).toHaveTextContent('7/15');
+    expect(summary).toHaveTextContent(
+      formatBalance(270, 'PLN').replace(/\s/g, ' '),
+    );
+    expect(summary).not.toHaveTextContent(/Grand Jackpot/i);
+
+    fireEvent.click(within(summary).getByRole('button', { name: 'Continue' }));
+    expect(container.querySelector('.vault--bonus')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
+    expect(useWallet.getState().balance).toBe(1260);
+  }, 15_000);
+
+  it('awards Grand jackpot immediately on a 15-Coin base spin trigger and credits once', () => {
+    vi.useFakeTimers();
+    renderGoldVault({ createSpinRng: createFullFifteenCoinRng });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    expect(useWallet.getState().balance).toBe(990);
+
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+
+    // 15 * 1x * 10 = 150 + Grand (1000 * 10 = 10000) = 10150 -> 990 + 10150 = 11140
+    expect(useWallet.getState().balance).toBe(11140);
+    expect(
+      screen.queryByRole('button', { name: 'Respin' }),
+    ).not.toBeInTheDocument();
+    const summary = screen.getByRole('region', {
+      name: 'Vault Bonus summary',
+    });
+    expect(summary).toHaveTextContent('15/15');
+    expect(summary).toHaveTextContent(/Grand Jackpot/i);
+    expect(summary).toHaveTextContent(
+      formatBalance(10150, 'PLN').replace(/\s/g, ' '),
+    );
+  });
+
+  it('awards Grand jackpot when a respin fills the 15th cell and credits once', () => {
+    vi.useFakeTimers();
+    const rngQueue: Array<() => number> = [
+      createFourteenCoinRng(),
+      sequenceRng([0.01, COIN_ROLL.cash1], 0.99),
+    ];
+    let idx = 0;
+
+    renderGoldVault({
+      createSpinRng: () => rngQueue[idx++] ?? (() => 0.99),
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+    expect(useWallet.getState().balance).toBe(990);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Respin' }));
+    act(() => {
+      vi.advanceTimersByTime(RESPIN_DURATION_MS);
+    });
+
+    // 15 * 10 + 10000 = 10150 -> 990 + 10150 = 11140
+    expect(useWallet.getState().balance).toBe(11140);
+    const summary = screen.getByRole('region', {
+      name: 'Vault Bonus summary',
+    });
+    expect(summary).toHaveTextContent('15/15');
+    expect(summary).toHaveTextContent(/Grand Jackpot/i);
+  });
+
+  it('credits unsettled payout on unmount mid-triggering-spin, mid-bonus, and mid-respin without double-crediting', () => {
+    vi.useFakeTimers();
+
+    // Case 1: unmount mid triggering base spin (6 coins = 250)
+    const first = renderGoldVault({
+      createSpinRng: createSixCoinBonusTriggerRng,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    expect(useWallet.getState().balance).toBe(990);
+    first.unmount();
+    expect(useWallet.getState().balance).toBe(1240);
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION * 2);
+    });
+    expect(useWallet.getState().balance).toBe(1240);
+
+    // Case 2: unmount mid-respin after rolling the 15th cell (Grand)
+    useWallet.setState({ balance: 1000 });
+    const rngQueue: Array<() => number> = [
+      createFourteenCoinRng(),
+      sequenceRng([0.01, COIN_ROLL.cash1], 0.99),
+    ];
+    let idx = 0;
+    const second = renderGoldVault({
+      createSpinRng: () => rngQueue[idx++] ?? (() => 0.99),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+    expect(useWallet.getState().balance).toBe(990);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Respin' }));
+    second.unmount();
+    // 15 coins (150) + Grand (10000) = 10150 -> 990 + 10150 = 11140
+    expect(useWallet.getState().balance).toBe(11140);
+    act(() => {
+      vi.advanceTimersByTime(RESPIN_DURATION_MS * 2);
+    });
+    expect(useWallet.getState().balance).toBe(11140);
+  });
+
+  it('respects prefers-reduced-motion during spin', () => {
+    vi.useFakeTimers();
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    const { container } = renderGoldVault({
+      createSpinRng: createThreeDiamondTopWinRng,
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    expect(container.querySelectorAll('.vault__reel-strip')).toHaveLength(0);
+
+    act(() => {
+      vi.advanceTimersByTime(REDUCED_MOTION_SPIN_MS);
+    });
+    expect(useWallet.getState().balance).toBe(1090);
+    expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
+  });
+
+  it('handles insufficient balance and opens Settings via Add money', async () => {
+    useWallet.setState({ balance: 5 });
+    const user = userEvent.setup();
+    render(
+      <RouterProvider
+        router={createMemoryRouter(routes, {
+          initialEntries: ['/games/gold-vault'],
+        })}
+      />,
+    );
+
+    const spinButton = await screen.findByRole('button', { name: 'Spin' });
+    expect(spinButton).toBeDisabled();
+    expect(
+      screen.getByText('Not enough balance for this bet.'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Add money' }));
+    const dialog = screen.getByRole('dialog', { name: 'Settings' });
+    expect(dialog).toHaveAttribute('open');
+
+    await user.click(within(dialog).getByRole('button', { name: '+500' }));
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Close settings' }),
+    );
+    expect(spinButton).toBeEnabled();
+  });
+
+  it('opens Paytable dialog showing jackpots, 8 regular symbols, bonus rules, and 20 paylines', async () => {
+    const user = userEvent.setup();
+    renderGoldVault();
+
+    await user.click(screen.getByRole('button', { name: 'Paytable' }));
+    const dialog = screen.getByRole('dialog', { name: 'Paytable' });
+    expect(dialog).toHaveAttribute('open');
+
+    expect(within(dialog).getByText('Fixed jackpots')).toBeInTheDocument();
+    expect(within(dialog).getByText('Vault Diamond')).toBeInTheDocument();
+    expect(within(dialog).getByText('Vault Bonus')).toBeInTheDocument();
+    expect(within(dialog).getAllByRole('listitem')).toHaveLength(20);
+
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Close paytable' }),
+    );
+    expect(dialog).not.toHaveAttribute('open');
+  });
+
+  it('announces losing spins with a changing live-region sequence prefix', () => {
+    vi.useFakeTimers();
+    renderGoldVault({ createSpinRng: createLosingRng });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+    const status = screen.getAllByRole('status')[0];
+    expect(status).toHaveTextContent('Spin 1: No win. Try again.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+    expect(status).toHaveTextContent('Spin 2: No win. Try again.');
+  });
+});
