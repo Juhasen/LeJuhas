@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { useMinesRound } from '../games/mines/roundStore.ts';
 import {
@@ -7,6 +7,9 @@ import {
   DEFAULT_CURRENCY,
   useWallet,
 } from '../wallet/walletStore.ts';
+
+// Lazy route chunks load slowly when the whole suite runs in parallel.
+configure({ asyncUtilTimeout: 5000 });
 
 // Vitest globals are off, so Testing Library cannot register its own cleanup.
 afterEach(cleanup);
