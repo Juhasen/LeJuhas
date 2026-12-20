@@ -53,7 +53,8 @@ input:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
   padding: 0.5rem 1rem;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -71,6 +72,17 @@ input:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.top-bar__link {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.top-bar__link:hover,
+.top-bar__link[aria-current='page'] {
+  color: var(--accent);
+  text-decoration: underline;
 }
 
 .top-bar__balance {
@@ -418,6 +430,124 @@ main p {
   margin-top: 0.25rem;
   font-weight: 600;
   color: var(--accent);
+}
+
+/* History page */
+
+.game-card .game-card__stats {
+  font-size: 0.875rem;
+}
+
+.history__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.history__filters label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.history__filters select,
+.history__filters input {
+  min-height: 2.5rem;
+  padding: 0 0.5rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.history__button {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.history__totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+}
+
+.history__totals div {
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.history__totals dt {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.history__totals dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.history__table {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+}
+
+.history__table th,
+.history__table td {
+  padding: 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.history__table td {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 40rem) {
+  .history__totals {
+    grid-template-columns: 1fr;
+  }
+
+  .history__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .history__table tr,
+  .history__table td {
+    display: block;
+  }
+
+  .history__table tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .history__table td {
+    padding: 0.125rem 0.5rem;
+    border: 0;
+  }
+
+  .history__table td::before {
+    content: attr(data-label) ': ';
+    color: var(--text-muted);
+  }
 }
 
 /* Paytable modal */

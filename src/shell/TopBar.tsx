@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import { formatBalance } from '../lib/formatBalance.ts';
 import { useWallet } from '../wallet/walletStore.ts';
 
@@ -12,6 +12,9 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
         LeJuhas
       </Link>
       <div className="top-bar__actions">
+        <NavLink to="/history" className="top-bar__link">
+          History
+        </NavLink>
         <output aria-label="Balance" className="top-bar__balance">
           {formatBalance(balance, currency)}
         </output>
