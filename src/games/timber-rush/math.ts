@@ -32,10 +32,34 @@ export type SymbolId = TimberSymbol['id'];
 export type PayingSymbolId = RegularOrWildSymbol['id'];
 
 export const SYMBOLS: readonly TimberSymbol[] = [
-  { id: 'j', label: 'J', tier: 'low', weight: 16, payouts: { 3: 1, 4: 2, 5: 6 } },
-  { id: 'q', label: 'Q', tier: 'low', weight: 16, payouts: { 3: 1, 4: 2, 5: 8 } },
-  { id: 'k', label: 'K', tier: 'low', weight: 15, payouts: { 3: 1, 4: 3, 5: 9 } },
-  { id: 'a', label: 'A', tier: 'low', weight: 15, payouts: { 3: 1, 4: 3, 5: 10 } },
+  {
+    id: 'j',
+    label: 'J',
+    tier: 'low',
+    weight: 16,
+    payouts: { 3: 1, 4: 2, 5: 6 },
+  },
+  {
+    id: 'q',
+    label: 'Q',
+    tier: 'low',
+    weight: 16,
+    payouts: { 3: 1, 4: 2, 5: 8 },
+  },
+  {
+    id: 'k',
+    label: 'K',
+    tier: 'low',
+    weight: 15,
+    payouts: { 3: 1, 4: 3, 5: 9 },
+  },
+  {
+    id: 'a',
+    label: 'A',
+    tier: 'low',
+    weight: 15,
+    payouts: { 3: 1, 4: 3, 5: 10 },
+  },
   {
     id: 'pine',
     label: 'Pine Tree',
@@ -81,10 +105,11 @@ export const SYMBOL_MAP = Object.fromEntries(
 const PAYING_SYMBOLS = SYMBOLS.filter(
   (symbol): symbol is RegularOrWildSymbol => symbol.tier !== 'scatter',
 );
-const TOTAL_WEIGHT_ALL = SYMBOLS.reduce((sum, s) => sum + s.weight, 0);
-const TOTAL_WEIGHT_NO_SCATTER = PAYING_SYMBOLS.reduce(
-  (sum, s) => sum + s.weight,
-  0,
+const WEIGHT_TABLE_ALL: readonly SymbolId[] = SYMBOLS.flatMap((s) =>
+  Array.from({ length: s.weight }, () => s.id),
+);
+const WEIGHT_TABLE_NO_SCATTER: readonly SymbolId[] = PAYING_SYMBOLS.flatMap(
+  (s) => Array.from({ length: s.weight }, () => s.id),
 );
 
 export type CellPosition = readonly [number, number];
@@ -194,19 +219,11 @@ function assertValidMultiplier(multiplier: number): void {
 }
 
 export function pickSymbol(rng: () => number, allowScatter = true): SymbolId {
-  const pool = allowScatter ? SYMBOLS : PAYING_SYMBOLS;
-  const totalWeight = allowScatter ? TOTAL_WEIGHT_ALL : TOTAL_WEIGHT_NO_SCATTER;
-
+  const table = allowScatter ? WEIGHT_TABLE_ALL : WEIGHT_TABLE_NO_SCATTER;
   const value = rng();
-  if (value <= 0) return pool[0].id;
-  if (value >= 1) return pool[pool.length - 1].id;
-
-  let threshold = value * totalWeight;
-  for (const symbol of pool) {
-    threshold -= symbol.weight;
-    if (threshold < 0) return symbol.id;
-  }
-  return pool[pool.length - 1].id;
+  if (value <= 0) return table[0];
+  if (value >= 1) return table[table.length - 1];
+  return table[Math.floor(value * table.length)];
 }
 
 export function generateGrid(rng: () => number): Grid {
@@ -331,6 +348,14 @@ export function evaluatePaylines(grid: Grid, bet: number): PaylineWin[] {
 export function evaluateScatters(grid: Grid, bet: number): ScatterWin | null {
   assertValidBet(bet);
 
+  let scatterCount = 0;
+  for (let row = 0; row < GRID_ROWS; row++) {
+    for (let col = 0; col < GRID_COLS; col++) {
+      if (grid[row][col] === 'scatter') scatterCount++;
+    }
+  }
+  if (scatterCount < 3) return null;
+
   const positions: CellPosition[] = [];
   for (let row = 0; row < GRID_ROWS; row++) {
     for (let col = 0; col < GRID_COLS; col++) {
@@ -340,7 +365,6 @@ export function evaluateScatters(grid: Grid, bet: number): ScatterWin | null {
     }
   }
 
-  if (positions.length < 3) return null;
   const count = Math.min(positions.length, 5) as MatchCount;
   const multiplier = SCATTER_PAYOUTS[count];
   return {

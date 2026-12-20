@@ -422,12 +422,12 @@ describe('timber-rush math', () => {
     it('throws RangeError for invalid bet or multiplier', () => {
       const rng = createRng(1);
       expect(() => spin(0, rng)).toThrow(RangeError);
-      expect(() =>
-        spin(10, rng, { isFreeSpin: true, multiplier: 0 }),
-      ).toThrow(RangeError);
-      expect(() =>
-        spin(10, rng, { isFreeSpin: true, multiplier: 11 }),
-      ).toThrow(RangeError);
+      expect(() => spin(10, rng, { isFreeSpin: true, multiplier: 0 })).toThrow(
+        RangeError,
+      );
+      expect(() => spin(10, rng, { isFreeSpin: true, multiplier: 11 })).toThrow(
+        RangeError,
+      );
       expect(() =>
         spin(10, rng, { isFreeSpin: true, multiplier: 2.5 }),
       ).toThrow(RangeError);
@@ -435,34 +435,30 @@ describe('timber-rush math', () => {
   });
 
   describe('theoretical RTP', () => {
-    it(
-      'stays within 94%-97% over 1,000,000 seeded base rounds including Free Spins and retriggers',
-      () => {
-        const rng = createRng(42);
-        const rounds = 1_000_000;
-        const bet = 10;
-        let totalReturned = 0;
+    it('stays within 94%-97% over 1,000,000 seeded base rounds including Free Spins and retriggers', () => {
+      const rng = createRng(42);
+      const rounds = 1_000_000;
+      const bet = 10;
+      let totalReturned = 0;
 
-        for (let i = 0; i < rounds; i++) {
-          const base = spin(bet, rng);
-          totalReturned += base.totalPayout;
+      for (let i = 0; i < rounds; i++) {
+        const base = spin(bet, rng);
+        totalReturned += base.totalPayout;
 
-          let remaining = base.freeSpinsAwarded;
-          let multiplier = 1;
-          while (remaining > 0) {
-            remaining--;
-            const free = spin(bet, rng, { isFreeSpin: true, multiplier });
-            multiplier = free.appliedMultiplier;
-            totalReturned += free.totalPayout;
-            remaining += free.freeSpinsAwarded;
-          }
+        let remaining = base.freeSpinsAwarded;
+        let multiplier = 1;
+        while (remaining > 0) {
+          remaining--;
+          const free = spin(bet, rng, { isFreeSpin: true, multiplier });
+          multiplier = free.appliedMultiplier;
+          totalReturned += free.totalPayout;
+          remaining += free.freeSpinsAwarded;
         }
+      }
 
-        const rtp = totalReturned / (rounds * bet);
-        expect(rtp).toBeGreaterThanOrEqual(0.94);
-        expect(rtp).toBeLessThanOrEqual(0.97);
-      },
-      30_000,
-    );
+      const rtp = totalReturned / (rounds * bet);
+      expect(rtp).toBeGreaterThanOrEqual(0.94);
+      expect(rtp).toBeLessThanOrEqual(0.97);
+    }, 30_000);
   });
 });

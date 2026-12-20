@@ -84,8 +84,6 @@ describe('timber-rush reelAnimation', () => {
       },
     );
 
-    expect(keys).toEqual(
-      new Set(['1-0', '1-1', '1-2', '0-0', '2-2', '0-4']),
-    );
+    expect(keys).toEqual(new Set(['1-0', '1-1', '1-2', '0-0', '2-2', '0-4']));
   });
 });
