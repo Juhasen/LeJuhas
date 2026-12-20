@@ -30,6 +30,10 @@ describe('routes', () => {
       'href',
       '/games/slot-machine',
     );
+    expect(screen.getByRole('link', { name: 'Crown Cascade' })).toHaveAttribute(
+      'href',
+      '/games/crown-cascade',
+    );
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
     expectTopBar();
   });
@@ -47,6 +51,23 @@ describe('routes', () => {
     renderAt('/games/slot-machine');
     expect(
       await screen.findByRole('heading', { name: 'Slot Machine', level: 1 }),
+    ).toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Crown Cascade inside AppShell when clicking its Lobby card', async () => {
+    renderAt('/');
+    await userEvent.click(screen.getByRole('link', { name: 'Crown Cascade' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Crown Cascade', level: 1 }),
+    ).toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Crown Cascade on direct navigation to /games/crown-cascade', async () => {
+    renderAt('/games/crown-cascade');
+    expect(
+      await screen.findByRole('heading', { name: 'Crown Cascade', level: 1 }),
     ).toBeInTheDocument();
     expectTopBar();
   });
