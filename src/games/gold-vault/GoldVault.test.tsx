@@ -242,7 +242,7 @@ describe('GoldVault', () => {
 
     // Entered Vault Bonus: distinct frame, HUD, Respin button, Bet locked, not yet credited
     expect(container.querySelector('.vault--bonus')).toBeInTheDocument();
-    const hud = screen.getByLabelText('Vault Bonus status');
+    const hud = screen.getByRole('region', { name: 'Vault Bonus status' });
     expect(hud).toHaveTextContent(/Respins left: 3/i);
     expect(hud).toHaveTextContent(/Locked Coins: 6\/15/i);
     expect(useWallet.getState().balance).toBe(990);
@@ -299,6 +299,9 @@ describe('GoldVault', () => {
     fireEvent.click(within(summary).getByRole('button', { name: 'Continue' }));
     expect(container.querySelector('.vault--bonus')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
+    expect(screen.getAllByRole('status')[0]).toHaveTextContent(
+      'Select a bet and press Spin.',
+    );
     expect(useWallet.getState().balance).toBe(1260);
   }, 15_000);
 
@@ -376,7 +379,27 @@ describe('GoldVault', () => {
     });
     expect(useWallet.getState().balance).toBe(1240);
 
-    // Case 2: unmount mid-respin after rolling the 15th cell (Grand)
+    // Case 2: unmount while idle in active Vault Bonus (between respins)
+    useWallet.setState({ balance: 1000 });
+    const midBonus = renderGoldVault({
+      createSpinRng: createSixCoinBonusTriggerRng,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+    expect(useWallet.getState().balance).toBe(990);
+    expect(screen.getByRole('button', { name: 'Respin' })).toBeEnabled();
+
+    midBonus.unmount();
+    // 6 triggering coins = 250 -> 990 + 250 = 1240
+    expect(useWallet.getState().balance).toBe(1240);
+    act(() => {
+      vi.advanceTimersByTime(RESPIN_DURATION_MS * 2);
+    });
+    expect(useWallet.getState().balance).toBe(1240);
+
+    // Case 3: unmount mid-respin after rolling the 15th cell (Grand)
     useWallet.setState({ balance: 1000 });
     const rngQueue: Array<() => number> = [
       createFourteenCoinRng(),

@@ -307,6 +307,7 @@ export function GoldVault({
     if (!bonus || bonus.status !== 'ended' || isBusy) return;
     setBonus(null);
     setActiveWins([]);
+    setLastResult(null);
   }
 
   const paylineNames = lastResult
@@ -356,7 +357,7 @@ export function GoldVault({
       </section>
 
       {inBonus && (
-        <div className="vault__bonus-hud" aria-label="Vault Bonus status">
+        <section className="vault__bonus-hud" aria-label="Vault Bonus status">
           <span>
             Respins left: <strong>{bonus.respinsLeft}</strong>
           </span>
@@ -372,7 +373,7 @@ export function GoldVault({
               {formatBalance(bonus.totalPayout, currency)}
             </strong>
           </span>
-        </div>
+        </section>
       )}
 
       <div className="vault__grid-frame">
