@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { formatBalance } from '../../lib/formatBalance.ts';
+import { createRandomSeed, createRng } from '../../lib/rng.ts';
 import type { AppShellContext } from '../../shell/shellContext.ts';
 import { useWallet } from '../../wallet/walletStore.ts';
 import {
@@ -10,8 +11,6 @@ import {
   GRID_ROWS,
   PAYLINES,
   SYMBOL_MAP,
-  createRandomSeed,
-  createRng,
   generateGrid,
   spin,
   type Grid,
