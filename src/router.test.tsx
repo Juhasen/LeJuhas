@@ -53,6 +53,10 @@ describe('routes', () => {
       'href',
       '/games/mines',
     );
+    expect(screen.getByRole('link', { name: /Rocket Crash/ })).toHaveAttribute(
+      'href',
+      '/games/rocket-crash',
+    );
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
     expectTopBar();
   });
@@ -181,6 +185,14 @@ describe('routes', () => {
     renderAt('/games/mines');
     expect(
       await screen.findByRole('heading', { name: 'Mines', level: 1 }),
+    ).toBeInTheDocument();
+    expectTopBar();
+  }, 15_000);
+
+  it('lazy-loads Rocket Crash on direct navigation to /games/rocket-crash', async () => {
+    renderAt('/games/rocket-crash');
+    expect(
+      await screen.findByRole('heading', { name: 'Rocket Crash', level: 1 }),
     ).toBeInTheDocument();
     expectTopBar();
   }, 15_000);
