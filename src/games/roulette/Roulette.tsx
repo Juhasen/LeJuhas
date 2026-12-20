@@ -52,6 +52,10 @@ function colorWord(n: number): string {
   return c.charAt(0).toUpperCase() + c.slice(1);
 }
 
+function hitsLabel(count: number): string {
+  return count === 1 ? '1 hit' : `${count} hits`;
+}
+
 export interface RouletteProps {
   createRoundRng?: () => () => number;
   spinDurationMs?: number;
@@ -151,7 +155,6 @@ export function Roulette({
 
   function handlePlace(spotId: string) {
     if (phase === 'spinning') return;
-    clearResultHighlight();
 
     const currentTotal = totalPlaced(boardRef.current);
     const next = placeChip(
@@ -163,12 +166,15 @@ export function Roulette({
     );
     if (next === boardRef.current) {
       if (currentTotal + chip > TABLE_LIMIT) {
-        setAnnouncement(`Bet exceeds table limit of ${TABLE_LIMIT}.`);
+        setAnnouncement(
+          `Bet exceeds table limit of ${formatBalance(TABLE_LIMIT, useWallet.getState().currency)}.`,
+        );
       } else if (currentTotal + chip > balance) {
         setAnnouncement('Insufficient balance for that chip.');
       }
       return;
     }
+    clearResultHighlight();
     updateBoard(next);
   }
 
@@ -287,14 +293,14 @@ export function Roulette({
             <div className="roulette__stats">
               <div>
                 <h2 className="roulette__subheading">Hot numbers</h2>
-                <ul className="roulette__stat-list">
+                <ul className="roulette__stat-list" aria-label="Hot numbers">
                   {stats.hot.map((entry) => {
                     const color = pocketColor(entry.number);
                     return (
                       <li
                         key={entry.number}
                         className="roulette__stat-item"
-                        aria-label={`${entry.number} ${colorWord(entry.number)}, ${entry.count} hits`}
+                        aria-label={`${entry.number} ${colorWord(entry.number)}, ${hitsLabel(entry.count)}`}
                       >
                         <span
                           className={`roulette__badge roulette__badge--${color}`}
@@ -309,14 +315,14 @@ export function Roulette({
               </div>
               <div>
                 <h2 className="roulette__subheading">Cold numbers</h2>
-                <ul className="roulette__stat-list">
+                <ul className="roulette__stat-list" aria-label="Cold numbers">
                   {stats.cold.map((entry) => {
                     const color = pocketColor(entry.number);
                     return (
                       <li
                         key={entry.number}
                         className="roulette__stat-item"
-                        aria-label={`${entry.number} ${colorWord(entry.number)}, ${entry.count} hits`}
+                        aria-label={`${entry.number} ${colorWord(entry.number)}, ${hitsLabel(entry.count)}`}
                       >
                         <span
                           className={`roulette__badge roulette__badge--${color}`}
