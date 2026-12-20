@@ -108,7 +108,13 @@ describe('evaluatePaylines', () => {
 
     const grid5x = makeGrid([
       [sym('k'), sym('a'), sym('cash'), sym('key'), sym('bag')],
-      [sym('diamond'), sym('diamond'), sym('diamond'), sym('diamond'), sym('diamond')],
+      [
+        sym('diamond'),
+        sym('diamond'),
+        sym('diamond'),
+        sym('diamond'),
+        sym('diamond'),
+      ],
       [sym('q'), sym('k'), sym('a'), sym('cash'), sym('key')],
     ]);
     const wins5 = evaluatePaylines(grid5x, 10);
@@ -121,7 +127,13 @@ describe('evaluatePaylines', () => {
 
   it('blocks paylines when a Coin appears in column 0 or breaks a run', () => {
     const coinFirst = makeGrid([
-      [cashCoin(5), sym('diamond'), sym('diamond'), sym('diamond'), sym('diamond')],
+      [
+        cashCoin(5),
+        sym('diamond'),
+        sym('diamond'),
+        sym('diamond'),
+        sym('diamond'),
+      ],
       [sym('k'), sym('a'), sym('cash'), sym('key'), sym('bag')],
       [sym('q'), sym('k'), sym('a'), sym('cash'), sym('key')],
     ]);
@@ -130,7 +142,13 @@ describe('evaluatePaylines', () => {
     ).toBeUndefined();
 
     const coinMiddle = makeGrid([
-      [sym('diamond'), sym('diamond'), cashCoin(5), sym('diamond'), sym('diamond')],
+      [
+        sym('diamond'),
+        sym('diamond'),
+        cashCoin(5),
+        sym('diamond'),
+        sym('diamond'),
+      ],
       [sym('k'), sym('a'), sym('cash'), sym('key'), sym('bag')],
       [sym('q'), sym('k'), sym('a'), sym('cash'), sym('key')],
     ]);

@@ -133,6 +133,18 @@ export const COIN_VALUES: readonly WeightedCoinValue[] = [
 
 const TOTAL_COIN_WEIGHT = COIN_VALUES.reduce((sum, c) => sum + c.weight, 0);
 
+const COIN_VALUE_LUT: readonly CoinValue[] = COIN_VALUES.flatMap((entry) =>
+  Array.from({ length: entry.weight }, () => entry.value),
+);
+
+const REGULAR_CELL_LUT: readonly (Cell | null)[] = [
+  ...REGULAR_SYMBOLS.flatMap((symbol) => {
+    const cell: Cell = { kind: 'symbol', symbol: symbol.id };
+    return Array.from({ length: symbol.weight }, () => cell);
+  }),
+  ...Array.from({ length: COIN_SYMBOL.weight }, () => null),
+];
+
 export type Cell =
   | { readonly kind: 'symbol'; readonly symbol: RegularSymbolId }
   | { readonly kind: 'coin'; readonly coin: CoinValue };
@@ -250,28 +262,17 @@ function assertValidBet(bet: number): void {
 
 export function pickCoinValue(rng: () => number): CoinValue {
   const value = rng();
-  if (value <= 0) return COIN_VALUES[0].value;
-  if (value >= 1) return COIN_VALUES[COIN_VALUES.length - 1].value;
-
-  let threshold = value * TOTAL_COIN_WEIGHT;
-  for (const entry of COIN_VALUES) {
-    threshold -= entry.weight;
-    if (threshold < 0) return entry.value;
-  }
-  return COIN_VALUES[COIN_VALUES.length - 1].value;
+  if (value <= 0) return COIN_VALUE_LUT[0];
+  if (value >= 1) return COIN_VALUE_LUT[TOTAL_COIN_WEIGHT - 1];
+  return COIN_VALUE_LUT[Math.floor(value * TOTAL_COIN_WEIGHT)];
 }
 
 export function pickCell(rng: () => number): Cell {
   const value = rng();
-  if (value <= 0) return { kind: 'symbol', symbol: REGULAR_SYMBOLS[0].id };
+  if (value <= 0) return REGULAR_CELL_LUT[0]!;
   if (value >= 1) return { kind: 'coin', coin: pickCoinValue(rng) };
-
-  let threshold = value * TOTAL_CELL_WEIGHT;
-  for (const symbol of REGULAR_SYMBOLS) {
-    threshold -= symbol.weight;
-    if (threshold < 0) return { kind: 'symbol', symbol: symbol.id };
-  }
-  return { kind: 'coin', coin: pickCoinValue(rng) };
+  const cell = REGULAR_CELL_LUT[Math.floor(value * TOTAL_CELL_WEIGHT)];
+  return cell ?? { kind: 'coin', coin: pickCoinValue(rng) };
 }
 
 export function generateGrid(rng: () => number): Grid {
