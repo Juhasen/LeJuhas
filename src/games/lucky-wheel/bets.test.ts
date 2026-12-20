@@ -28,12 +28,12 @@ describe('bets', () => {
   });
 
   it('repeats last bets only when affordable', () => {
-    const last = { '1': 10, '10': 5 };
-    expect(canRepeat(last, 15)).toBe(true);
-    expect(canRepeat(last, 14)).toBe(false);
+    const last = { '1': 10, '10': 5, crateHunt: 10 };
+    expect(canRepeat(last, 25)).toBe(true);
+    expect(canRepeat(last, 24)).toBe(false);
     expect(canRepeat({}, 100)).toBe(false);
-    expect(toBets(repeatBets([], last, 15))).toEqual(last);
+    expect(toBets(repeatBets([], last, 25))).toEqual(last);
     const board = placeChip([], '2', 1, 100);
-    expect(repeatBets(board, last, 14)).toBe(board);
+    expect(repeatBets(board, last, 24)).toBe(board);
   });
 });

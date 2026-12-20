@@ -116,7 +116,11 @@ The timed opening part of a Round in which the player places, undoes and clears 
 
 ## Segment
 
-One of the slices of the Lucky Wheel Show wheel. Each Segment shows a segment type: a number (1, 2, 5 or 10) that pays at those odds, or a bonus. The player bets on segment types, not on single Segments, and the Segment the wheel stops on decides the Round.
+One of the slices of the Lucky Wheel Show wheel. Each Segment shows a segment type: a number (1, 2, 5 or 10) that pays at those odds, or one of three Bonus Rounds (Double or Split, Crate Hunt, Drop Zone). The player bets on segment types, not on single Segments, and the Segment the wheel stops on decides the Round.
+
+## Bonus Round
+
+A short mini-game triggered when the Lucky Wheel Show wheel stops on a bonus Segment. Only players who bet on that specific bonus segment type win from it; everyone else watches. The three Bonus Rounds are Double or Split (a two-sided coin flip), Crate Hunt (pick one of 48 hidden crates before the timer expires), and Drop Zone (a peg-board ball drop into multiplier slots, with a DOUBLE slot that doubles all slot values and drops again).
 
 ## Top Multiplier
 

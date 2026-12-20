@@ -10,6 +10,7 @@ const durations = {
   closed: 20,
   topMultiplier: 30,
   spinning: 40,
+  bonus: 60,
   result: 50,
 };
 
@@ -30,20 +31,22 @@ describe('createRoundMachine', () => {
       onEnter: (phase, state) => entries.push([phase, state, Date.now()]),
     });
     machine.start();
-    vi.advanceTimersByTime(2 * 240);
+    vi.advanceTimersByTime(2 * 300);
 
     expect(entries.map(([p, s, t]) => [p, s.roundNumber, t])).toEqual([
       ['betting', 1, 0],
       ['closed', 1, 100],
       ['topMultiplier', 1, 120],
       ['spinning', 1, 150],
-      ['result', 1, 190],
-      ['betting', 2, 240],
-      ['closed', 2, 340],
-      ['topMultiplier', 2, 360],
-      ['spinning', 2, 390],
-      ['result', 2, 430],
-      ['betting', 3, 480],
+      ['bonus', 1, 190],
+      ['result', 1, 250],
+      ['betting', 2, 300],
+      ['closed', 2, 400],
+      ['topMultiplier', 2, 420],
+      ['spinning', 2, 450],
+      ['bonus', 2, 490],
+      ['result', 2, 550],
+      ['betting', 3, 600],
     ]);
     for (const [phase, state, time] of entries) {
       expect(state.phase).toBe(phase);
@@ -51,7 +54,7 @@ describe('createRoundMachine', () => {
     }
     expect(machine.getState()).toEqual({
       phase: 'betting',
-      phaseEndsAt: 580,
+      phaseEndsAt: 700,
       roundNumber: 3,
     });
     machine.stop();
@@ -78,5 +81,67 @@ describe('createRoundMachine', () => {
     const calls = onEnter.mock.calls.length;
     vi.advanceTimersByTime(10_000);
     expect(onEnter).toHaveBeenCalledTimes(calls);
+  });
+
+  it('skips bonus straight to result when shouldSkipPhase returns true', () => {
+    const phases: RoundPhase[] = [];
+    const machine = createRoundMachine({
+      durations,
+      shouldSkipPhase: (phase) => phase === 'bonus',
+      onEnter: (phase) => phases.push(phase),
+    });
+    machine.start();
+    vi.advanceTimersByTime(240);
+    expect(phases).toEqual([
+      'betting',
+      'closed',
+      'topMultiplier',
+      'spinning',
+      'result',
+      'betting',
+    ]);
+    machine.stop();
+  });
+
+  it('uses getPhaseDuration when provided and falls back to static durations', () => {
+    const entries: [RoundPhase, number][] = [];
+    const machine = createRoundMachine({
+      durations,
+      getPhaseDuration: (phase) => (phase === 'bonus' ? 120 : durations[phase]),
+      onEnter: (phase) => entries.push([phase, Date.now()]),
+    });
+    machine.start();
+    vi.advanceTimersByTime(360);
+    expect(entries).toEqual([
+      ['betting', 0],
+      ['closed', 100],
+      ['topMultiplier', 120],
+      ['spinning', 150],
+      ['bonus', 190],
+      ['result', 310],
+      ['betting', 360],
+    ]);
+    machine.stop();
+  });
+
+  it('reschedule(ms) updates phaseEndsAt and transitions after ms', () => {
+    const entries: [RoundPhase, number][] = [];
+    const machine = createRoundMachine({
+      durations,
+      onEnter: (phase) => entries.push([phase, Date.now()]),
+    });
+    machine.start();
+    vi.advanceTimersByTime(190);
+    expect(machine.getState().phase).toBe('bonus');
+    expect(machine.getState().phaseEndsAt).toBe(250);
+
+    machine.reschedule(15);
+    expect(machine.getState().phaseEndsAt).toBe(205);
+    vi.advanceTimersByTime(14);
+    expect(machine.getState().phase).toBe('bonus');
+    vi.advanceTimersByTime(1);
+    expect(machine.getState().phase).toBe('result');
+    expect(entries.at(-1)).toEqual(['result', 205]);
+    machine.stop();
   });
 });
