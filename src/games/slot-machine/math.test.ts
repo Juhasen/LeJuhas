@@ -8,8 +8,6 @@ import {
   SYMBOL_MAP,
   SYMBOLS,
   calculateTotalPayout,
-  createRandomSeed,
-  createRng,
   evaluatePaylines,
   generateGrid,
   pickSymbol,
@@ -17,6 +15,7 @@ import {
   type Grid,
   type SymbolId,
 } from './math.ts';
+import { createRandomSeed, createRng } from '../../lib/rng.ts';
 
 describe('slot math constants', () => {
   it('defines a 3x3 grid, 5 bet presets with default 10, 7 symbols, and 5 paylines', () => {

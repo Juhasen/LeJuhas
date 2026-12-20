@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { luckyWheelGame } from './lucky-wheel/index.ts';
+import { blackjackGame } from './blackjack/index.ts';
 import { slotMachineGame } from './slot-machine/index.ts';
 
 export interface GameDefinition {
@@ -12,4 +13,5 @@ export interface GameDefinition {
 export const GAMES: readonly GameDefinition[] = [
   slotMachineGame,
   luckyWheelGame,
+  blackjackGame,
 ];

@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   PAYLINES,
   SYMBOL_MAP,
-  createRng,
   type PaylineWin,
   type SymbolId,
 } from './math.ts';
+import { createRng } from '../../lib/rng.ts';
 import {
   PAYLINE_SVG_COORDS,
   REDUCED_MOTION_SPIN_MS,

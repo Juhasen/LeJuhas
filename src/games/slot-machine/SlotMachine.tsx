@@ -10,8 +10,6 @@ import {
   GRID_ROWS,
   PAYLINES,
   SYMBOL_MAP,
-  createRandomSeed,
-  createRng,
   generateGrid,
   spin,
   type Grid,
@@ -19,6 +17,7 @@ import {
   type SpinResult,
   type SymbolId,
 } from './math.ts';
+import { createRandomSeed, createRng } from '../../lib/rng.ts';
 import { PaytableDialog } from './PaytableDialog.tsx';
 import {
   PAYLINE_SVG_COORDS,

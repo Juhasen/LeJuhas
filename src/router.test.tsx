@@ -33,6 +33,10 @@ describe('routes', () => {
     expect(
       screen.getByRole('link', { name: 'Lucky Wheel Show' }),
     ).toHaveAttribute('href', '/games/lucky-wheel');
+    expect(screen.getByRole('link', { name: /Blackjack/ })).toHaveAttribute(
+      'href',
+      '/games/blackjack',
+    );
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
     expectTopBar();
   });
@@ -63,6 +67,14 @@ describe('routes', () => {
         { name: 'Lucky Wheel Show', level: 1 },
         { timeout: 5000 },
       ),
+    ).toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Blackjack on direct navigation to /games/blackjack', async () => {
+    renderAt('/games/blackjack');
+    expect(
+      await screen.findByRole('heading', { name: 'Blackjack', level: 1 }),
     ).toBeInTheDocument();
     expectTopBar();
   });
