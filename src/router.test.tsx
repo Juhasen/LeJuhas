@@ -30,7 +30,36 @@ describe('routes', () => {
       'href',
       '/games/slot-machine',
     );
+    expect(screen.getByRole('link', { name: 'Gold Vault' })).toHaveAttribute(
+      'href',
+      '/games/gold-vault',
+    );
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Gold Vault inside AppShell when clicking its Lobby card', async () => {
+    renderAt('/');
+    await userEvent.click(screen.getByRole('link', { name: 'Gold Vault' }));
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Gold Vault', level: 1 },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Gold Vault on direct navigation to /games/gold-vault', async () => {
+    renderAt('/games/gold-vault');
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Gold Vault', level: 1 },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument();
     expectTopBar();
   });
 
