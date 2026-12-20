@@ -29,15 +29,14 @@ export function basicStrategy(state: State, legal: Legal): Move {
   if (soft) {
     // total is 13..21 here; the other card is total - 11.
     const other = total - 11;
-    let wantDouble = false;
+    let wantDouble: boolean;
     let fallback: Move = 'hit';
     if (other <= 3) wantDouble = inRange(up, 5, 6);
     else if (other <= 5) wantDouble = inRange(up, 4, 6);
     else if (other === 6) wantDouble = inRange(up, 3, 6);
     else if (other === 7) {
       wantDouble = inRange(up, 3, 6);
-      fallback = up === 2 || up === 7 || up === 8 ? 'stand' : 'hit';
-      if (wantDouble) fallback = 'stand';
+      fallback = up >= 9 ? 'hit' : 'stand';
     } else return 'stand';
     return wantDouble && legal.double ? 'double' : fallback;
   }
