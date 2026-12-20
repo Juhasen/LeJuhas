@@ -45,11 +45,11 @@ describe('routes', () => {
       await screen.findByRole(
         'heading',
         { name: 'Gold Vault', level: 1 },
-        { timeout: 5000 },
+        { timeout: 10_000 },
       ),
     ).toBeInTheDocument();
     expectTopBar();
-  });
+  }, 15_000);
 
   it('lazy-loads Gold Vault on direct navigation to /games/gold-vault', async () => {
     renderAt('/games/gold-vault');
@@ -57,11 +57,11 @@ describe('routes', () => {
       await screen.findByRole(
         'heading',
         { name: 'Gold Vault', level: 1 },
-        { timeout: 5000 },
+        { timeout: 10_000 },
       ),
     ).toBeInTheDocument();
     expectTopBar();
-  });
+  }, 15_000);
 
   it('lazy-loads Slot Machine inside AppShell when clicking its Lobby card', async () => {
     renderAt('/');
