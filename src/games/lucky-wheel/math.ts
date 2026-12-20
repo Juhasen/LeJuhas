@@ -157,3 +157,14 @@ export function settleBets(bets: Bets, outcome: RoundOutcome): Settlement {
     winningStake * (PAYOUT_ODDS[winningType] * appliedMultiplier + 1);
   return { totalStake, totalReturn, winningStake, appliedMultiplier };
 }
+
+export function segmentLabel(type: SegmentType): string {
+  return type === 'bonus' ? 'Bonus' : type;
+}
+
+export function topMultiplierLabel({
+  type,
+  multiplier,
+}: TopMultiplier): string {
+  return `${segmentLabel(type)} ×${multiplier}`;
+}
