@@ -57,10 +57,12 @@ describe('routes', () => {
   it('lazy-loads Lucky Wheel Show on direct navigation to /games/lucky-wheel', async () => {
     renderAt('/games/lucky-wheel');
     expect(
-      await screen.findByRole('heading', {
-        name: 'Lucky Wheel Show',
-        level: 1,
-      }),
+      // The first lazy import of the Game is slow under a loaded test run.
+      await screen.findByRole(
+        'heading',
+        { name: 'Lucky Wheel Show', level: 1 },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expectTopBar();
   });

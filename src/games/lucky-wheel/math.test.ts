@@ -171,18 +171,23 @@ describe('RTP', () => {
     }
   });
 
-  it('Monte Carlo aggregate RTP over 1,000,000 Rounds is within [0.94, 0.97]', () => {
-    const rng = createRng(20261220);
-    const bets = { '1': 1, '2': 1, '5': 1, '10': 1 };
-    let staked = 0;
-    let returned = 0;
-    for (let i = 0; i < 1_000_000; i++) {
-      const result = settleBets(bets, drawRound(rng));
-      staked += result.totalStake;
-      returned += result.totalReturn;
-    }
-    const rtp = returned / staked;
-    expect(rtp).toBeGreaterThanOrEqual(0.94);
-    expect(rtp).toBeLessThanOrEqual(0.97);
-  });
+  // 1,000,000 Rounds take ~1.5 s alone; allow for a loaded machine.
+  it(
+    'Monte Carlo aggregate RTP over 1,000,000 Rounds is within [0.94, 0.97]',
+    { timeout: 30_000 },
+    () => {
+      const rng = createRng(20261220);
+      const bets = { '1': 1, '2': 1, '5': 1, '10': 1 };
+      let staked = 0;
+      let returned = 0;
+      for (let i = 0; i < 1_000_000; i++) {
+        const result = settleBets(bets, drawRound(rng));
+        staked += result.totalStake;
+        returned += result.totalReturn;
+      }
+      const rtp = returned / staked;
+      expect(rtp).toBeGreaterThanOrEqual(0.94);
+      expect(rtp).toBeLessThanOrEqual(0.97);
+    },
+  );
 });
