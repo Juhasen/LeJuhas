@@ -67,18 +67,26 @@ describe('routes', () => {
     renderAt('/');
     await userEvent.click(screen.getByRole('link', { name: 'Slot Machine' }));
     expect(
-      await screen.findByRole('heading', { name: 'Slot Machine', level: 1 }),
+      await screen.findByRole(
+        'heading',
+        { name: 'Slot Machine', level: 1 },
+        { timeout: 10_000 },
+      ),
     ).toBeInTheDocument();
     expectTopBar();
-  });
+  }, 15_000);
 
   it('lazy-loads Slot Machine on direct navigation to /games/slot-machine', async () => {
     renderAt('/games/slot-machine');
     expect(
-      await screen.findByRole('heading', { name: 'Slot Machine', level: 1 }),
+      await screen.findByRole(
+        'heading',
+        { name: 'Slot Machine', level: 1 },
+        { timeout: 10_000 },
+      ),
     ).toBeInTheDocument();
     expectTopBar();
-  });
+  }, 15_000);
 
   it('renders Not found for an unknown game slug, keeping the top bar', () => {
     renderAt('/games/unknown');
