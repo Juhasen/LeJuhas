@@ -1,0 +1,729 @@
+/* Lucky Wheel Show */
+
+.wheel {
+  --seg-1: #e6b54a;
+  --seg-2: #5b9be6;
+  --seg-5: #c86ad8;
+  --seg-10: #ec6a5e;
+  --seg-doubleOrSplit: #2dd4bf;
+  --seg-crateHunt: #fb923c;
+  --seg-dropZone: #f472b6;
+  --seg-bonus: #f2efe6;
+
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.wheel__header {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.wheel__header h1,
+.wheel__history h2 {
+  margin: 0;
+}
+
+.wheel__countdown {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--accent);
+}
+
+.wheel__stage {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+}
+
+@media (min-width: 40rem) {
+  .wheel__stage {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+.wheel__frame {
+  width: min(100%, 22rem);
+}
+
+.wheel__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wheel__rotor {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.wheel__seg {
+  stroke: var(--bg);
+  stroke-width: 0.6;
+}
+
+.wheel__seg--1 {
+  fill: var(--seg-1);
+}
+
+.wheel__seg--2 {
+  fill: var(--seg-2);
+}
+
+.wheel__seg--5 {
+  fill: var(--seg-5);
+}
+
+.wheel__seg--10 {
+  fill: var(--seg-10);
+}
+
+.wheel__seg--doubleOrSplit {
+  fill: var(--seg-doubleOrSplit);
+}
+
+.wheel__seg--crateHunt {
+  fill: var(--seg-crateHunt);
+}
+
+.wheel__seg--dropZone {
+  fill: var(--seg-dropZone);
+}
+
+.wheel__seg--bonus {
+  fill: var(--seg-bonus);
+}
+
+.wheel__seg[data-winning='true'] {
+  stroke: var(--text);
+  stroke-width: 2.5;
+  filter: brightness(1.2);
+}
+
+.wheel__label {
+  font-size: 7px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--bg);
+}
+
+.wheel__hub {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.wheel__pointer {
+  fill: var(--text);
+  stroke: var(--bg);
+  stroke-width: 1;
+}
+
+.wheel__top {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+}
+
+.wheel__reel {
+  width: 10rem;
+  height: 2.75rem;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+.wheel__reel-strip {
+  display: grid;
+}
+
+.wheel__reel-strip[data-animated='true'] {
+  animation: wheel-reel ease-out forwards;
+}
+
+@keyframes wheel-reel {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: var(--reel-end);
+  }
+}
+
+.wheel__reel-item {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wheel__top-text {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.wheel__status {
+  min-height: 3.25rem;
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+.wheel__hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--danger);
+  text-align: center;
+}
+
+.wheel__chips {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wheel__chips legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.wheel__chips label {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.wheel__chips label + label {
+  border-left: 0;
+}
+
+.wheel__chips label:first-of-type {
+  border-radius: 8px 0 0 8px;
+}
+
+.wheel__chips label:last-of-type {
+  border-radius: 0 8px 8px 0;
+}
+
+.wheel__chips input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.wheel__chips label:has(:checked) {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.wheel__chips label:has(:focus-visible) {
+  position: relative;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wheel__chips label:has(:disabled),
+.wheel__spot:disabled,
+.wheel__actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wheel__spots-group {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.wheel__spots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.wheel__spots--bonus {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.wheel__spot {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+  min-height: 4.5rem;
+  padding: 0.5rem 0.25rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.wheel__spot-type {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.wheel__spot-type--bonus {
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.wheel__spot-amount {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.wheel__spot--1 {
+  border-color: var(--seg-1);
+}
+
+.wheel__spot--2 {
+  border-color: var(--seg-2);
+}
+
+.wheel__spot--5 {
+  border-color: var(--seg-5);
+}
+
+.wheel__spot--10 {
+  border-color: var(--seg-10);
+}
+
+.wheel__spot--doubleOrSplit {
+  border-color: var(--seg-doubleOrSplit);
+}
+
+.wheel__spot--crateHunt {
+  border-color: var(--seg-crateHunt);
+}
+
+.wheel__spot--dropZone {
+  border-color: var(--seg-dropZone);
+}
+
+.wheel__spot:focus-visible,
+.wheel__crate:focus-visible,
+.wheel__actions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wheel__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.wheel__actions button,
+.wheel__add-funds {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.wheel__add-funds {
+  flex: none;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wheel__spot:not(:disabled):hover,
+  .wheel__actions button:not(:disabled):hover {
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  }
+}
+
+.wheel__history {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.wheel__history h2 {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.wheel__history ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wheel__history-item {
+  min-width: 2rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--bg);
+  border-radius: 999px;
+}
+
+.wheel__history-item--1 {
+  background: var(--seg-1);
+}
+
+.wheel__history-item--2 {
+  background: var(--seg-2);
+}
+
+.wheel__history-item--5 {
+  background: var(--seg-5);
+}
+
+.wheel__history-item--10 {
+  background: var(--seg-10);
+}
+
+.wheel__history-item--doubleOrSplit {
+  background: var(--seg-doubleOrSplit);
+}
+
+.wheel__history-item--crateHunt {
+  background: var(--seg-crateHunt);
+}
+
+.wheel__history-item--dropZone {
+  background: var(--seg-dropZone);
+}
+
+.wheel__history-item--bonus {
+  background: var(--seg-bonus);
+}
+
+/* Bonus Stage */
+
+.wheel__bonus {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+}
+
+.wheel__bonus--doubleOrSplit {
+  border-color: var(--seg-doubleOrSplit);
+}
+
+.wheel__bonus--crateHunt {
+  border-color: var(--seg-crateHunt);
+}
+
+.wheel__bonus--dropZone {
+  border-color: var(--seg-dropZone);
+}
+
+.wheel__bonus-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.wheel__bonus-header h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.wheel__bonus-spectator {
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.wheel__bonus-body {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+}
+
+.wheel__bonus-caption,
+.wheel__bonus-result {
+  margin: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel__bonus-caption {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.wheel__bonus-result {
+  font-size: 1.0625rem;
+}
+
+/* Double or Split coin */
+
+.wheel__coin-perspective {
+  perspective: 600px;
+}
+
+.wheel__coin {
+  position: relative;
+  width: 7.5rem;
+  height: 7.5rem;
+  transform-style: preserve-3d;
+}
+
+.wheel__coin--land-red {
+  animation: wheel-coin-red 2.2s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+}
+
+.wheel__coin--land-blue {
+  animation: wheel-coin-blue 2.2s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+}
+
+@keyframes wheel-coin-red {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(1080deg);
+  }
+}
+
+@keyframes wheel-coin-blue {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(1260deg);
+  }
+}
+
+.wheel__coin-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.125rem;
+  border-radius: 999px;
+  border: 4px solid var(--text);
+  font-weight: 800;
+  backface-visibility: hidden;
+  color: var(--bg);
+}
+
+.wheel__coin-face--red {
+  background: #ef4444;
+}
+
+.wheel__coin-face--blue {
+  background: #3b82f6;
+  transform: rotateY(180deg);
+}
+
+.wheel__coin-face--winner {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--text);
+}
+
+.wheel__coin-side {
+  font-size: 0.875rem;
+}
+
+.wheel__coin-value {
+  font-size: 1.625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel__coin-static {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(7.5rem, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 18rem;
+}
+
+.wheel__coin-tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.875rem 0.5rem;
+  font-weight: 800;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  color: var(--bg);
+}
+
+.wheel__coin-tile--red {
+  background: #ef4444;
+}
+
+.wheel__coin-tile--blue {
+  background: #3b82f6;
+}
+
+.wheel__coin-tile--winner {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.wheel__coin-badge {
+  padding: 0.125rem 0.375rem;
+  font-size: 0.75rem;
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 999px;
+}
+
+/* Crate Hunt 8x6 grid */
+
+.wheel__crates {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.wheel__crate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 40px;
+  padding: 0.25rem 0.125rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: color-mix(in srgb, var(--seg-crateHunt) 16%, var(--bg));
+  border: 1px solid var(--seg-crateHunt);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.wheel__crate:disabled {
+  cursor: default;
+}
+
+.wheel__crate--revealed {
+  background: var(--bg);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.wheel__crate--chosen {
+  background: var(--seg-crateHunt);
+  border-color: var(--text);
+  color: var(--bg);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.wheel__crate-tag {
+  position: absolute;
+  inset: auto 0 1px 0;
+  font-size: 0.5rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  color: var(--bg);
+}
+
+/* Drop Zone plinko board */
+
+.wheel__plinko {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wheel__plinko-peg {
+  fill: var(--text-muted);
+}
+
+.wheel__plinko-ball {
+  fill: var(--accent);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.wheel__plinko-slot {
+  fill: var(--bg);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.wheel__plinko-slot--double {
+  fill: color-mix(in srgb, var(--seg-dropZone) 35%, var(--bg));
+  stroke: var(--seg-dropZone);
+}
+
+.wheel__plinko-slot--hit {
+  fill: var(--seg-dropZone);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.wheel__plinko-slot-label {
+  font-size: 7px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--text);
+}
+
+.wheel__plinko-slot--hit + .wheel__plinko-slot-label {
+  fill: var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel__rotor,
+  .wheel__reel-strip[data-animated='true'],
+  .wheel__coin--land-red,
+  .wheel__coin--land-blue {
+    transition: none;
+    animation: none;
+  }
+}

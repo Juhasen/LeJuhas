@@ -1,3 +1,4 @@
+import './blackjack.css';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router';
 import { formatBalance } from '../../lib/formatBalance.ts';

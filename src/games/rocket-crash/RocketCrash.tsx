@@ -1,3 +1,4 @@
+import './rocket-crash.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { formatBalance } from '../../lib/formatBalance.ts';

@@ -1,3 +1,4 @@
+import './mines.css';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { formatBalance } from '../../lib/formatBalance.ts';

@@ -1,8 +1,9 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-
-const css = readFileSync('src/index.css', 'utf8');
+const css =
+  readFileSync('src/index.css', 'utf8') +
+  readFileSync('src/games/roulette/roulette.css', 'utf8');
 
 function token(name: string): string {
   const m = css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
