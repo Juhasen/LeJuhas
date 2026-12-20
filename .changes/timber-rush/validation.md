@@ -2,7 +2,7 @@
 
 ## Summary
 
-**Result: fail.** All `web` Playwright runtime checks, local preview HTTP checks, `npm ci`, `npm run format:check`, `npm run lint`, and `npm run build` passed. Overall validation is `fail` because `npm test` exited with code `1` twice in full-suite runs due to a 1000 ms `findByRole` timeout waiting for the lazy-loaded `SlotMachine` route in `src/games/slot-machine/SlotMachine.test.tsx` (139/140 passed; isolated re-run passed 11/11). No Timber Rush tests or runtime checks failed.
+**Result: pass.** Round 2 re-ran all CI checks after commit `aa2699a` (`test: add lazy-load timeouts for Slot Machine router tests`): `npm ci`, `npm run format:check`, `npm run lint`, `npm test` (12/12 test files, 140/140 tests), and `npm run build` all exited `0`. Local `npm run preview` returned HTTP 200 for `/` and `/games/timber-rush`. Because commit `aa2699a` modified only test files (`src/games/slot-machine/SlotMachine.test.tsx`, `src/router.test.tsx`) with no UI or runtime changes, all Round 1 `playwright-cli` checks and screenshots in `validation/screenshots/` remain valid and are retained.
 
 ## Environment
 
@@ -21,7 +21,7 @@ Source: `.github/workflows/ci.yml`. These commands ran locally; CI logs their ou
 | check | `.` | `npm ci` | 0 |
 | check | `.` | `npm run format:check` | 0 |
 | check | `.` | `npm run lint` | 0 |
-| check | `.` | `npm test` | 1 |
+| check | `.` | `npm test` | 0 |
 | check | `.` | `npm run build` | 0 |
 
 ## Checks
@@ -54,10 +54,10 @@ Source: `.github/workflows/ci.yml`. These commands ran locally; CI logs their ou
 
 ## Issues found
 
-1. **CI test failure (`npm test` exit code `1`):** In both full-suite runs (`vitest run`), `src/games/slot-machine/SlotMachine.test.tsx > SlotMachine > opens Settings from Add money inside AppShell and re-enables Spin after topping up` failed at line 290 (`await screen.findByRole('button', { name: 'Spin' })`) while `<main>` still showed `Loading game…` (default 1000 ms timeout under parallel test load). Running that file alone passed (`11/11`, 12.24 s). Timber Rush tests (`src/games/timber-rush/*.test.ts(x)`) all passed in every run.
-2. **Minor visual note — Payline `<polyline>` overlay:** In `06-wild-win-1280.png` and `07-free-spins-hud-1280.png`, the opaque amber SVG `<polyline>` sits over the center of the winning symbol glyphs (`K`, `WILD`, `J`, `A`), partially covering the lettering while remaining accurate in path geometry.
-3. **Minor visual note — Paytable table header alignment:** In `10-paytable-1280.png` and `11-paytable-320.png`, the `3×`, `4×`, `5×` column headers are right-aligned while the multiplier/payout values underneath are left-aligned, creating a slight visual offset.
-4. **Console note:** Initial `playwright-cli open` logged 1 console error before reload (uninspected, cleared on reload); final `playwright-cli -s=timber-rush console` after Checks 5–6 reported `Total messages: 0 (Errors: 0, Warnings: 0)`.
+1. **Minor visual note — Payline `<polyline>` overlay:** In `06-wild-win-1280.png` and `07-free-spins-hud-1280.png`, the opaque amber SVG `<polyline>` sits over the center of the winning symbol glyphs (`K`, `WILD`, `J`, `A`), partially covering the lettering while remaining accurate in path geometry.
+2. **Minor visual note — Paytable table header alignment:** In `10-paytable-1280.png` and `11-paytable-320.png`, the `3×`, `4×`, `5×` column headers are right-aligned while the multiplier/payout values underneath are left-aligned, creating a slight visual offset.
+3. **Console note:** Initial `playwright-cli open` in Round 1 logged 1 console error before reload (uninspected, cleared on reload); final `playwright-cli -s=timber-rush console` after Checks 5–6 reported `Total messages: 0 (Errors: 0, Warnings: 0)`.
+4. **Resolved since Round 1:** The `SlotMachine.test.tsx` / `router.test.tsx` lazy-load timeout from Round 1 was fixed in commit `aa2699a`; full `npm test` now passes `12/12` files (`140/140` tests).
 
 ## Not verified
 
