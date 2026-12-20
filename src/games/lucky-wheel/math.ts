@@ -1,8 +1,11 @@
-export const SEGMENT_TYPES = ['1', '2', '5', '10', 'bonus'] as const;
-export type SegmentType = (typeof SEGMENT_TYPES)[number];
-
 export const NUMBER_TYPES = ['1', '2', '5', '10'] as const;
 export type NumberType = (typeof NUMBER_TYPES)[number];
+
+export const BONUS_TYPES = ['doubleOrSplit', 'crateHunt', 'dropZone'] as const;
+export type BonusType = (typeof BONUS_TYPES)[number];
+
+export const SEGMENT_TYPES = [...NUMBER_TYPES, ...BONUS_TYPES] as const;
+export type SegmentType = (typeof SEGMENT_TYPES)[number];
 
 /** k:1 odds per number type. */
 export const PAYOUT_ODDS: Record<NumberType, number> = {
@@ -17,18 +20,20 @@ export const SEGMENT_COUNTS: Record<SegmentType, number> = {
   '2': 13,
   '5': 7,
   '10': 4,
-  bonus: 9,
+  doubleOrSplit: 4,
+  crateHunt: 3,
+  dropZone: 2,
 };
 
 /** Fixed hand-ordered layout: no adjacent 5, 10 or bonus pair (circular). */
 // prettier-ignore
 export const WHEEL_SEGMENTS: readonly SegmentType[] = [
-  '2', '2', '1', '2', '2', '1', '2', '1', 'bonus', '2',
-  '1', 'bonus', '1', '2', '5', '1', 'bonus', '1', '2', '5',
-  '1', 'bonus', '2', '1', '5', '1', 'bonus', '2', '1', '5',
-  '1', '10', 'bonus', '1', '2', '1', '5', '10', '1', 'bonus',
-  '2', '1', '5', '1', '10', 'bonus', '1', '2', '1', '5',
-  '10', '1', 'bonus', '1',
+  '2', '2', '1', '2', '2', '1', '2', '1', 'doubleOrSplit', '2',
+  '1', 'crateHunt', '1', '2', '5', '1', 'dropZone', '1', '2', '5',
+  '1', 'doubleOrSplit', '2', '1', '5', '1', 'crateHunt', '2', '1', '5',
+  '1', '10', 'doubleOrSplit', '1', '2', '1', '5', '10', '1', 'crateHunt',
+  '2', '1', '5', '1', '10', 'doubleOrSplit', '1', '2', '1', '5',
+  '10', '1', 'dropZone', '1',
 ];
 
 export const CHIP_VALUES = [1, 5, 10, 25, 50] as const;
@@ -39,7 +44,9 @@ export const TOP_MULTIPLIER_TYPE_WEIGHTS: Record<SegmentType, number> = {
   '2': 140,
   '5': 80,
   '10': 55,
-  bonus: 590,
+  doubleOrSplit: 220,
+  crateHunt: 200,
+  dropZone: 170,
 };
 
 export const TOP_MULTIPLIER_VALUES = [
@@ -62,8 +69,8 @@ export interface RoundOutcome {
   readonly winningType: SegmentType;
 }
 
-/** Positive integer stakes per number type. */
-export type Bets = Partial<Record<NumberType, number>>;
+/** Positive integer stakes per segment type. */
+export type Bets = Partial<Record<SegmentType, number>>;
 
 export interface Settlement {
   readonly totalStake: number;
@@ -129,37 +136,51 @@ export function drawRound(rng: () => number): RoundOutcome {
   };
 }
 
+export function isBonusType(type: SegmentType): type is BonusType {
+  return (BONUS_TYPES as readonly string[]).includes(type);
+}
+
 export function isNumberType(type: SegmentType): type is NumberType {
-  return type !== 'bonus';
+  return !isBonusType(type);
 }
 
 export function sumBets(bets: Bets): number {
-  return NUMBER_TYPES.reduce((sum, t) => sum + (bets[t] ?? 0), 0);
+  return SEGMENT_TYPES.reduce((sum, t) => sum + (bets[t] ?? 0), 0);
 }
 
-export function settleBets(bets: Bets, outcome: RoundOutcome): Settlement {
+export function settleBets(
+  bets: Bets,
+  outcome: RoundOutcome,
+  bonusBaseMultiplier?: number,
+): Settlement {
   const totalStake = sumBets(bets);
   const { winningType, topMultiplier } = outcome;
-  if (!isNumberType(winningType)) {
-    return {
-      totalStake,
-      totalReturn: 0,
-      winningStake: 0,
-      appliedMultiplier: 1,
-    };
-  }
   const winningStake = bets[winningType] ?? 0;
   const appliedMultiplier =
     winningStake > 0 && topMultiplier.type === winningType
       ? topMultiplier.multiplier
       : 1;
+  if (isBonusType(winningType)) {
+    const totalReturn =
+      winningStake * ((bonusBaseMultiplier ?? 0) * appliedMultiplier);
+    return { totalStake, totalReturn, winningStake, appliedMultiplier };
+  }
   const totalReturn =
     winningStake * (PAYOUT_ODDS[winningType] * appliedMultiplier + 1);
   return { totalStake, totalReturn, winningStake, appliedMultiplier };
 }
 
 export function segmentLabel(type: SegmentType): string {
-  return type === 'bonus' ? 'Bonus' : type;
+  switch (type) {
+    case 'doubleOrSplit':
+      return 'Double or Split';
+    case 'crateHunt':
+      return 'Crate Hunt';
+    case 'dropZone':
+      return 'Drop Zone';
+    default:
+      return type;
+  }
 }
 
 export function topMultiplierLabel({

@@ -1,7 +1,7 @@
-import { NUMBER_TYPES, sumBets, type Bets, type NumberType } from './math.ts';
+import { SEGMENT_TYPES, sumBets, type Bets, type SegmentType } from './math.ts';
 
 export interface Placement {
-  readonly type: NumberType;
+  readonly type: SegmentType;
   readonly amount: number;
 }
 
@@ -20,7 +20,7 @@ export function totalPlaced(board: Board): number {
 
 export function placeChip(
   board: Board,
-  type: NumberType,
+  type: SegmentType,
   chip: number,
   balance: number,
 ): Board {
@@ -47,7 +47,7 @@ export function repeatBets(
   balance: number,
 ): Board {
   if (!canRepeat(lastBets, balance)) return board;
-  return NUMBER_TYPES.flatMap((type) => {
+  return SEGMENT_TYPES.flatMap((type) => {
     const amount = lastBets[type] ?? 0;
     return amount > 0 ? [{ type, amount }] : [];
   });

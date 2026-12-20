@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CRATE_HUNT_TABLE,
+  DOUBLE_OR_SPLIT_TABLE,
+  DROP_ZONE_MAX_DOUBLES,
+  DROP_ZONE_ROWS,
+  DROP_ZONE_SLOTS,
+  drawBonusOutcome,
+} from './bonusRounds.ts';
+import {
+  BONUS_TYPES,
   NUMBER_TYPES,
   PAYOUT_ODDS,
   SEGMENT_COUNTS,
@@ -9,8 +18,10 @@ import {
   createRng,
   drawRound,
   drawTopMultiplier,
+  isBonusType,
   pickWinningIndex,
   settleBets,
+  sumBets,
   type RoundOutcome,
   type SegmentType,
 } from './math.ts';
@@ -33,11 +44,19 @@ function outcome(
 }
 
 describe('WHEEL_SEGMENTS', () => {
-  it('has 54 segments with counts 21/13/7/4/9', () => {
+  it('has 54 segments with counts 21/13/7/4/4/3/2', () => {
     expect(WHEEL_SEGMENTS).toHaveLength(54);
     const counts: Record<string, number> = {};
     for (const s of WHEEL_SEGMENTS) counts[s] = (counts[s] ?? 0) + 1;
-    expect(counts).toEqual({ '1': 21, '2': 13, '5': 7, '10': 4, bonus: 9 });
+    expect(counts).toEqual({
+      '1': 21,
+      '2': 13,
+      '5': 7,
+      '10': 4,
+      doubleOrSplit: 4,
+      crateHunt: 3,
+      dropZone: 2,
+    });
     expect(counts).toEqual(SEGMENT_COUNTS);
   });
 
@@ -45,7 +64,8 @@ describe('WHEEL_SEGMENTS', () => {
     for (let i = 0; i < 54; i++) {
       const a = WHEEL_SEGMENTS[i];
       const b = WHEEL_SEGMENTS[(i + 1) % 54];
-      if (a === '10' || a === '5' || a === 'bonus') expect(b).not.toBe(a);
+      if (a === '10' || a === '5') expect(b).not.toBe(a);
+      if (isBonusType(a)) expect(isBonusType(b)).toBe(false);
     }
   });
 });
@@ -69,17 +89,18 @@ describe('rng and draws', () => {
     expect(drawTopMultiplier(() => 0)).toEqual({ type: '1', multiplier: 2 });
     expect(drawTopMultiplier(() => -0.1)).toEqual({ type: '1', multiplier: 2 });
     expect(drawTopMultiplier(() => 0.999999)).toEqual({
-      type: 'bonus',
+      type: 'dropZone',
       multiplier: 50,
     });
     expect(drawTopMultiplier(() => 1)).toEqual({
-      type: 'bonus',
+      type: 'dropZone',
       multiplier: 50,
     });
   });
 
   it('drawTopMultiplier respects weight thresholds', () => {
-    // type thresholds per 1000: 1 <135, 2 <275, 5 <355, 10 <410, bonus rest
+    // type thresholds per 1000: 1 <135, 2 <275, 5 <355, 10 <410,
+    // doubleOrSplit <630, crateHunt <830, dropZone rest
     // value thresholds per 100: 2 <50, 3 <75, 5 <88, 10 <95, 20 <99, 50 rest
     expect(drawTopMultiplier(sequence(0.1349, 0.4999))).toEqual({
       type: '1',
@@ -98,11 +119,15 @@ describe('rng and draws', () => {
       multiplier: 10,
     });
     expect(drawTopMultiplier(sequence(0.41, 0.95))).toEqual({
-      type: 'bonus',
+      type: 'doubleOrSplit',
       multiplier: 20,
     });
-    expect(drawTopMultiplier(sequence(0.5, 0.99))).toEqual({
-      type: 'bonus',
+    expect(drawTopMultiplier(sequence(0.63, 0.99))).toEqual({
+      type: 'crateHunt',
+      multiplier: 50,
+    });
+    expect(drawTopMultiplier(sequence(0.83, 0.99))).toEqual({
+      type: 'dropZone',
       multiplier: 50,
     });
   });
@@ -137,9 +162,46 @@ describe('settleBets', () => {
     expect(result.totalReturn).toBe(20);
   });
 
-  it('returns 0 on a bonus winner and for empty Bets', () => {
+  it('sums bets across number and bonus segment types', () => {
     expect(
-      settleBets({ '1': 10, '2': 5 }, outcome('bonus', 'bonus', 5)).totalReturn,
+      sumBets({ '1': 5, doubleOrSplit: 10, crateHunt: 5, dropZone: 25 }),
+    ).toBe(45);
+  });
+
+  it('pays total multiplier on a bonus win, stacked with matching Top Multiplier', () => {
+    expect(
+      settleBets(
+        { doubleOrSplit: 10 },
+        outcome('doubleOrSplit', '1', 5),
+        7,
+      ),
+    ).toEqual({
+      totalStake: 10,
+      totalReturn: 70,
+      winningStake: 10,
+      appliedMultiplier: 1,
+    });
+    expect(
+      settleBets(
+        { crateHunt: 10 },
+        outcome('crateHunt', 'crateHunt', 3),
+        10,
+      ),
+    ).toEqual({
+      totalStake: 10,
+      totalReturn: 300,
+      winningStake: 10,
+      appliedMultiplier: 3,
+    });
+  });
+
+  it('returns 0 when a bonus lands with no matching bet and for empty Bets', () => {
+    expect(
+      settleBets(
+        { '1': 10, '2': 5, dropZone: 5 },
+        outcome('crateHunt', 'crateHunt', 5),
+        10,
+      ).totalReturn,
     ).toBe(0);
     expect(settleBets({}, outcome('1', '1', 2))).toEqual({
       totalStake: 0,
@@ -171,17 +233,83 @@ describe('RTP', () => {
     }
   });
 
-  // 1,000,000 Rounds take ~1.5 s alone; allow for a loaded machine.
+  it('analytic RTP per bonus type is within [0.94, 0.97]', () => {
+    const totalTypeWeight = Object.values(TOP_MULTIPLIER_TYPE_WEIGHTS).reduce(
+      (a, b) => a + b,
+      0,
+    );
+    const valueWeight = TOP_MULTIPLIER_VALUES.reduce((a, v) => a + v.weight, 0);
+    const meanMultiplier =
+      TOP_MULTIPLIER_VALUES.reduce((a, v) => a + v.value * v.weight, 0) /
+      valueWeight;
+
+    const meanTable = (
+      table: readonly { readonly value: number; readonly weight: number }[],
+    ) =>
+      table.reduce((sum, item) => sum + item.value * item.weight, 0) /
+      table.reduce((sum, item) => sum + item.weight, 0);
+
+    // Exact binomial B(DROP_ZONE_ROWS, 0.5) probabilities for 16 slots.
+    const comb = (n: number, k: number) => {
+      let c = 1;
+      for (let i = 1; i <= k; i++) c = (c * (n - i + 1)) / i;
+      return c;
+    };
+    const totalPaths = 2 ** DROP_ZONE_ROWS;
+    let pDouble = 0;
+    let eNum = 0;
+    DROP_ZONE_SLOTS.forEach((slot, k) => {
+      const prob = comb(DROP_ZONE_ROWS, k) / totalPaths;
+      if (slot === 'DOUBLE') pDouble += prob;
+      else eNum += prob * slot;
+    });
+    let dropZoneMean = 0;
+    for (let d = 0; d < DROP_ZONE_MAX_DOUBLES; d++) {
+      dropZoneMean += pDouble ** d * 2 ** d * eNum;
+    }
+    dropZoneMean +=
+      pDouble ** DROP_ZONE_MAX_DOUBLES *
+      2 ** DROP_ZONE_MAX_DOUBLES *
+      (eNum / (1 - pDouble));
+
+    const baseMean = {
+      doubleOrSplit: meanTable(DOUBLE_OR_SPLIT_TABLE),
+      crateHunt: meanTable(CRATE_HUNT_TABLE),
+      dropZone: dropZoneMean,
+    };
+
+    for (const t of BONUS_TYPES) {
+      const p = TOP_MULTIPLIER_TYPE_WEIGHTS[t] / totalTypeWeight;
+      const meanM = 1 + p * (meanMultiplier - 1);
+      const rtp = (SEGMENT_COUNTS[t] / 54) * meanM * baseMean[t];
+      expect(rtp).toBeGreaterThanOrEqual(0.94);
+      expect(rtp).toBeLessThanOrEqual(0.97);
+    }
+  });
+
+  // 1,000,000 whole-game Rounds (numbers + all 3 bonuses) keep variance tight despite Drop Zone's tail.
   it(
-    'Monte Carlo aggregate RTP over 1,000,000 Rounds is within [0.94, 0.97]',
+    'Monte Carlo aggregate RTP over whole game is within [0.94, 0.97]',
     { timeout: 30_000 },
     () => {
       const rng = createRng(20261220);
-      const bets = { '1': 1, '2': 1, '5': 1, '10': 1 };
+      const bets = {
+        '1': 1,
+        '2': 1,
+        '5': 1,
+        '10': 1,
+        doubleOrSplit: 1,
+        crateHunt: 1,
+        dropZone: 1,
+      };
       let staked = 0;
       let returned = 0;
       for (let i = 0; i < 1_000_000; i++) {
-        const result = settleBets(bets, drawRound(rng));
+        const round = drawRound(rng);
+        const bonusBase = isBonusType(round.winningType)
+          ? drawBonusOutcome(round.winningType, rng).baseMultiplier
+          : undefined;
+        const result = settleBets(bets, round, bonusBase);
         staked += result.totalStake;
         returned += result.totalReturn;
       }
