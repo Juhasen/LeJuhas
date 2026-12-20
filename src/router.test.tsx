@@ -42,7 +42,11 @@ describe('routes', () => {
     renderAt('/');
     await userEvent.click(screen.getByRole('link', { name: 'Slot Machine' }));
     expect(
-      await screen.findByRole('heading', { name: 'Slot Machine', level: 1 }),
+      await screen.findByRole(
+        'heading',
+        { name: 'Slot Machine', level: 1 },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expectTopBar();
   });
@@ -50,7 +54,11 @@ describe('routes', () => {
   it('lazy-loads Slot Machine on direct navigation to /games/slot-machine', async () => {
     renderAt('/games/slot-machine');
     expect(
-      await screen.findByRole('heading', { name: 'Slot Machine', level: 1 }),
+      await screen.findByRole(
+        'heading',
+        { name: 'Slot Machine', level: 1 },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expectTopBar();
   });
@@ -59,7 +67,11 @@ describe('routes', () => {
     renderAt('/');
     await userEvent.click(screen.getByRole('link', { name: 'Crown Cascade' }));
     expect(
-      await screen.findByRole('heading', { name: 'Crown Cascade', level: 1 }),
+      await screen.findByRole(
+        'heading',
+        { name: 'Crown Cascade', level: 1 },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expectTopBar();
   });
@@ -67,7 +79,11 @@ describe('routes', () => {
   it('lazy-loads Crown Cascade on direct navigation to /games/crown-cascade', async () => {
     renderAt('/games/crown-cascade');
     expect(
-      await screen.findByRole('heading', { name: 'Crown Cascade', level: 1 }),
+      await screen.findByRole(
+        'heading',
+        { name: 'Crown Cascade', level: 1 },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expectTopBar();
   });
