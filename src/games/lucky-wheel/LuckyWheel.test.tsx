@@ -389,11 +389,22 @@ describe('LuckyWheel', () => {
   });
 
   it('lets an active Crate Hunt player pick early and reschedules to reveal', () => {
-    const seed = findBonusSeed((o) => o.winningType === 'crateHunt');
+    const seed = findBonusSeed((o, b) => {
+      if (o.winningType !== 'crateHunt') return false;
+      const ch = b as CrateHuntOutcome;
+      return ch.crates.some((v) => v !== ch.baseMultiplier);
+    });
     const rng = createRng(seed);
     const outcome = drawRound(rng);
     const bonus = drawBonusOutcome('crateHunt', rng) as CrateHuntOutcome;
-    const chosenIndex = (bonus.pickedIndex + 3) % 48;
+    const chosenIndex = bonus.crates.findIndex(
+      (v) => v !== bonus.baseMultiplier,
+    );
+    const top =
+      outcome.topMultiplier.type === 'crateHunt'
+        ? outcome.topMultiplier.multiplier
+        : 1;
+    const expectedMult = bonus.crates[chosenIndex] * top;
     const expected = settleBets(
       { crateHunt: 5 },
       outcome,
@@ -415,6 +426,10 @@ describe('LuckyWheel', () => {
     expect(balance()).toBe(995);
     advance(1);
     expect(balance()).toBe(995 + expected);
+    expect(historyItems()[0]).toHaveTextContent(`Crate Hunt ×${expectedMult}`);
+    expect(announcer()).toHaveTextContent(
+      `Wheel stopped on Crate Hunt ×${expectedMult}`,
+    );
   });
 
   it('auto-picks Crate Hunt on 10s timeout', () => {
@@ -476,6 +491,7 @@ describe('LuckyWheel', () => {
     });
     fireEvent.click(spot('Double or Split'));
     advance(1300);
+    expect(announcer()).toHaveTextContent(/^Bonus round: Double or Split!$/);
     expect(screen.getByText('Flipping coin...')).toBeInTheDocument();
     expect(screen.queryByText(/wins \(Red ×/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Bonus multiplier:/)).not.toBeInTheDocument();
@@ -483,6 +499,7 @@ describe('LuckyWheel', () => {
 
     advance(2200);
     expect(screen.getByText(/wins \(Red ×/)).toBeInTheDocument();
+    expect(announcer()).toHaveTextContent(/Double or Split! (Red|Blue) wins ×/);
     advance(2300);
     expect(balance()).toBeGreaterThan(995);
   });

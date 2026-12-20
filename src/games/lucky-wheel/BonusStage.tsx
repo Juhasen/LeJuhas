@@ -25,6 +25,7 @@ export interface BonusStageProps {
   crateSecondsLeft: number;
   cratesRevealed: boolean;
   onPickCrate?: (index: number) => void;
+  onCoinLanded?: (side: 'red' | 'blue', baseMultiplier: number) => void;
   onDropDouble?: (slotMultiplierAfter: number) => void;
 }
 
@@ -56,18 +57,26 @@ function DoubleOrSplitView({
   topMultiplierApplied,
   isResult,
   reducedMotion,
+  onCoinLanded,
 }: {
   outcome: DoubleOrSplitOutcome;
   topMultiplierApplied: number | null;
   isResult: boolean;
   reducedMotion: boolean;
+  onCoinLanded?: (side: 'red' | 'blue', baseMultiplier: number) => void;
 }) {
   const [flipDone, setFlipDone] = useState(() => reducedMotion || isResult);
+  const onCoinLandedRef = useRef(onCoinLanded);
+
+  useEffect(() => {
+    onCoinLandedRef.current = onCoinLanded;
+  }, [onCoinLanded]);
 
   useEffect(() => {
     if (reducedMotion || isResult) return;
     const id = window.setTimeout(() => {
       setFlipDone(true);
+      onCoinLandedRef.current?.(outcome.winningSide, outcome.baseMultiplier);
     }, DOUBLE_OR_SPLIT_FLIP_MS);
     return () => window.clearTimeout(id);
   }, [outcome, reducedMotion, isResult]);
@@ -408,6 +417,7 @@ export function BonusStage({
   crateSecondsLeft,
   cratesRevealed,
   onPickCrate,
+  onCoinLanded,
   onDropDouble,
 }: BonusStageProps) {
   return (
@@ -428,6 +438,7 @@ export function BonusStage({
           topMultiplierApplied={topMultiplierApplied}
           isResult={isResult}
           reducedMotion={reducedMotion}
+          onCoinLanded={onCoinLanded}
         />
       )}
 

@@ -326,24 +326,29 @@ export function LuckyWheel({
               );
             }
           } else if (bonus.kind === 'doubleOrSplit') {
-            const side = bonus.winningSide === 'red' ? 'Red' : 'Blue';
-            setAnnouncement(
-              `Bonus round: Double or Split! ${side} wins ×${bonus.baseMultiplier}.`,
-            );
+            if (reducedMotion) {
+              const side = bonus.winningSide === 'red' ? 'Red' : 'Blue';
+              setAnnouncement(
+                `Bonus round: Double or Split! ${side} wins ×${bonus.baseMultiplier}.`,
+              );
+            } else {
+              setAnnouncement('Bonus round: Double or Split!');
+            }
           } else {
             setAnnouncement('Bonus round: Drop Zone!');
           }
         } else {
           clearCrateTimeout();
           setCratePickActive(false);
-          if (bonus?.kind === 'crateHunt') {
+          const resolvedBonus = bonusOutcomeRef.current ?? bonus;
+          if (resolvedBonus?.kind === 'crateHunt') {
             cratesRevealedRef.current = true;
             setCratesRevealed(true);
           }
           const pending = pendingReturnRef.current;
           pendingReturnRef.current = 0;
           if (pending > 0) credit(pending);
-          const multiplier = displayedMultiplier(outcome, bonus);
+          const multiplier = displayedMultiplier(outcome, resolvedBonus);
           const bonusTop =
             isBonusType(outcome.winningType) &&
             outcome.topMultiplier.type === outcome.winningType
@@ -440,6 +445,14 @@ export function LuckyWheel({
     );
   }
 
+  const handleCoinLanded = useCallback(
+    (side: 'red' | 'blue', baseMultiplier: number) => {
+      const sideLabel = side === 'red' ? 'Red' : 'Blue';
+      setAnnouncement(`Double or Split! ${sideLabel} wins ×${baseMultiplier}.`);
+    },
+    [],
+  );
+
   const handleDropDouble = useCallback((slotMultiplierAfter: number) => {
     setAnnouncement(`DOUBLE! All slots doubled (×${slotMultiplierAfter}).`);
   }, []);
@@ -490,6 +503,7 @@ export function LuckyWheel({
           crateSecondsLeft={crateSecondsLeft}
           cratesRevealed={phase === 'result' || cratesRevealed}
           onPickCrate={handlePickCrate}
+          onCoinLanded={handleCoinLanded}
           onDropDouble={handleDropDouble}
         />
       )}
