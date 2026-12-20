@@ -11,3 +11,4 @@ Uses the five default canonical triage labels (`needs-triage`, `needs-info`, `re
 ### Domain docs
 
 Single-context repo (`GLOSSARY.md` and `docs/adr/`). See `docs/agents/domain.md`.
+A new worktree needs `npm ci` before tests will run.
