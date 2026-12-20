@@ -30,6 +30,22 @@ An amount the player stakes on an outcome. In a slot Game it is the fixed amount
 
 A line of reel positions that a slot Game evaluates after a Spin. Matching symbols along a Payline produce a win.
 
+## Coin
+
+A special slot symbol that displays a cash multiplier of the **Bet** or a **Fixed Jackpot** label instead of paying on a **Payline**. Landing enough Coins in a single **Spin** triggers a **Hold-and-Win** bonus.
+
+## Hold-and-Win
+
+A slot bonus round where triggering **Coin** symbols lock on an otherwise empty grid for a set number of **Respins**, resetting the counter on each new Coin and paying the sum of all locked values when the round ends.
+
+## Respin
+
+A free reel turn inside a bonus round such as **Hold-and-Win** that does not deduct an additional **Bet** from the **Balance**.
+
+## Fixed Jackpot
+
+A named top prize equal to a fixed multiple of the current **Bet** (for example Mini, Minor, Major, or Grand), rather than a progressive pool.
+
 ## Cluster
 
 A group of 5 or more identical paying symbols touching horizontally or vertically on a cluster-pays slot grid.
