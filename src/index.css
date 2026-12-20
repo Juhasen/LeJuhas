@@ -1744,6 +1744,11 @@ main p {
   transform: rotateY(180deg);
 }
 
+.wheel__coin-face--winner {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--text);
+}
+
 .wheel__coin-side {
   font-size: 0.875rem;
 }

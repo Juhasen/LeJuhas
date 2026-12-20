@@ -493,11 +493,13 @@ describe('LuckyWheel', () => {
     advance(1300);
     expect(announcer()).toHaveTextContent(/^Bonus round: Double or Split!$/);
     expect(screen.getByText('Flipping coin...')).toBeInTheDocument();
+    expect(screen.queryByText('Winner')).not.toBeInTheDocument();
     expect(screen.queryByText(/wins \(Red ×/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Bonus multiplier:/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Base ×/)).not.toBeInTheDocument();
 
     advance(2200);
+    expect(screen.getByText('Winner')).toBeInTheDocument();
     expect(screen.getByText(/wins \(Red ×/)).toBeInTheDocument();
     expect(announcer()).toHaveTextContent(/Double or Split! (Red|Blue) wins ×/);
     advance(2300);

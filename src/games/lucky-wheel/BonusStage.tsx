@@ -118,13 +118,31 @@ function DoubleOrSplitView({
           <div
             className={`wheel__coin wheel__coin--land-${outcome.winningSide}`}
           >
-            <div className="wheel__coin-face wheel__coin-face--red">
+            <div
+              className={`wheel__coin-face wheel__coin-face--red ${
+                revealed && outcome.winningSide === 'red'
+                  ? 'wheel__coin-face--winner'
+                  : ''
+              }`}
+            >
               <span className="wheel__coin-side">Red</span>
               <span className="wheel__coin-value">×{outcome.red}</span>
+              {revealed && outcome.winningSide === 'red' && (
+                <span className="wheel__coin-badge">Winner</span>
+              )}
             </div>
-            <div className="wheel__coin-face wheel__coin-face--blue">
+            <div
+              className={`wheel__coin-face wheel__coin-face--blue ${
+                revealed && outcome.winningSide === 'blue'
+                  ? 'wheel__coin-face--winner'
+                  : ''
+              }`}
+            >
               <span className="wheel__coin-side">Blue</span>
               <span className="wheel__coin-value">×{outcome.blue}</span>
+              {revealed && outcome.winningSide === 'blue' && (
+                <span className="wheel__coin-badge">Winner</span>
+              )}
             </div>
           </div>
         </div>
