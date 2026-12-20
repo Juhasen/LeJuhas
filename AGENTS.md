@@ -16,3 +16,5 @@ A new worktree needs `npm ci` before tests will run.
 Review standards: see `CODING_STANDARDS.md` (read in review, not implement).
 
 Game styles live beside the game, not in src/index.css.
+
+While iterating, run `npx vitest run src/games/<game>`; run the full `npm test` once before reporting.
