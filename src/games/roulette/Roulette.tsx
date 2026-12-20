@@ -146,9 +146,10 @@ export function Roulette({
 
     const currencyNow = useWallet.getState().currency;
     const pocketText = `${settlement.winningNumber} ${colorWord(settlement.winningNumber)}`;
+    const netSign = settlement.net > 0 ? '+' : '';
     const outcomeText =
       settlement.totalReturn > 0
-        ? `Won ${formatBalance(settlement.totalReturn, currencyNow)} (net +${formatBalance(settlement.net, currencyNow)}).`
+        ? `Won ${formatBalance(settlement.totalReturn, currencyNow)} (net ${netSign}${formatBalance(settlement.net, currencyNow)}).`
         : `No win (−${formatBalance(settlement.totalStaked, currencyNow)}).`;
     setAnnouncement(`Ball landed on ${pocketText}. ${outcomeText}`);
   }

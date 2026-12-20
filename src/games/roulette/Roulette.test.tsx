@@ -205,6 +205,24 @@ describe('Roulette', () => {
     expect(useWallet.getState().balance).toBe(initial - 10 + 360);
   });
 
+  it('formats negative net without double sign on partial-return rounds', async () => {
+    const user = userEvent.setup();
+    renderRoulette({ createRoundRng: fixedRng(17) });
+
+    // Stake 100 on Red (loses on 17 Black) and 10 on Black (returns 20 => net -90)
+    await user.click(screen.getByRole('radio', { name: '100' }));
+    await user.click(screen.getByRole('button', { name: 'Red' }));
+    await user.click(screen.getByRole('radio', { name: '10' }));
+    await user.click(screen.getByRole('button', { name: 'Black' }));
+    await user.click(screen.getByRole('button', { name: 'Spin wheel' }));
+
+    const status = screen.getByRole('status').textContent ?? '';
+    const currency = useWallet.getState().currency;
+    expect(status).not.toContain('+-');
+    expect(status).toContain(formatBalance(20, currency));
+    expect(status).toContain(`net ${formatBalance(-90, currency)}`);
+  });
+
   it('caps visible history at 20 and updates disjoint hot/cold summary after rounds', () => {
     const pockets = [
       ...Array.from({ length: 21 }, (_, i) => (i % 2 === 0 ? 17 : 5)),
