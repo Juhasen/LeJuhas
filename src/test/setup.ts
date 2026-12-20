@@ -1,11 +1,15 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { useMinesRound } from '../games/mines/roundStore.ts';
 import {
   DEFAULT_BALANCE,
   DEFAULT_CURRENCY,
   useWallet,
 } from '../wallet/walletStore.ts';
+
+// Lazy-loaded views transform cold under parallel CPU load (RTP simulation).
+configure({ asyncUtilTimeout: 10_000 });
 
 // Vitest globals are off, so Testing Library cannot register its own cleanup.
 afterEach(cleanup);
@@ -13,6 +17,7 @@ afterEach(cleanup);
 // Persist's setState writes to storage, so clear storage last.
 afterEach(() => {
   useWallet.setState({ balance: DEFAULT_BALANCE, currency: DEFAULT_CURRENCY });
+  useMinesRound.setState({ round: null });
   localStorage.clear();
 });
 

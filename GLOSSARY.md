@@ -24,7 +24,7 @@ One play round of a slot Game. A Spin takes the Bet from the Balance, produces a
 
 ## Bet
 
-The fixed amount staked on each Spin. It is taken from the Balance when the Spin starts.
+An amount the player stakes on an outcome. In a slot Game it is the fixed amount staked on each Spin, taken from the Balance when the Spin starts. In a Mines Game it is taken from the Balance when the Round starts. In Lucky Wheel Show it is staked on a segment type during the Betting phase and taken from the Balance when betting closes. On a table Game it is the chips staked on a Hand, built from chips before the deal; Double, Split and Insurance take extra chips from the Balance as extra Bets.
 
 ## Payline
 
@@ -34,14 +34,106 @@ A line of reel positions that a slot Game evaluates after a Spin. Matching symbo
 
 A special slot symbol that substitutes for any regular paying symbol to complete or extend a winning Payline. It does not substitute for a Scatter.
 
-## Scatter
-
-A special slot symbol that pays anywhere on the reels as a multiple of the total Bet, regardless of Paylines, and can trigger a Feature.
-
 ## Feature
 
 A bonus mode triggered during a Game that plays under special rules—such as multipliers or retriggers—until it finishes.
 
+## Coin
+
+A special slot symbol that displays a cash multiplier of the **Bet** or a **Fixed Jackpot** label instead of paying on a **Payline**. Landing enough Coins in a single **Spin** triggers a **Hold-and-Win** bonus.
+
+## Hold-and-Win
+
+A slot bonus round where triggering **Coin** symbols lock on an otherwise empty grid for a set number of **Respins**, resetting the counter on each new Coin and paying the sum of all locked values when the round ends.
+
+## Respin
+
+A free reel turn inside a bonus round such as **Hold-and-Win** that does not deduct an additional **Bet** from the **Balance**.
+
+## Fixed Jackpot
+
+A named top prize equal to a fixed multiple of the current **Bet** (for example Mini, Minor, Major, or Grand), rather than a progressive pool.
+
+## Cluster
+
+A group of 5 or more identical paying symbols touching horizontally or vertically on a cluster-pays slot grid.
+
+## Tumble
+
+A cascade step inside a Spin in which winning symbols are removed, symbols above fall down, new symbols drop in from the top, and the grid is evaluated again until no winning Cluster remains.
+
+## Multiplier Spot
+
+A grid cell marked when it hosts a winning symbol. On its second hit it carries a 2× multiplier, doubling on each further hit up to the game's cap, and multiplies Cluster wins covering that cell from its second hit onward.
+
+## Scatter
+
+A special slot symbol that can pay anywhere on the reels or trigger a bonus Feature based on how many appear anywhere on the grid, independent of Paylines or Clusters.
+
 ## Free Spins
 
-A Feature of complimentary Spins played at the triggering Bet without deducting from the Balance. Wins earned across Free Spins are paid to the Wallet.
+A bonus Feature of complimentary Spins awarded by Scatters that play at the triggering Bet without deducting from the Balance. Wins earned across Free Spins are paid to the Wallet.
+
+## Round
+
+One play cycle of a non-slot Game. In Mines, it runs from the Bet being taken to the Round ending in a Cash out or a Mine hit, and an unfinished Round is persisted and survives a page reload. In Lucky Wheel Show, it is a Betting phase, then the Top Multiplier draw, the wheel spin and the result; Rounds follow each other while the player stays on the Game, and a Round in which the player placed no Bets still runs as a spectator Round. Do not call a Round a Spin: Spin belongs to slot Games.
+
+## Tile
+
+One of the 25 cells of the Mines grid. A Tile is hidden until revealed, then shows a Gem or a Mine.
+
+## Gem
+
+A safe Tile. Each revealed Gem raises the Multiplier.
+
+## Mine
+
+A losing Tile. Mine positions are fixed when the Round starts. Revealing one ends the Round and loses the Bet.
+
+## Multiplier
+
+The factor applied to the Bet when the player cashes out. After `k` revealed Gems with `m` Mines it is `0.97 / P(k safe picks)`, so the return to player is 97% for every Mine count. The Multiplier is not rounded; the payout is floored to a whole number.
+
+## Cash out
+
+Ending a Round by taking the current payout (`floor(Bet × Multiplier)`) into the Balance. Needs at least one revealed Gem.
+
+## Betting phase
+
+The timed opening part of a Round in which the player places, undoes and clears Bets. When it ends, betting is closed and the placed Bets are taken from the Balance.
+
+## Segment
+
+One of the slices of the Lucky Wheel Show wheel. Each Segment shows a segment type: a number (1, 2, 5 or 10) that pays at those odds, or a bonus. The player bets on segment types, not on single Segments, and the Segment the wheel stops on decides the Round.
+
+## Top Multiplier
+
+A multiplier drawn for one segment type before the wheel spins. If the wheel stops on a Segment of that type, the win on it is multiplied; otherwise the Top Multiplier has no effect.
+
+## Hand
+
+The cards one player (or the dealer) holds in a table Game, with the Bet staked on it. A split Hand is settled separately from its sibling and gets its own result.
+
+## Shoe
+
+The pile of shuffled decks that a table Game deals from. Blackjack uses six decks and reshuffles before the next round once 75% of the Shoe has been dealt (the cut card).
+
+## Push
+
+A tie between the player's Hand and the dealer's Hand. The Bet is returned to the Balance, with no win and no loss.
+
+## Double
+
+Blackjack action on a Hand's first two cards: stake an equal extra Bet, receive exactly one more card, then stand.
+
+## Split
+
+Blackjack action on a pair of equal-value cards: stake an equal second Bet and play two Hands. Allowed once per round; split aces get one card each.
+
+## Insurance
+
+Side Bet of half the Bet (rounded down) offered when the dealer shows an ace. It pays 2:1 if the dealer has blackjack and is lost otherwise.
+
+## Rebet
+
+Table Game shortcut that sets the next Bet to the previous round's Bet (`Rebet`) or to twice that amount (`Rebet x2`). The player still starts the round.

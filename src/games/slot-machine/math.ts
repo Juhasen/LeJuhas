@@ -102,8 +102,6 @@ export interface SpinResult {
   readonly totalPayout: number;
 }
 
-export { createRandomSeed, createRng } from '../../lib/rng.ts';
-
 export function pickSymbol(rng: () => number): SymbolId {
   const value = rng();
   if (value <= 0) return SYMBOLS[0].id;
