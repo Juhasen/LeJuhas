@@ -29,3 +29,19 @@ The fixed amount staked on each Spin. It is taken from the Balance when the Spin
 ## Payline
 
 A line of reel positions that a slot Game evaluates after a Spin. Matching symbols along a Payline produce a win.
+
+## Wild
+
+A special slot symbol that substitutes for any regular paying symbol to complete or extend a winning Payline. It does not substitute for a Scatter.
+
+## Scatter
+
+A special slot symbol that pays anywhere on the reels as a multiple of the total Bet, regardless of Paylines, and can trigger a Feature.
+
+## Feature
+
+A bonus mode triggered during a Game that plays under special rules—such as multipliers or retriggers—until it finishes.
+
+## Free Spins
+
+A Feature of complimentary Spins played at the triggering Bet without deducting from the Balance. Wins earned across Free Spins are paid to the Wallet.
