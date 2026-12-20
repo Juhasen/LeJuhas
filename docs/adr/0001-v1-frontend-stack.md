@@ -24,6 +24,7 @@ LeJuhas v1 is a play-money casino that runs entirely in the browser. It needs a 
 
 - No backend means all state, including the Balance, lives in one browser. Clearing site data resets the Wallet, and progress does not follow the player across devices.
 - Plain CSS keeps the shell simple and dependency-free, but limits how rich the slot reel visuals can get.
+- Round history (#22) adds a second persisted `localStorage` key, `lejuhas-history`, capped at 5 000 entries (oldest dropped) and cleared by Reset wallet. It follows the Wallet's corrupt-storage fallback. Both keys live in one browser and are lost together when site data is cleared.
 - When the Slot Machine visuals in #5 outgrow CSS and Framer Motion, the expected upgrade is PixiJS (or a styling framework for the wider UI). That choice gets its own ADR.
 
 ## Alternatives considered
