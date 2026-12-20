@@ -19,6 +19,17 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          // Raw constants (e.g. TABLE_LIMIT) must go through formatBalance.
+          selector:
+            "CallExpression[callee.name='setAnnouncement'] TemplateLiteral > Identifier[name=/^[A-Z][A-Z0-9_]*$/]",
+          message: 'Wrap amounts in formatBalance() inside setAnnouncement().',
+        },
+      ],
+    },
   },
   prettier,
 ]);
