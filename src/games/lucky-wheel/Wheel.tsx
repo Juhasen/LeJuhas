@@ -4,9 +4,23 @@ import {
   TOP_MULTIPLIER_VALUES,
   WHEEL_SEGMENTS,
   topMultiplierLabel,
+  type SegmentType,
   type TopMultiplier,
 } from './math.ts';
 import { SEGMENT_ANGLE } from './wheelGeometry.ts';
+
+function wedgeShortLabel(type: SegmentType): string {
+  switch (type) {
+    case 'doubleOrSplit':
+      return 'D/S';
+    case 'crateHunt':
+      return 'CH';
+    case 'dropZone':
+      return 'DZ';
+    default:
+      return type;
+  }
+}
 
 const RADIUS = 96;
 const LABEL_RADIUS = 80;
@@ -62,7 +76,7 @@ export function Wheel({
                 className="wheel__label"
                 transform={`rotate(${wedge.angle}) translate(0 ${-LABEL_RADIUS})`}
               >
-                {wedge.type === 'bonus' ? '★' : wedge.type}
+                {wedgeShortLabel(wedge.type)}
               </text>
             </g>
           ))}

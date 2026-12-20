@@ -1186,6 +1186,9 @@ main p {
   --seg-2: #5b9be6;
   --seg-5: #c86ad8;
   --seg-10: #ec6a5e;
+  --seg-doubleOrSplit: #2dd4bf;
+  --seg-crateHunt: #fb923c;
+  --seg-dropZone: #f472b6;
   --seg-bonus: #f2efe6;
 
   display: grid;
@@ -1261,6 +1264,18 @@ main p {
 
 .wheel__seg--10 {
   fill: var(--seg-10);
+}
+
+.wheel__seg--doubleOrSplit {
+  fill: var(--seg-doubleOrSplit);
+}
+
+.wheel__seg--crateHunt {
+  fill: var(--seg-crateHunt);
+}
+
+.wheel__seg--dropZone {
+  fill: var(--seg-dropZone);
 }
 
 .wheel__seg--bonus {
@@ -1426,10 +1441,19 @@ main p {
   cursor: not-allowed;
 }
 
+.wheel__spots-group {
+  display: grid;
+  gap: 0.5rem;
+}
+
 .wheel__spots {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0.5rem;
+}
+
+.wheel__spots--bonus {
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .wheel__spot {
@@ -1449,6 +1473,12 @@ main p {
 .wheel__spot-type {
   font-size: 1.5rem;
   font-weight: 800;
+}
+
+.wheel__spot-type--bonus {
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .wheel__spot-amount {
@@ -1471,6 +1501,25 @@ main p {
 
 .wheel__spot--10 {
   border-color: var(--seg-10);
+}
+
+.wheel__spot--doubleOrSplit {
+  border-color: var(--seg-doubleOrSplit);
+}
+
+.wheel__spot--crateHunt {
+  border-color: var(--seg-crateHunt);
+}
+
+.wheel__spot--dropZone {
+  border-color: var(--seg-dropZone);
+}
+
+.wheel__spot:focus-visible,
+.wheel__crate:focus-visible,
+.wheel__actions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .wheel__actions {
@@ -1550,13 +1599,306 @@ main p {
   background: var(--seg-10);
 }
 
+.wheel__history-item--doubleOrSplit {
+  background: var(--seg-doubleOrSplit);
+}
+
+.wheel__history-item--crateHunt {
+  background: var(--seg-crateHunt);
+}
+
+.wheel__history-item--dropZone {
+  background: var(--seg-dropZone);
+}
+
 .wheel__history-item--bonus {
   background: var(--seg-bonus);
 }
 
+/* Bonus Stage */
+
+.wheel__bonus {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+}
+
+.wheel__bonus--doubleOrSplit {
+  border-color: var(--seg-doubleOrSplit);
+}
+
+.wheel__bonus--crateHunt {
+  border-color: var(--seg-crateHunt);
+}
+
+.wheel__bonus--dropZone {
+  border-color: var(--seg-dropZone);
+}
+
+.wheel__bonus-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.wheel__bonus-header h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.wheel__bonus-spectator {
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.wheel__bonus-body {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+}
+
+.wheel__bonus-caption,
+.wheel__bonus-result {
+  margin: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel__bonus-caption {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.wheel__bonus-result {
+  font-size: 1.0625rem;
+}
+
+/* Double or Split coin */
+
+.wheel__coin-perspective {
+  perspective: 600px;
+}
+
+.wheel__coin {
+  position: relative;
+  width: 7.5rem;
+  height: 7.5rem;
+  transform-style: preserve-3d;
+}
+
+.wheel__coin--land-red {
+  animation: wheel-coin-red 2.2s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+}
+
+.wheel__coin--land-blue {
+  animation: wheel-coin-blue 2.2s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+}
+
+@keyframes wheel-coin-red {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(1080deg);
+  }
+}
+
+@keyframes wheel-coin-blue {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(1260deg);
+  }
+}
+
+.wheel__coin-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.125rem;
+  border-radius: 999px;
+  border: 4px solid var(--text);
+  font-weight: 800;
+  backface-visibility: hidden;
+  color: var(--bg);
+}
+
+.wheel__coin-face--red {
+  background: #ef4444;
+}
+
+.wheel__coin-face--blue {
+  background: #3b82f6;
+  transform: rotateY(180deg);
+}
+
+.wheel__coin-side {
+  font-size: 0.875rem;
+}
+
+.wheel__coin-value {
+  font-size: 1.625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel__coin-static {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(7.5rem, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 18rem;
+}
+
+.wheel__coin-tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.875rem 0.5rem;
+  font-weight: 800;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  color: var(--bg);
+}
+
+.wheel__coin-tile--red {
+  background: #ef4444;
+}
+
+.wheel__coin-tile--blue {
+  background: #3b82f6;
+}
+
+.wheel__coin-tile--winner {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.wheel__coin-badge {
+  padding: 0.125rem 0.375rem;
+  font-size: 0.75rem;
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 999px;
+}
+
+/* Crate Hunt 8x6 grid */
+
+.wheel__crates {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.wheel__crate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 40px;
+  padding: 0.25rem 0.125rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: color-mix(in srgb, var(--seg-crateHunt) 16%, var(--bg));
+  border: 1px solid var(--seg-crateHunt);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.wheel__crate:disabled {
+  cursor: default;
+}
+
+.wheel__crate--revealed {
+  background: var(--bg);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.wheel__crate--chosen {
+  background: var(--seg-crateHunt);
+  border-color: var(--text);
+  color: var(--bg);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.wheel__crate-tag {
+  position: absolute;
+  inset: auto 0 1px 0;
+  font-size: 0.5rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  color: var(--bg);
+}
+
+/* Drop Zone plinko board */
+
+.wheel__plinko {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wheel__plinko-peg {
+  fill: var(--text-muted);
+}
+
+.wheel__plinko-ball {
+  fill: var(--accent);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.wheel__plinko-slot {
+  fill: var(--bg);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.wheel__plinko-slot--double {
+  fill: color-mix(in srgb, var(--seg-dropZone) 35%, var(--bg));
+  stroke: var(--seg-dropZone);
+}
+
+.wheel__plinko-slot--hit {
+  fill: var(--seg-dropZone);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.wheel__plinko-slot-label {
+  font-size: 7px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--text);
+}
+
+.wheel__plinko-slot--hit + .wheel__plinko-slot-label {
+  fill: var(--bg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wheel__rotor,
-  .wheel__reel-strip[data-animated='true'] {
+  .wheel__reel-strip[data-animated='true'],
+  .wheel__coin--land-red,
+  .wheel__coin--land-blue {
     transition: none;
     animation: none;
   }

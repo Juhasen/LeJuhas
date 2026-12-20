@@ -4,14 +4,33 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatBalance } from '../../lib/formatBalance.ts';
 import { useWallet } from '../../wallet/walletStore.ts';
 import { LuckyWheel, type LuckyWheelProps } from './LuckyWheel.tsx';
-import { createRng, drawRound, settleBets, type RoundOutcome } from './math.ts';
+import {
+  CRATE_PICK_TIMEOUT_MS,
+  drawBonusOutcome,
+  type CrateHuntOutcome,
+  type DoubleOrSplitOutcome,
+  type DropZoneOutcome,
+} from './bonusRounds.ts';
+import {
+  createRng,
+  drawRound,
+  isBonusType,
+  settleBets,
+  type RoundOutcome,
+} from './math.ts';
 import { segmentAtRotation } from './wheelGeometry.ts';
+import {
+  CRATE_REVEAL_MS,
+  CRATE_REVEAL_REDUCED_MS,
+  DROP_ZONE_DROP_MS,
+} from './BonusStage.tsx';
 
 const durationsMs = {
   betting: 1000,
   closed: 100,
   topMultiplier: 100,
   spinning: 100,
+  bonus: 100,
   result: 100,
 };
 const ROUND_MS = 1400;
@@ -21,6 +40,37 @@ function findSeed(predicate: (outcome: RoundOutcome) => boolean): number {
     if (predicate(drawRound(createRng(seed)))) return seed;
   }
   throw new Error('no seed found');
+}
+
+function findBonusSeed<T extends RoundOutcome>(
+  predicate: (
+    outcome: T,
+    bonus: DoubleOrSplitOutcome | CrateHuntOutcome | DropZoneOutcome,
+  ) => boolean,
+): number {
+  for (let seed = 1; seed < 200_000; seed++) {
+    const rng = createRng(seed);
+    const outcome = drawRound(rng);
+    if (!isBonusType(outcome.winningType)) continue;
+    const bonus = drawBonusOutcome(outcome.winningType, rng);
+    if (predicate(outcome as T, bonus)) return seed;
+  }
+  throw new Error('no bonus seed found');
+}
+
+const originalMatchMedia = window.matchMedia;
+
+function mockReducedMotion() {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: query === '(prefers-reduced-motion: reduce)',
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
 }
 
 function seeded(seed: number): () => () => number {
@@ -75,6 +125,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  window.matchMedia = originalMatchMedia;
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -82,7 +133,9 @@ afterEach(() => {
 describe('LuckyWheel', () => {
   it('takes the board total from the Balance once, when betting closes', () => {
     renderWheel({
-      createRoundRng: seeded(findSeed((o) => o.winningType === 'bonus')),
+      createRoundRng: seeded(
+        findSeed((o) => o.winningType === 'doubleOrSplit'),
+      ),
     });
     pickChip(10);
     fireEvent.click(spot('5'));
@@ -103,7 +156,9 @@ describe('LuckyWheel', () => {
 
   it('withdraws the latest board after a re-render (no stale closure)', () => {
     const { rerenderSame } = renderWheel({
-      createRoundRng: seeded(findSeed((o) => o.winningType === 'bonus')),
+      createRoundRng: seeded(
+        findSeed((o) => o.winningType === 'doubleOrSplit'),
+      ),
     });
     fireEvent.click(spot('2'));
     rerenderSame();
@@ -112,7 +167,7 @@ describe('LuckyWheel', () => {
     advance(1000);
     expect(balance()).toBe(970);
     expect(announcer()).toHaveTextContent('Betting closed');
-    advance(300);
+    advance(400);
     expect(announcer()).toHaveTextContent(`You lost ${money(30)}.`);
   });
 
@@ -134,18 +189,28 @@ describe('LuckyWheel', () => {
     expect(announcer()).toHaveTextContent(`You won ${money(20)}.`);
   });
 
-  it('shows a bonus result with a bonus Top Multiplier without ×m', () => {
-    const seed = findSeed(
-      (o) => o.winningType === 'bonus' && o.topMultiplier.type === 'bonus',
+  it('shows a bonus result with a matching Top Multiplier and spectator history', () => {
+    const seed = findBonusSeed(
+      (o) =>
+        o.winningType === 'doubleOrSplit' &&
+        o.topMultiplier.type === 'doubleOrSplit',
     );
+    const rng = createRng(seed);
+    const outcome = drawRound(rng);
+    const bonus = drawBonusOutcome('doubleOrSplit', rng);
+    const expectedMult =
+      bonus.baseMultiplier * outcome.topMultiplier.multiplier;
     renderWheel({ createRoundRng: seeded(seed) });
-    advance(ROUND_MS - 100);
+    advance(ROUND_MS);
     const items = historyItems();
     expect(items).toHaveLength(1);
-    expect(items[0]).toHaveTextContent(/^Bonus$/);
-    expect(announcer()).toHaveTextContent(
-      'Wheel stopped on Bonus. Bonus round coming soon. No bets this round.',
+    expect(items[0]).toHaveTextContent(
+      `Double or Split ×${expectedMult} (Top ×${outcome.topMultiplier.multiplier})`,
     );
+    expect(announcer()).toHaveTextContent(
+      `Wheel stopped on Double or Split ×${expectedMult} (Top ×${outcome.topMultiplier.multiplier}). No bets this round.`,
+    );
+    expect(balance()).toBe(1000);
   });
 
   it('credits the settled return, highlights the winning wedge and stops the wheel on it', () => {
@@ -175,7 +240,9 @@ describe('LuckyWheel', () => {
 
   it('supports Undo, Clear and Repeat, and disables controls outside betting', () => {
     renderWheel({
-      createRoundRng: seeded(findSeed((o) => o.winningType === 'bonus')),
+      createRoundRng: seeded(
+        findSeed((o) => o.winningType === 'doubleOrSplit'),
+      ),
     });
     const undo = screen.getByRole('button', { name: 'Undo' });
     const clear = screen.getByRole('button', { name: 'Clear' });
@@ -203,7 +270,7 @@ describe('LuckyWheel', () => {
     ]) {
       expect(control).toBeDisabled();
     }
-    advance(400);
+    advance(500);
     expect(spot('10')).toBeEnabled();
     expect(spot('10')).toHaveAccessibleName(/current bet 0,00/);
     fireEvent.click(repeat);
@@ -211,7 +278,8 @@ describe('LuckyWheel', () => {
   });
 
   it('runs a spectator Round without touching the Balance', () => {
-    renderWheel({ createRoundRng: seeded(3) });
+    const seed = findSeed((o) => o.winningType === '1');
+    renderWheel({ createRoundRng: seeded(seed) });
     expect(announcer()).toHaveTextContent('Betting open');
     advance(1000);
     expect(announcer()).toHaveTextContent('Betting closed');
@@ -225,16 +293,7 @@ describe('LuckyWheel', () => {
   });
 
   it('jumps the wheel with no transition under reduced motion', () => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query === '(prefers-reduced-motion: reduce)',
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
+    mockReducedMotion();
     const seed = findSeed((o) => o.winningType === '2');
     const { container } = renderWheel({ createRoundRng: seeded(seed) });
     fireEvent.click(spot('2'));
@@ -289,5 +348,136 @@ describe('LuckyWheel', () => {
     expect(items.every((li) => !li.textContent!.startsWith('10'))).toBe(true);
     advance(ROUND_MS - 300);
     expect(historyItems()).toHaveLength(20);
+  });
+
+  it('credits stacked payout for Double or Split bet and supports Repeat', () => {
+    const seed = findBonusSeed(
+      (o) =>
+        o.winningType === 'doubleOrSplit' &&
+        o.topMultiplier.type === 'doubleOrSplit',
+    );
+    const rng = createRng(seed);
+    const outcome = drawRound(rng);
+    const bonus = drawBonusOutcome('doubleOrSplit', rng);
+    const expected = settleBets(
+      { doubleOrSplit: 10 },
+      outcome,
+      bonus.baseMultiplier,
+    ).totalReturn;
+
+    renderWheel({ createRoundRng: seeded(seed) });
+    pickChip(10);
+    fireEvent.click(spot('Double or Split'));
+    advance(1000);
+    expect(balance()).toBe(990);
+    advance(400);
+    expect(balance()).toBe(990 + expected);
+    advance(100);
+    fireEvent.click(screen.getByRole('button', { name: 'Repeat' }));
+    expect(spot('Double or Split')).toHaveAccessibleName(/current bet 10,00/);
+  });
+
+  it('reveals Crate Hunt immediately as spectator with Auto-picked label', () => {
+    const seed = findBonusSeed((o) => o.winningType === 'crateHunt');
+    renderWheel({ createRoundRng: seeded(seed) });
+    advance(1300);
+    expect(screen.getByText('Spectating')).toBeInTheDocument();
+    expect(screen.getByText('Auto-picked')).toBeInTheDocument();
+    expect(balance()).toBe(1000);
+    advance(CRATE_REVEAL_MS);
+    expect(balance()).toBe(1000);
+  });
+
+  it('lets an active Crate Hunt player pick early and reschedules to reveal', () => {
+    const seed = findBonusSeed((o) => o.winningType === 'crateHunt');
+    const rng = createRng(seed);
+    const outcome = drawRound(rng);
+    const bonus = drawBonusOutcome('crateHunt', rng) as CrateHuntOutcome;
+    const chosenIndex = (bonus.pickedIndex + 3) % 48;
+    const expected = settleBets(
+      { crateHunt: 5 },
+      outcome,
+      bonus.crates[chosenIndex],
+    ).totalReturn;
+
+    renderWheel({ createRoundRng: seeded(seed) });
+    fireEvent.click(spot('Crate Hunt'));
+    advance(1300);
+    expect(balance()).toBe(995);
+    const crateBtn = screen.getByRole('button', {
+      name: `Crate ${chosenIndex + 1}`,
+    });
+    expect(crateBtn).toBeEnabled();
+    fireEvent.click(crateBtn);
+    expect(screen.getByText('Your pick')).toBeInTheDocument();
+    expect(balance()).toBe(995);
+    advance(CRATE_REVEAL_MS - 1);
+    expect(balance()).toBe(995);
+    advance(1);
+    expect(balance()).toBe(995 + expected);
+  });
+
+  it('auto-picks Crate Hunt on 10s timeout', () => {
+    const seed = findBonusSeed((o) => o.winningType === 'crateHunt');
+    const rng = createRng(seed);
+    const outcome = drawRound(rng);
+    const bonus = drawBonusOutcome('crateHunt', rng) as CrateHuntOutcome;
+    const expected = settleBets(
+      { crateHunt: 5 },
+      outcome,
+      bonus.baseMultiplier,
+    ).totalReturn;
+
+    renderWheel({ createRoundRng: seeded(seed) });
+    fireEvent.click(spot('Crate Hunt'));
+    advance(1300 + CRATE_PICK_TIMEOUT_MS);
+    expect(screen.getByText('Auto-picked')).toBeInTheDocument();
+    advance(CRATE_REVEAL_MS);
+    expect(balance()).toBe(995 + expected);
+  });
+
+  it('announces DOUBLE and credits doubled multiplier for Drop Zone', () => {
+    const seed = findBonusSeed(
+      (o, b) =>
+        o.winningType === 'dropZone' && (b as DropZoneOutcome).doubleCount >= 1,
+    );
+    const rng = createRng(seed);
+    const outcome = drawRound(rng);
+    const bonus = drawBonusOutcome('dropZone', rng) as DropZoneOutcome;
+    const expected = settleBets(
+      { dropZone: 5 },
+      outcome,
+      bonus.baseMultiplier,
+    ).totalReturn;
+
+    renderWheel({ createRoundRng: seeded(seed) });
+    fireEvent.click(spot('Drop Zone'));
+    advance(1300);
+    expect(announcer()).toHaveTextContent('Bonus round: Drop Zone!');
+    advance(DROP_ZONE_DROP_MS * bonus.drops.length);
+    expect(balance()).toBe(995 + expected);
+  });
+
+  it('preserves 10s Crate Hunt pick window under reduced motion with instant reveal', () => {
+    mockReducedMotion();
+    const seed = findBonusSeed((o) => o.winningType === 'crateHunt');
+    const rng = createRng(seed);
+    const outcome = drawRound(rng);
+    const bonus = drawBonusOutcome('crateHunt', rng) as CrateHuntOutcome;
+    const expected = settleBets(
+      { crateHunt: 5 },
+      outcome,
+      bonus.crates[0],
+    ).totalReturn;
+
+    renderWheel({ createRoundRng: seeded(seed) });
+    fireEvent.click(spot('Crate Hunt'));
+    advance(1300);
+    const crate1 = screen.getByRole('button', { name: 'Crate 1' });
+    expect(crate1).toBeEnabled();
+    fireEvent.click(crate1);
+    expect(screen.getByText('Your pick')).toBeInTheDocument();
+    advance(CRATE_REVEAL_REDUCED_MS);
+    expect(balance()).toBe(995 + expected);
   });
 });
