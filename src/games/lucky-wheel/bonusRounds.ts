@@ -84,9 +84,7 @@ export interface DropZoneOutcome {
 }
 
 export type BonusOutcome =
-  | DoubleOrSplitOutcome
-  | CrateHuntOutcome
-  | DropZoneOutcome;
+  DoubleOrSplitOutcome | CrateHuntOutcome | DropZoneOutcome;
 
 function pickWeightedValue(
   table: readonly { readonly value: number; readonly weight: number }[],

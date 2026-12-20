@@ -170,11 +170,7 @@ describe('settleBets', () => {
 
   it('pays total multiplier on a bonus win, stacked with matching Top Multiplier', () => {
     expect(
-      settleBets(
-        { doubleOrSplit: 10 },
-        outcome('doubleOrSplit', '1', 5),
-        7,
-      ),
+      settleBets({ doubleOrSplit: 10 }, outcome('doubleOrSplit', '1', 5), 7),
     ).toEqual({
       totalStake: 10,
       totalReturn: 70,
@@ -182,11 +178,7 @@ describe('settleBets', () => {
       appliedMultiplier: 1,
     });
     expect(
-      settleBets(
-        { crateHunt: 10 },
-        outcome('crateHunt', 'crateHunt', 3),
-        10,
-      ),
+      settleBets({ crateHunt: 10 }, outcome('crateHunt', 'crateHunt', 3), 10),
     ).toEqual({
       totalStake: 10,
       totalReturn: 300,

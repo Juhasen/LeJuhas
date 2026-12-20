@@ -106,7 +106,9 @@ describe('playDropZone', () => {
       const result = playDropZone(createRng(seed));
       expect(result.kind).toBe('dropZone');
       expect(result.drops.length).toBeGreaterThanOrEqual(1);
-      expect(result.drops.length).toBeLessThanOrEqual(DROP_ZONE_MAX_DOUBLES + 1);
+      expect(result.drops.length).toBeLessThanOrEqual(
+        DROP_ZONE_MAX_DOUBLES + 1,
+      );
       expect(result.doubleCount).toBe(result.drops.length - 1);
       for (const drop of result.drops) {
         expect(drop.directions).toHaveLength(DROP_ZONE_ROWS);
