@@ -160,9 +160,7 @@ export function CrownCascade({
     setRunningTotal(0);
     setTumbleIndex(0);
     setWinningKeys(new Set());
-    if (!playingFreeSpin) {
-      setSpots(emptySpotGrid());
-    }
+    setSpots(playingFreeSpin ? freeSpinSpots : emptySpotGrid());
 
     function finishSpin() {
       if (pendingPayoutRef.current > 0) {

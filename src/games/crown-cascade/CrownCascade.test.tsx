@@ -289,6 +289,66 @@ describe('CrownCascade', () => {
     expect(useWallet.getState().balance).toBe(990 + fs1Win + fs2Win);
   });
 
+  it('clears stale base-spin Multiplier Spots immediately when Free Spin 1 starts after a winning trigger spin', () => {
+    vi.useFakeTimers();
+
+    // Base spin: 5 sapphires in bottom row cols 0..4 + 4 crowns in top rows
+    const winTriggerGrid = makeNonWinningFlat();
+    for (let c = 0; c < 5; c++) {
+      winTriggerGrid[4 * GRID_COLS + c] = 'sapphire';
+      winTriggerGrid[3 * GRID_COLS + c] = c % 2 === 0 ? 'emerald' : 'ruby';
+    }
+    winTriggerGrid[4 * GRID_COLS + 5] = 'goblet';
+    winTriggerGrid[0 * GRID_COLS + 0] = 'crown';
+    winTriggerGrid[0 * GRID_COLS + 2] = 'crown';
+    winTriggerGrid[1 * GRID_COLS + 1] = 'crown';
+    winTriggerGrid[1 * GRID_COLS + 4] = 'crown';
+
+    const refill: CascadeSymbolId[] = [
+      'goblet',
+      'ring',
+      'scepter',
+      'ruby',
+      'amethyst',
+    ];
+    const losingFs1 = makeNonWinningFlat();
+
+    let call = 0;
+    const createSpinRng = () => {
+      call++;
+      return call === 1
+        ? createGridRng(winTriggerGrid, refill)
+        : createGridRng(losingFs1);
+    };
+
+    renderCrownCascade({ createSpinRng });
+
+    // Base spin wins cluster (marks 5 spots) and awards 10 Free Spins
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    act(() => {
+      vi.advanceTimersByTime(FAST_DELAYS.highlight + FAST_DELAYS.drop);
+    });
+
+    const grid = screen.getByRole('group', { name: 'Crown Cascade grid' });
+    expect(grid.querySelectorAll('[data-spot-hits]')).toHaveLength(5);
+    expect(
+      screen.getByRole('button', { name: 'Free Spin (10 left)' }),
+    ).toBeEnabled();
+
+    // Start 0-tumble Free Spin 1: stale base-spin spots must clear immediately during dropping phase
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Free Spin (10 left)' }),
+    );
+    expect(grid).toHaveAttribute('data-phase', 'dropping');
+    expect(grid.querySelectorAll('[data-spot-hits]')).toHaveLength(0);
+    expect(grid.querySelectorAll('[data-spot-multiplier]')).toHaveLength(0);
+
+    act(() => {
+      vi.advanceTimersByTime(FAST_DELAYS.drop);
+    });
+    expect(grid.querySelectorAll('[data-spot-hits]')).toHaveLength(0);
+  });
+
   it('announces max win cap when a Spin hits 5,000x Bet', () => {
     vi.useFakeTimers();
 
