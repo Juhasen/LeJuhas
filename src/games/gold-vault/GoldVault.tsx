@@ -1,3 +1,4 @@
+import './gold-vault.css';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { formatBalance, type Currency } from '../../lib/formatBalance.ts';
