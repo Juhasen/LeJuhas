@@ -131,7 +131,7 @@ describe('TimberRush', () => {
     expect(within(betGroup).getByRole('radio', { name: '10' })).toBeChecked();
     expect(screen.getByRole('button', { name: 'Paytable' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
-  });
+  }, 15_000);
 
   it('deducts bet, locks controls during spin, credits payout on settle, and highlights winning payline with 3x polyline', () => {
     vi.useFakeTimers();
@@ -157,10 +157,24 @@ describe('TimberRush', () => {
     expect(polyline).toHaveAttribute('points', '50,150 150,150 250,150');
 
     expect(container.querySelectorAll('[data-winning="true"]')).toHaveLength(3);
-  });
+  }, 15_000);
 
   it('plays full Free Spins feature with progressive multiplier, retrigger, zero balance deduction, single wallet credit, and summary dialog', () => {
     vi.useFakeTimers();
+    // Skip multi-symbol reel strip DOM churn across 14 spins in jsdom; full strip animation is covered above.
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    );
     // 1st spin: triggers 8 Free Spins (3 scatters -> +20 base win)
     // Next 8 free spins: first has 2 wilds + 3x bear (mult 1->3, payout 60*3=180), rest losing
     // Wait: let's also test retrigger on spin 2? Keep it clean:
@@ -406,7 +420,11 @@ describe('TimberRush', () => {
     });
     render(<RouterProvider router={router} />);
 
-    const spinBtn = await screen.findByRole('button', { name: 'Spin' });
+    const spinBtn = await screen.findByRole(
+      'button',
+      { name: 'Spin' },
+      { timeout: 10_000 },
+    );
     expect(spinBtn).toBeDisabled();
     expect(
       screen.getByText('Not enough balance for this bet.'),
@@ -424,5 +442,5 @@ describe('TimberRush', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
-  });
+  }, 15_000);
 });

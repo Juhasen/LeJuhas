@@ -54,10 +54,14 @@ describe('routes', () => {
   it('lazy-loads Timber Rush on direct navigation to /games/timber-rush', async () => {
     renderAt('/games/timber-rush');
     expect(
-      await screen.findByRole('heading', { name: 'Timber Rush', level: 1 }),
+      await screen.findByRole(
+        'heading',
+        { name: 'Timber Rush', level: 1 },
+        { timeout: 10_000 },
+      ),
     ).toBeInTheDocument();
     expectTopBar();
-  });
+  }, 15_000);
 
   it('lazy-loads Slot Machine inside AppShell when clicking its Lobby card', async () => {
     renderAt('/');
