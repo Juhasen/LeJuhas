@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   DROP_ZONE_ROWS,
   DROP_ZONE_SLOTS,
@@ -9,6 +9,7 @@ import {
 } from './bonusRounds.ts';
 import { segmentLabel } from './math.ts';
 
+export const DOUBLE_OR_SPLIT_FLIP_MS = 2200;
 export const DROP_ZONE_DROP_MS = 3500;
 export const CRATE_REVEAL_MS = 2000;
 export const CRATE_REVEAL_REDUCED_MS = 1000;
@@ -17,6 +18,7 @@ export interface BonusStageProps {
   outcome: BonusOutcome;
   topMultiplierApplied: number | null;
   isSpectator: boolean;
+  isResult: boolean;
   reducedMotion: boolean;
   /** True while an active Crate Hunt player may still choose a crate. */
   cratePickActive: boolean;
@@ -52,12 +54,25 @@ function StackingReadout({
 function DoubleOrSplitView({
   outcome,
   topMultiplierApplied,
+  isResult,
   reducedMotion,
 }: {
   outcome: DoubleOrSplitOutcome;
   topMultiplierApplied: number | null;
+  isResult: boolean;
   reducedMotion: boolean;
 }) {
+  const [flipDone, setFlipDone] = useState(() => reducedMotion || isResult);
+
+  useEffect(() => {
+    if (reducedMotion || isResult) return;
+    const id = window.setTimeout(() => {
+      setFlipDone(true);
+    }, DOUBLE_OR_SPLIT_FLIP_MS);
+    return () => window.clearTimeout(id);
+  }, [outcome, reducedMotion, isResult]);
+
+  const revealed = reducedMotion || isResult || flipDone;
   const winnerLabel = outcome.winningSide === 'red' ? 'Red' : 'Blue';
 
   return (
@@ -106,12 +121,16 @@ function DoubleOrSplitView({
         </div>
       )}
       <p className="wheel__bonus-caption">
-        {winnerLabel} wins (Red ×{outcome.red} / Blue ×{outcome.blue})
+        {revealed
+          ? `${winnerLabel} wins (Red ×${outcome.red} / Blue ×${outcome.blue})`
+          : 'Flipping coin...'}
       </p>
-      <StackingReadout
-        baseMultiplier={outcome.baseMultiplier}
-        topMultiplierApplied={topMultiplierApplied}
-      />
+      {revealed && (
+        <StackingReadout
+          baseMultiplier={outcome.baseMultiplier}
+          topMultiplierApplied={topMultiplierApplied}
+        />
+      )}
     </div>
   );
 }
@@ -236,23 +255,31 @@ function formatDropSummary(outcome: DropZoneOutcome): string {
 function DropZoneView({
   outcome,
   topMultiplierApplied,
+  isResult,
   reducedMotion,
   onDropDouble,
 }: {
   outcome: DropZoneOutcome;
   topMultiplierApplied: number | null;
+  isResult: boolean;
   reducedMotion: boolean;
   onDropDouble?: (slotMultiplierAfter: number) => void;
 }) {
+  const showFinal = reducedMotion || isResult;
   const [dropIndex, setDropIndex] = useState(() =>
-    reducedMotion ? outcome.drops.length - 1 : 0,
+    showFinal ? outcome.drops.length - 1 : 0,
   );
   const [stepIndex, setStepIndex] = useState(() =>
-    reducedMotion ? DROP_ZONE_ROWS + 1 : 0,
+    showFinal ? DROP_ZONE_ROWS + 1 : 0,
   );
+  const onDropDoubleRef = useRef(onDropDouble);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    onDropDoubleRef.current = onDropDouble;
+  }, [onDropDouble]);
+
+  useEffect(() => {
+    if (showFinal) return;
     const stepMs = Math.max(
       80,
       Math.floor((DROP_ZONE_DROP_MS - 600) / (DROP_ZONE_ROWS + 1)),
@@ -267,7 +294,7 @@ function DropZoneView({
       }
       const drop = outcome.drops[currentDrop];
       if (drop?.landed === 'DOUBLE' && currentDrop + 1 < outcome.drops.length) {
-        onDropDouble?.(drop.slotMultiplierBefore * 2);
+        onDropDoubleRef.current?.(drop.slotMultiplierBefore * 2);
         currentDrop += 1;
         currentStep = 0;
         setDropIndex(currentDrop);
@@ -277,17 +304,25 @@ function DropZoneView({
       }
     }, stepMs);
     return () => window.clearInterval(id);
-  }, [outcome, reducedMotion, onDropDouble]);
+  }, [outcome, showFinal]);
 
+  const effectiveDropIndex = showFinal ? outcome.drops.length - 1 : dropIndex;
+  const effectiveStepIndex = showFinal ? DROP_ZONE_ROWS + 1 : stepIndex;
   const activeDrop =
-    outcome.drops[dropIndex] ?? outcome.drops[outcome.drops.length - 1];
+    outcome.drops[effectiveDropIndex] ??
+    outcome.drops[outcome.drops.length - 1];
   const slotScale = activeDrop.slotMultiplierBefore;
   const ballPoints = pathPositions(activeDrop.directions);
-  const ballPos = ballPoints[Math.min(stepIndex, ballPoints.length - 1)];
+  const ballPos =
+    ballPoints[Math.min(effectiveStepIndex, ballPoints.length - 1)];
   const activeSlotIndex =
-    reducedMotion || stepIndex >= DROP_ZONE_ROWS + 1
+    showFinal || effectiveStepIndex >= DROP_ZONE_ROWS + 1
       ? activeDrop.slotIndex
       : -1;
+  const revealed =
+    showFinal ||
+    (effectiveDropIndex === outcome.drops.length - 1 &&
+      effectiveStepIndex >= DROP_ZONE_ROWS + 1);
 
   return (
     <div
@@ -295,9 +330,9 @@ function DropZoneView({
       data-reduced-motion={reducedMotion ? 'true' : undefined}
     >
       <p className="wheel__bonus-caption">
-        {outcome.drops.length > 1
+        {revealed && outcome.drops.length > 1
           ? `Drop path: ${formatDropSummary(outcome)}`
-          : `Drop ${dropIndex + 1} of ${outcome.drops.length}`}
+          : `Drop ${effectiveDropIndex + 1}`}
       </p>
       <svg
         className="wheel__plinko"
@@ -353,10 +388,12 @@ function DropZoneView({
           );
         })}
       </svg>
-      <StackingReadout
-        baseMultiplier={outcome.baseMultiplier}
-        topMultiplierApplied={topMultiplierApplied}
-      />
+      {revealed && (
+        <StackingReadout
+          baseMultiplier={outcome.baseMultiplier}
+          topMultiplierApplied={topMultiplierApplied}
+        />
+      )}
     </div>
   );
 }
@@ -365,6 +402,7 @@ export function BonusStage({
   outcome,
   topMultiplierApplied,
   isSpectator,
+  isResult,
   reducedMotion,
   cratePickActive,
   crateSecondsLeft,
@@ -388,6 +426,7 @@ export function BonusStage({
         <DoubleOrSplitView
           outcome={outcome}
           topMultiplierApplied={topMultiplierApplied}
+          isResult={isResult}
           reducedMotion={reducedMotion}
         />
       )}
@@ -409,6 +448,7 @@ export function BonusStage({
         <DropZoneView
           outcome={outcome}
           topMultiplierApplied={topMultiplierApplied}
+          isResult={isResult}
           reducedMotion={reducedMotion}
           onDropDouble={onDropDouble}
         />

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { formatBalance } from '../../lib/formatBalance.ts';
 import type { AppShellContext } from '../../shell/shellContext.ts';
@@ -440,9 +440,9 @@ export function LuckyWheel({
     );
   }
 
-  function handleDropDouble(slotMultiplierAfter: number) {
+  const handleDropDouble = useCallback((slotMultiplierAfter: number) => {
     setAnnouncement(`DOUBLE! All slots doubled (×${slotMultiplierAfter}).`);
-  }
+  }, []);
 
   return (
     <section className="wheel">
@@ -484,6 +484,7 @@ export function LuckyWheel({
           outcome={bonusOutcome}
           topMultiplierApplied={bonusTopApplied}
           isSpectator={bonusIsSpectator}
+          isResult={phase === 'result'}
           reducedMotion={reducedMotion}
           cratePickActive={phase === 'bonus' && cratePickActive}
           crateSecondsLeft={crateSecondsLeft}

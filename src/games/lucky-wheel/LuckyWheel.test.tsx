@@ -436,10 +436,11 @@ describe('LuckyWheel', () => {
     expect(balance()).toBe(995 + expected);
   });
 
-  it('announces DOUBLE and credits doubled multiplier for Drop Zone', () => {
+  it('announces DOUBLE and credits doubled multiplier for Drop Zone without spoiling early', () => {
     const seed = findBonusSeed(
       (o, b) =>
-        o.winningType === 'dropZone' && (b as DropZoneOutcome).doubleCount >= 1,
+        o.winningType === 'dropZone' &&
+        (b as DropZoneOutcome).drops[0]?.landed === 'DOUBLE',
     );
     const rng = createRng(seed);
     const outcome = drawRound(rng);
@@ -454,8 +455,36 @@ describe('LuckyWheel', () => {
     fireEvent.click(spot('Drop Zone'));
     advance(1300);
     expect(announcer()).toHaveTextContent('Bonus round: Drop Zone!');
-    advance(DROP_ZONE_DROP_MS * bonus.drops.length);
+    expect(screen.queryByText(/Drop path:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Bonus multiplier:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Base ×/)).not.toBeInTheDocument();
+
+    advance(DROP_ZONE_DROP_MS);
+    expect(announcer()).toHaveTextContent(/DOUBLE! All slots doubled/);
+    expect(screen.getByText(/Drop 2/)).toBeInTheDocument();
+
+    advance(DROP_ZONE_DROP_MS * (bonus.drops.length - 1));
+    expect(screen.getByText(/Drop path:/)).toBeInTheDocument();
     expect(balance()).toBe(995 + expected);
+  });
+
+  it('does not spoil Double or Split result while the coin is flipping', () => {
+    const seed = findBonusSeed((o) => o.winningType === 'doubleOrSplit');
+    renderWheel({
+      durationsMs: { ...durationsMs, bonus: 4500 },
+      createRoundRng: seeded(seed),
+    });
+    fireEvent.click(spot('Double or Split'));
+    advance(1300);
+    expect(screen.getByText('Flipping coin...')).toBeInTheDocument();
+    expect(screen.queryByText(/wins \(Red ×/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Bonus multiplier:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Base ×/)).not.toBeInTheDocument();
+
+    advance(2200);
+    expect(screen.getByText(/wins \(Red ×/)).toBeInTheDocument();
+    advance(2300);
+    expect(balance()).toBeGreaterThan(995);
   });
 
   it('preserves 10s Crate Hunt pick window under reduced motion with instant reveal', () => {
