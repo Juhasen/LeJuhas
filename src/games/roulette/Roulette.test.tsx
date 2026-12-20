@@ -138,7 +138,31 @@ describe('Roulette', () => {
     }
     await user.click(screen.getByRole('button', { name: 'Black' }));
     expect(screen.getByRole('status').textContent).toContain(
-      `table limit of ${TABLE_LIMIT}`,
+      `table limit of ${formatBalance(TABLE_LIMIT, useWallet.getState().currency)}`,
+    );
+  });
+
+  it('keeps result highlight when a rejected chip is clicked after a round', async () => {
+    const user = userEvent.setup();
+    useWallet.setState({ balance: 10 });
+    renderRoulette({ createRoundRng: fixedRng(17) });
+
+    await user.click(screen.getByRole('radio', { name: '10' }));
+    await user.click(screen.getByRole('button', { name: 'Red' }));
+    await user.click(screen.getByRole('button', { name: 'Spin wheel' }));
+
+    // Lost 10 => balance is 0, winning pocket 17 is highlighted
+    expect(document.querySelector('[data-pocket="17"]')).toHaveAttribute(
+      'data-winning',
+      'true',
+    );
+    await user.click(screen.getByRole('button', { name: 'Black' }));
+    expect(screen.getByRole('status').textContent).toMatch(
+      /insufficient balance/i,
+    );
+    expect(document.querySelector('[data-pocket="17"]')).toHaveAttribute(
+      'data-winning',
+      'true',
     );
   });
 
@@ -181,28 +205,54 @@ describe('Roulette', () => {
     expect(useWallet.getState().balance).toBe(initial - 10 + 360);
   });
 
-  it('caps visible history at 20 and updates disjoint hot/cold summary after rounds', async () => {
-    const user = userEvent.setup();
-    const pockets = Array.from({ length: 22 }, (_, i) =>
-      i % 2 === 0 ? 17 : 5,
-    );
+  it('caps visible history at 20 and updates disjoint hot/cold summary after rounds', () => {
+    const pockets = [
+      ...Array.from({ length: 21 }, (_, i) => (i % 2 === 0 ? 17 : 5)),
+      0,
+    ];
     renderRoulette({ createRoundRng: sequenceRng(pockets) });
 
-    await user.click(screen.getByRole('radio', { name: '1' }));
+    fireEvent.click(screen.getByRole('radio', { name: '1' }));
+    const redBtn = screen.getByRole('button', { name: 'Red' });
+    const spinBtn = screen.getByRole('button', { name: 'Spin wheel' });
 
     for (let i = 0; i < 22; i++) {
-      await user.click(screen.getByRole('button', { name: 'Red' }));
-      await user.click(screen.getByRole('button', { name: 'Spin wheel' }));
+      fireEvent.click(redBtn);
+      fireEvent.click(spinBtn);
     }
 
     const historyItems = screen
       .getByRole('list', { name: 'Recent numbers' })
       .querySelectorAll('li');
     expect(historyItems).toHaveLength(20);
-    expect(historyItems[0]).toHaveAttribute('aria-label', '5 Red');
+    expect(historyItems[0]).toHaveAttribute('aria-label', '0 Green');
     expect(historyItems[1]).toHaveAttribute('aria-label', '17 Black');
 
-    expect(screen.getByText('Hot numbers')).toBeInTheDocument();
-    expect(screen.getByText('Cold numbers')).toBeInTheDocument();
+    const hotItems = Array.from(
+      screen.getByRole('list', { name: 'Hot numbers' }).querySelectorAll('li'),
+    );
+    const coldItems = Array.from(
+      screen.getByRole('list', { name: 'Cold numbers' }).querySelectorAll('li'),
+    );
+
+    expect(hotItems.map((el) => el.getAttribute('aria-label'))).toEqual([
+      '17 Black, 11 hits',
+      '5 Red, 10 hits',
+      '0 Green, 1 hit',
+    ]);
+    expect(coldItems.map((el) => el.getAttribute('aria-label'))).toEqual([
+      '1 Red, 0 hits',
+      '2 Black, 0 hits',
+      '3 Red, 0 hits',
+      '4 Black, 0 hits',
+    ]);
+
+    const hotNumbers = new Set(
+      hotItems.map((el) => el.getAttribute('aria-label')?.split(' ')[0]),
+    );
+    for (const el of coldItems) {
+      const num = el.getAttribute('aria-label')?.split(' ')[0];
+      expect(hotNumbers.has(num)).toBe(false);
+    }
   });
 });
