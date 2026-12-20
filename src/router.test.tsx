@@ -30,6 +30,9 @@ describe('routes', () => {
       'href',
       '/games/slot-machine',
     );
+    expect(
+      screen.getByRole('link', { name: 'Lucky Wheel Show' }),
+    ).toHaveAttribute('href', '/games/lucky-wheel');
     expect(screen.getByRole('link', { name: /Blackjack/ })).toHaveAttribute(
       'href',
       '/games/blackjack',
@@ -51,6 +54,19 @@ describe('routes', () => {
     renderAt('/games/slot-machine');
     expect(
       await screen.findByRole('heading', { name: 'Slot Machine', level: 1 }),
+    ).toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Lucky Wheel Show on direct navigation to /games/lucky-wheel', async () => {
+    renderAt('/games/lucky-wheel');
+    expect(
+      // The first lazy import of the Game is slow under a loaded test run.
+      await screen.findByRole(
+        'heading',
+        { name: 'Lucky Wheel Show', level: 1 },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expectTopBar();
   });
