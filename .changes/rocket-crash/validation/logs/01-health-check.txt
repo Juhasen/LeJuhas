@@ -1,0 +1,2 @@
+﻿GET http://127.0.0.1:4173/ -> HTTP 200
+GET http://127.0.0.1:4173/games/rocket-crash -> HTTP 200
