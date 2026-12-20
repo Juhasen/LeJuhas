@@ -30,7 +30,32 @@ describe('routes', () => {
       'href',
       '/games/slot-machine',
     );
+    expect(screen.getByRole('link', { name: 'Timber Rush' })).toHaveAttribute(
+      'href',
+      '/games/timber-rush',
+    );
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Timber Rush inside AppShell when clicking its Lobby card', async () => {
+    renderAt('/');
+    await userEvent.click(screen.getByRole('link', { name: 'Timber Rush' }));
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Timber Rush', level: 1 },
+        { timeout: 10_000 },
+      ),
+    ).toBeInTheDocument();
+    expectTopBar();
+  }, 15_000);
+
+  it('lazy-loads Timber Rush on direct navigation to /games/timber-rush', async () => {
+    renderAt('/games/timber-rush');
+    expect(
+      await screen.findByRole('heading', { name: 'Timber Rush', level: 1 }),
+    ).toBeInTheDocument();
     expectTopBar();
   });
 
