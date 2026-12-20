@@ -142,6 +142,7 @@ export function GoldVault({
   >(null);
   const [spinId, setSpinId] = useState(0);
   const [statusSeq, setStatusSeq] = useState(0);
+  const [isPaytableOpen, setIsPaytableOpen] = useState(false);
 
   const paytableRef = useRef<HTMLDialogElement>(null);
   const settleTimerRef = useRef<number | null>(null);
@@ -329,7 +330,10 @@ export function GoldVault({
             type="button"
             className="slot__paytable-trigger"
             aria-haspopup="dialog"
-            onClick={() => paytableRef.current?.showModal()}
+            onClick={() => {
+              setIsPaytableOpen(true);
+              paytableRef.current?.showModal();
+            }}
           >
             Paytable
           </button>
@@ -714,7 +718,13 @@ export function GoldVault({
         </button>
       )}
 
-      <PaytableDialog ref={paytableRef} bet={activeBet} currency={currency} />
+      <PaytableDialog
+        ref={paytableRef}
+        bet={activeBet}
+        currency={currency}
+        open={isPaytableOpen}
+        onClose={() => setIsPaytableOpen(false)}
+      />
     </section>
   );
 }

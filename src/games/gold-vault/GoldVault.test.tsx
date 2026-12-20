@@ -303,7 +303,7 @@ describe('GoldVault', () => {
       'Select a bet and press Spin.',
     );
     expect(useWallet.getState().balance).toBe(1260);
-  }, 15_000);
+  });
 
   it('awards Grand jackpot immediately on a 15-Coin base spin trigger and credits once', () => {
     vi.useFakeTimers();
