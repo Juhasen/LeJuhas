@@ -1,0 +1,5 @@
+﻿Command: curl.exe -s -o NUL -w "%{http_code}" http://localhost:4173/
+Status: 200
+
+Command: curl.exe -s -o NUL -w "%{http_code}" http://localhost:4173/games/crown-cascade
+Status: 200
