@@ -427,7 +427,9 @@ describe('CrownCascade', () => {
     renderCrownCascade();
 
     fireEvent.click(screen.getByRole('button', { name: 'Paytable' }));
-    const dialog = screen.getByRole('dialog', { name: 'Crown Cascade Paytable' });
+    const dialog = screen.getByRole('dialog', {
+      name: 'Crown Cascade Paytable',
+    });
     expect(dialog).toHaveAttribute('open');
     expect(within(dialog).getByText('Royal Scepter')).toBeInTheDocument();
     expect(within(dialog).getByText('Sapphire')).toBeInTheDocument();

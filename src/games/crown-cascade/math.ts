@@ -13,7 +13,13 @@ export const MAX_WIN_MULTIPLIER = 5000;
 export const BET_PRESETS = [1, 5, 10, 25, 50] as const;
 export const DEFAULT_BET = 10;
 
-export const CLUSTER_TIER_LABELS = ['5', '6–7', '8–10', '11–14', '15+'] as const;
+export const CLUSTER_TIER_LABELS = [
+  '5',
+  '6–7',
+  '8–10',
+  '11–14',
+  '15+',
+] as const;
 
 export type PayoutTiers = readonly [number, number, number, number, number];
 
@@ -485,7 +491,9 @@ function runCascadeFlat(
 
       let spotSum = 0;
       for (let k = 0; k < len; k++) {
-        spotSum += spotMultiplierFromHits(spots[scratchClusterCells[start + k]]);
+        spotSum += spotMultiplierFromHits(
+          spots[scratchClusterCells[start + k]],
+        );
       }
       const spotMultiplier = spotSum > 0 ? spotSum : 1;
       const payout = bet * baseMultiplier * spotMultiplier;

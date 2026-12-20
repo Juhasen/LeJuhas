@@ -210,17 +210,29 @@ describe('applyTumble', () => {
     const next = applyTumble(grid, removedMask, () => 0);
 
     // Column 0: rows 0..2 shift down to rows 2..4, rows 0..1 refilled with sapphire
-    expect([next[0][0], next[1][0], next[2][0], next[3][0], next[4][0]]).toEqual(
-      ['sapphire', 'sapphire', 'sapphire', 'ruby', 'emerald'],
-    );
+    expect([
+      next[0][0],
+      next[1][0],
+      next[2][0],
+      next[3][0],
+      next[4][0],
+    ]).toEqual(['sapphire', 'sapphire', 'sapphire', 'ruby', 'emerald']);
     // Column 1: rows 0..1 shift down to 1..2, rows 3..4 stay, row 0 refilled
-    expect([next[0][1], next[1][1], next[2][1], next[3][1], next[4][1]]).toEqual(
-      ['sapphire', 'emerald', 'sapphire', 'goblet', 'ring'],
-    );
+    expect([
+      next[0][1],
+      next[1][1],
+      next[2][1],
+      next[3][1],
+      next[4][1],
+    ]).toEqual(['sapphire', 'emerald', 'sapphire', 'goblet', 'ring']);
     // Untouched column 5 stays identical
-    expect([next[0][5], next[1][5], next[2][5], next[3][5], next[4][5]]).toEqual(
-      ['ring', 'goblet', 'amethyst', 'emerald', 'ruby'],
-    );
+    expect([
+      next[0][5],
+      next[1][5],
+      next[2][5],
+      next[3][5],
+      next[4][5],
+    ]).toEqual(['ring', 'goblet', 'amethyst', 'emerald', 'ruby']);
   });
 });
 
@@ -286,7 +298,9 @@ describe('resolveCascade', () => {
 
     expect(result.steps).toHaveLength(1);
     expect(result.steps[0].clusters[0].spotMultiplier).toBe(1);
-    expect(result.totalPayout).toBe(5 * getClusterBaseMultiplier('sapphire', 5));
+    expect(result.totalPayout).toBe(
+      5 * getClusterBaseMultiplier('sapphire', 5),
+    );
     expect(result.finalSpots[4][0]).toBe(1);
   });
 
@@ -393,26 +407,22 @@ describe('resolveCascade', () => {
 });
 
 describe('Monte Carlo RTP calibration', () => {
-  it(
-    'achieves 94%-97% RTP across 1,000,000 seeded rounds including Free Spins and 5,000x cap',
-    () => {
-      const rounds = 1_000_000;
-      const bet = 10;
-      const rng = createRng(20260419);
-      let totalWon = 0;
-      let maxPayout = 0;
+  it('achieves 94%-97% RTP across 1,000,000 seeded rounds including Free Spins and 5,000x cap', () => {
+    const rounds = 1_000_000;
+    const bet = 10;
+    const rng = createRng(20260419);
+    let totalWon = 0;
+    let maxPayout = 0;
 
-      for (let i = 0; i < rounds; i++) {
-        const payout = simulateRound(bet, rng);
-        if (payout > maxPayout) maxPayout = payout;
-        totalWon += payout;
-      }
+    for (let i = 0; i < rounds; i++) {
+      const payout = simulateRound(bet, rng);
+      if (payout > maxPayout) maxPayout = payout;
+      totalWon += payout;
+    }
 
-      expect(maxPayout).toBeLessThanOrEqual(bet * MAX_WIN_MULTIPLIER);
-      const rtp = totalWon / (rounds * bet);
-      expect(rtp).toBeGreaterThanOrEqual(0.94);
-      expect(rtp).toBeLessThanOrEqual(0.97);
-    },
-    30_000,
-  );
+    expect(maxPayout).toBeLessThanOrEqual(bet * MAX_WIN_MULTIPLIER);
+    const rtp = totalWon / (rounds * bet);
+    expect(rtp).toBeGreaterThanOrEqual(0.94);
+    expect(rtp).toBeLessThanOrEqual(0.97);
+  }, 30_000);
 });
