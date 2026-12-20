@@ -10,7 +10,7 @@ export default defineConfig({
     maxWorkers: 2,
     setupFiles: './src/test/setup.ts',
     globals: false,
-    // Cold lazy-view transforms are slow while the RTP simulation runs in parallel.
-    testTimeout: 20_000,
+    // Slow tests should fail locally; the RTP simulation runs in parallel.
+    testTimeout: 10_000,
   },
 });
