@@ -34,6 +34,17 @@ describe('routes', () => {
       'href',
       '/games/crown-cascade',
     );
+    expect(
+      screen.getByRole('link', { name: 'Lucky Wheel Show' }),
+    ).toHaveAttribute('href', '/games/lucky-wheel');
+    expect(screen.getByRole('link', { name: /Blackjack/ })).toHaveAttribute(
+      'href',
+      '/games/blackjack',
+    );
+    expect(screen.getByRole('link', { name: /Mines/ })).toHaveAttribute(
+      'href',
+      '/games/mines',
+    );
     expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument();
     expectTopBar();
   });
@@ -84,6 +95,35 @@ describe('routes', () => {
         { name: 'Crown Cascade', level: 1 },
         { timeout: 5000 },
       ),
+    ).toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Lucky Wheel Show on direct navigation to /games/lucky-wheel', async () => {
+    renderAt('/games/lucky-wheel');
+    expect(
+      // The first lazy import of the Game is slow under a loaded test run.
+      await screen.findByRole(
+        'heading',
+        { name: 'Lucky Wheel Show', level: 1 },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Blackjack on direct navigation to /games/blackjack', async () => {
+    renderAt('/games/blackjack');
+    expect(
+      await screen.findByRole('heading', { name: 'Blackjack', level: 1 }),
+    ).toBeInTheDocument();
+    expectTopBar();
+  });
+
+  it('lazy-loads Mines on direct navigation to /games/mines', async () => {
+    renderAt('/games/mines');
+    expect(
+      await screen.findByRole('heading', { name: 'Mines', level: 1 }),
     ).toBeInTheDocument();
     expectTopBar();
   });

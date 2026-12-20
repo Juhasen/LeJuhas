@@ -8,8 +8,9 @@ export default defineConfig({
     environment: 'jsdom',
     pool: 'vmThreads',
     maxWorkers: 2,
-    testTimeout: 15_000,
     setupFiles: './src/test/setup.ts',
     globals: false,
+    // Cold lazy-view transforms are slow while the RTP simulation runs in parallel.
+    testTimeout: 20_000,
   },
 });

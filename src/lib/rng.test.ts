@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createRandomSeed, createRng } from './rng.ts';
 
 describe('createRng', () => {
-  it('produces identical sequences in [0, 1) for the same seed and diverges for different seeds', () => {
+  it('produces identical sequences for the same seed and diverges for different seeds', () => {
     const a = createRng(42);
     const b = createRng(42);
     const c = createRng(43);
@@ -13,15 +13,15 @@ describe('createRng', () => {
 
     expect(seqA).toEqual(seqB);
     expect(seqA).not.toEqual(seqC);
-    for (const value of seqA) {
-      expect(value).toBeGreaterThanOrEqual(0);
-      expect(value).toBeLessThan(1);
+    for (const v of seqA) {
+      expect(v).toBeGreaterThanOrEqual(0);
+      expect(v).toBeLessThan(1);
     }
   });
 });
 
 describe('createRandomSeed', () => {
-  it('returns an unsigned 32-bit integer', () => {
+  it('generates a valid uint32 seed', () => {
     const seed = createRandomSeed();
     expect(Number.isInteger(seed)).toBe(true);
     expect(seed).toBeGreaterThanOrEqual(0);
