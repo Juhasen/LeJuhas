@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import { formatBalance, type Currency } from '../../lib/formatBalance.ts';
-import { CrownSymbolIcon } from './CrownSymbolIcon.tsx';
+import { SYMBOL_ART_URL } from './assets.ts';
 import {
   CLUSTER_TIER_LABELS,
   FREE_SPINS_AWARDED,
@@ -73,8 +73,11 @@ export function CrownPaytableDialog({
                 <tr key={symbol.id}>
                   <td>
                     <span className="paytable__symbol">
-                      <CrownSymbolIcon
-                        symbol={symbol.id}
+                      <img
+                        src={SYMBOL_ART_URL[symbol.id]}
+                        alt=""
+                        width={20}
+                        height={20}
                         className="crown-paytable__icon"
                       />
                       <span>{symbol.label}</span>

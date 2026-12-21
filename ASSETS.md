@@ -23,6 +23,28 @@ Per-Game assets live beside each Game under `src/games/<slug>/assets/` (matching
 
 ## Asset Tracking Table
 
-| File                            | Game         | Type         | Source                      | License | Attribution |
-| ------------------------------- | ------------ | ------------ | --------------------------- | ------- | ----------- |
-| `src/pixi/assets/demo-chip.svg` | `_pixi-demo` | Sprite (SVG) | Original (authored in repo) | CC0     | LeJuhas     |
+| File                                                           | Game            | Type         | Source                                          | License | Attribution |
+| -------------------------------------------------------------- | --------------- | ------------ | ----------------------------------------------- | ------- | ----------- |
+| `src/pixi/assets/demo-chip.svg`                                | `_pixi-demo`    | Sprite (SVG) | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/sapphire.svg`          | `crown-cascade` | Sprite (SVG) | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/emerald.svg`           | `crown-cascade` | Sprite (SVG) | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/ruby.svg`              | `crown-cascade` | Sprite (SVG) | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/amethyst.svg`          | `crown-cascade` | Sprite (SVG) | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/goblet.svg`            | `crown-cascade` | Sprite (SVG) | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/ring.svg`              | `crown-cascade` | Sprite (SVG) | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/scepter.svg`           | `crown-cascade` | Sprite (SVG) | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/crown.svg`             | `crown-cascade` | Sprite (SVG) | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/palace-background.svg` | `crown-cascade` | Sprite (SVG) | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/sparkle.svg`           | `crown-cascade` | Sprite (SVG) | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/spin.webm`               | `crown-cascade` | Audio        | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/spin.mp3`                | `crown-cascade` | Audio        | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/land.webm`               | `crown-cascade` | Audio        | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/land.mp3`                | `crown-cascade` | Audio        | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/chime.webm`              | `crown-cascade` | Audio sprite | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/chime.mp3`               | `crown-cascade` | Audio sprite | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/spot.webm`               | `crown-cascade` | Audio        | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/spot.mp3`                | `crown-cascade` | Audio        | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/win.webm`                | `crown-cascade` | Audio        | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/win.mp3`                 | `crown-cascade` | Audio        | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/fanfare.webm`            | `crown-cascade` | Audio        | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/fanfare.mp3`             | `crown-cascade` | Audio        | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |

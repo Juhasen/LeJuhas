@@ -2,9 +2,42 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { formatBalance } from './lib/formatBalance.ts';
 import { routes } from './router.tsx';
+
+// Crown Cascade mounts a PixiStage and a Howler sound bank (ADR 0002).
+vi.mock('@pixi/react', async () => {
+  const { createPixiReactMock } = await import('./test/mockPixi.tsx');
+  return createPixiReactMock();
+});
+
+vi.mock('pixi.js', () => ({
+  Assets: {
+    load: vi.fn(() => Promise.resolve()),
+    get: vi.fn(() => ({})),
+  },
+  Container: class {},
+  Graphics: class {},
+  Sprite: class {},
+  Text: class {},
+  Texture: { EMPTY: {} },
+}));
+
+vi.mock('howler', () => {
+  class MockHowl {
+    play = vi.fn();
+    stop = vi.fn();
+    unload = vi.fn();
+  }
+  return {
+    Howl: MockHowl,
+    Howler: {
+      mute: vi.fn(),
+      ctx: { resume: vi.fn(() => Promise.resolve()) },
+    },
+  };
+});
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });

@@ -1,0 +1,9 @@
+playwright-cli run-code: rAF counter + 15 Spins (bet 10), headless Chromium, 1280x720
+rAF callbacks: 1336 in 13.372 s = 99.9 fps average (target >= 55)
+
+Winning Spin (second run, Spin 33 of session), phase timeline measured from click:
+ clearing@3ms   status "Tumble 1 — Spin total: 40,00 zł"   -> screenshot 04 taken +330 ms (burst)
+ dropping@463ms status "Tumble 1 — Spin total: 40,00 zł"   -> screenshot 05 taken +120 ms (drop)
+ idle@750ms     status "Spin 33: Won 40,00 zł in 1 tumble!" ; Spin button enabled
+Final "Won ..." text appears only after the last Tumble; during the Spin only the interim "Tumble N — Spin total" status shows (existing behaviour).
+Non-winning Spins: "Spinning…" then "Spin N: No win. Try again." at ~310-350 ms, Spin re-enabled.
