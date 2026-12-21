@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" width="600" height="500">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.4" r="0.75">
+      <stop offset="0" stop-color="#3d1858"/>
+      <stop offset="0.6" stop-color="#2a0f3d"/>
+      <stop offset="1" stop-color="#140619"/>
+    </radialGradient>
+    <linearGradient id="drape" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a0a1f"/>
+      <stop offset="0.5" stop-color="#7a1230"/>
+      <stop offset="1" stop-color="#3a0618"/>
+    </linearGradient>
+    <linearGradient id="pillar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5a3a10"/>
+      <stop offset="0.45" stop-color="#b58a35"/>
+      <stop offset="1" stop-color="#4a2c05"/>
+    </linearGradient>
+    <pattern id="damask" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M30 6 C40 18 40 26 30 30 C20 26 20 18 30 6 Z M30 54 C40 42 40 34 30 30 C20 34 20 42 30 54 Z" fill="#e8b84a" opacity="0.06"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="500" fill="url(#bg)"/>
+  <rect width="600" height="500" fill="url(#damask)"/>
+  <path d="M150 500 V150 C150 70 220 30 300 30 C380 30 450 70 450 150 V500 Z" fill="#1d0829" opacity="0.6"/>
+  <path d="M150 500 V150 C150 70 220 30 300 30 C380 30 450 70 450 150 V500" fill="none" stroke="#e8b84a" stroke-width="3" opacity="0.25"/>
+  <rect x="70" y="40" width="40" height="460" fill="url(#pillar)" opacity="0.45"/>
+  <rect x="490" y="40" width="40" height="460" fill="url(#pillar)" opacity="0.45"/>
+  <rect x="62" y="30" width="56" height="18" fill="#b58a35" opacity="0.4"/>
+  <rect x="482" y="30" width="56" height="18" fill="#b58a35" opacity="0.4"/>
+  <path d="M0 0 H70 C70 120 50 260 0 380 Z" fill="url(#drape)" opacity="0.8"/>
+  <path d="M600 0 H530 C530 120 550 260 600 380 Z" fill="url(#drape)" opacity="0.8"/>
+  <path d="M0 0 H600 V36 C500 70 400 50 300 70 C200 50 100 70 0 36 Z" fill="url(#drape)" opacity="0.9"/>
+  <path d="M0 36 C100 70 200 50 300 70 C400 50 500 70 600 36" fill="none" stroke="#e8b84a" stroke-width="3" opacity="0.45"/>
+  <rect y="460" width="600" height="40" fill="#140619" opacity="0.7"/>
+</svg>

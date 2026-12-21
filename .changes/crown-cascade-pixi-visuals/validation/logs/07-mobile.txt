@@ -1,0 +1,5 @@
+playwright-cli run-code: setViewportSize 390x844, goto /games/crown-cascade
+canvas: x=17 y=176 w=356 h=296 (ratio 1.203 ~ 6:5)
+document scrollWidth 390 == clientWidth 390 (no horizontal overflow)
+Spin button: x=16 w=358 bottom=742 (inside 844 viewport)
+Console errors: []

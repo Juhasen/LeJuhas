@@ -1,0 +1,5 @@
+playwright-cli run-code: Spin until a win starts (clearing phase), click "Back to Lobby" ~immediately
+Balance before Spin: 950,00 zł; bet 10; status at leave "Tumble 1 — Spin total: 10,00 zł"
+Lobby balance 2.5 s later: 950,00 zł; 2 s after that: 950,00 zł  (950 - 10 + 10 = 950: payout credited exactly once)
+Console errors: []
+Earlier run (non-win Spin left at 150 ms): balance 1 070,00 -> 1 060,00 zł (bet debited once), errors [].

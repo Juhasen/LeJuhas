@@ -4,9 +4,16 @@ import { Link, useOutletContext } from 'react-router';
 import { formatBalance } from '../../lib/formatBalance.ts';
 import { createRandomSeed, createRng } from '../../lib/rng.ts';
 import type { AppShellContext } from '../../shell/shellContext.ts';
+import { createSoundBank, type SoundBank } from '../../audio/soundManager.ts';
+import { PixiStage } from '../../pixi/PixiStage.tsx';
+import {
+  prefersReducedMotion,
+  useReducedMotion,
+} from '../../pixi/reducedMotion.ts';
 import { useWallet } from '../../wallet/walletStore.ts';
+import { CASCADE_ASSETS } from './assets.ts';
+import { CascadeScene } from './CascadeScene.tsx';
 import { CrownPaytableDialog } from './CrownPaytableDialog.tsx';
-import { CrownSymbolIcon } from './CrownSymbolIcon.tsx';
 import {
   BET_PRESETS,
   DEFAULT_BET,
@@ -23,10 +30,15 @@ import {
   type SpotGrid,
   type TumbleStep,
 } from './math.ts';
+import { CASCADE_SOUNDS, chimeSprite, type CascadeSoundKey } from './sounds.ts';
+import { computeFallRows } from './tumbleMotion.ts';
 
 const INITIAL_GRID: CascadeGrid = generateCascadeGrid(createRng(7));
 const ROW_INDICES = Array.from({ length: GRID_ROWS }, (_, i) => i);
 const COL_INDICES = Array.from({ length: GRID_COLS }, (_, i) => i);
+const WHOLE_BOARD_FALL = computeFallRows(
+  new Set(ROW_INDICES.flatMap((r) => COL_INDICES.map((c) => `${r}-${c}`))),
+);
 
 const DEFAULT_STEP_DELAY_MS: CrownCascadeStepDelayMs = {
   highlight: 420,
@@ -40,11 +52,12 @@ function defaultCreateSpinRng(): () => number {
   return createRng(createRandomSeed());
 }
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+function spotMultiplierRose(before: SpotGrid, after: SpotGrid): boolean {
+  return after.some((row, r) =>
+    row.some(
+      (hits, c) =>
+        spotMultiplierFromHits(hits) > spotMultiplierFromHits(before[r][c]),
+    ),
   );
 }
 
@@ -93,6 +106,10 @@ export function CrownCascade({
   const [grid, setGrid] = useState<CascadeGrid>(INITIAL_GRID);
   const [spots, setSpots] = useState<SpotGrid>(() => emptySpotGrid());
   const [phase, setPhase] = useState<BoardPhase>('idle');
+  const [phaseKey, setPhaseKey] = useState(0);
+  const [phaseMs, setPhaseMs] = useState(0);
+  const [fallRows, setFallRows] = useState<number[][] | null>(null);
+  const reducedMotion = useReducedMotion();
   const [winningKeys, setWinningKeys] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -112,6 +129,13 @@ export function CrownCascade({
   const paytableRef = useRef<HTMLDialogElement>(null);
   const timerRef = useRef<number | null>(null);
   const pendingPayoutRef = useRef<number>(0);
+  const bankRef = useRef<SoundBank<CascadeSoundKey> | null>(null);
+
+  useEffect(() => {
+    const bank = createSoundBank(CASCADE_SOUNDS);
+    bankRef.current = bank;
+    return () => bank.unload();
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -137,6 +161,21 @@ export function CrownCascade({
     }, ms);
   }
 
+  function enterPhase(
+    next: BoardPhase,
+    ms: number,
+    rows: number[][] | null = null,
+  ) {
+    setPhase(next);
+    setPhaseKey((key) => key + 1);
+    setPhaseMs(ms);
+    setFallRows(rows);
+  }
+
+  function playSound(key: CascadeSoundKey, sprite?: string) {
+    bankRef.current?.play(key, sprite);
+  }
+
   function handleSpin() {
     if (isSpinning || timerRef.current !== null) return;
 
@@ -157,11 +196,13 @@ export function CrownCascade({
     const highlightMs = reduced ? delays.reduced : delays.highlight;
     const dropMs = reduced ? delays.reduced : delays.drop;
 
+    playSound('spin');
     setIsSpinning(true);
     setRunningTotal(0);
     setTumbleIndex(0);
     setWinningKeys(new Set());
-    setSpots(playingFreeSpin ? freeSpinSpots : emptySpotGrid());
+    const startSpots = playingFreeSpin ? freeSpinSpots : emptySpotGrid();
+    setSpots(startSpots);
 
     function finishSpin() {
       if (pendingPayoutRef.current > 0) {
@@ -172,11 +213,17 @@ export function CrownCascade({
       setGrid(result.finalGrid);
       setSpots(result.finalSpots);
       setWinningKeys(new Set());
-      setPhase('idle');
+      enterPhase('idle', 0);
       setLastResult(result);
       setRunningTotal(result.totalPayout);
       setIsSpinning(false);
       setSpinCount((count) => count + 1);
+
+      if (result.freeSpinsAwarded > 0 || result.maxWinCapped) {
+        playSound('fanfare');
+      } else if (result.totalPayout > 0) {
+        playSound('win');
+      }
 
       if (playingFreeSpin) {
         const nextCap = Math.max(0, bonusRemainingCap - result.totalPayout);
@@ -210,19 +257,29 @@ export function CrownCascade({
 
     if (result.steps.length === 0) {
       setGrid(result.initialGrid);
-      setPhase('dropping');
+      enterPhase('dropping', dropMs, WHOLE_BOARD_FALL);
+      playSound('land');
       schedule(dropMs, finishSpin);
       return;
     }
 
     function playStep(index: number) {
       const step = result.steps[index];
+      const winning = getWinningCellKeys(step);
+      const spotsBefore =
+        index === 0 ? startSpots : result.steps[index - 1].spotsAfter;
       setTumbleIndex(index + 1);
       setGrid(step.gridBefore);
-      setWinningKeys(getWinningCellKeys(step));
+      setWinningKeys(winning);
       setSpots(step.spotsAfter);
       setRunningTotal(step.runningTotal);
-      setPhase('clearing');
+      enterPhase(
+        'clearing',
+        highlightMs,
+        index === 0 ? WHOLE_BOARD_FALL : null,
+      );
+      playSound('chime', chimeSprite(index + 1));
+      if (spotMultiplierRose(spotsBefore, step.spotsAfter)) playSound('spot');
 
       schedule(highlightMs, () => {
         if (step.capped) {
@@ -231,7 +288,8 @@ export function CrownCascade({
         }
         setGrid(step.gridAfter);
         setWinningKeys(new Set());
-        setPhase('dropping');
+        enterPhase('dropping', dropMs, computeFallRows(winning));
+        playSound('land');
 
         schedule(dropMs, () => {
           if (index + 1 < result.steps.length) {
@@ -274,64 +332,62 @@ export function CrownCascade({
         </div>
       )}
 
-      <div className="cascade__board">
-        <div
-          className="cascade__grid"
-          role="group"
-          aria-label="Crown Cascade grid"
-          aria-busy={isSpinning || undefined}
-          data-phase={phase}
-        >
-          {ROW_INDICES.map((rowIndex) =>
-            COL_INDICES.map((colIndex) => {
-              const symbolId = grid[rowIndex][colIndex];
-              const symbol = SYMBOL_MAP[symbolId];
-              const key = `${rowIndex}-${colIndex}`;
-              const isWinning = winningKeys.has(key);
-              const spotHits = spots[rowIndex][colIndex];
-              const spotMult = spotMultiplierFromHits(spotHits);
-              const cellClasses = [
-                'cascade__cell',
-                `cascade__cell--${symbol.id}`,
-                spotHits === 1 ? 'cascade__cell--marked' : '',
-                spotMult > 0 ? 'cascade__cell--multiplied' : '',
-                isWinning ? 'cascade__cell--win' : '',
-              ]
-                .filter(Boolean)
-                .join(' ');
+      <PixiStage
+        ariaLabel="Crown Cascade board"
+        assets={CASCADE_ASSETS}
+        loadingLabel="Loading the royal treasury…"
+        className="cascade__stage"
+        background="#1a0a26"
+      >
+        <CascadeScene
+          grid={grid}
+          spots={spots}
+          phase={phase}
+          phaseKey={phaseKey}
+          phaseMs={phaseMs}
+          winningKeys={winningKeys}
+          fallRows={fallRows}
+          reducedMotion={reducedMotion}
+        />
+      </PixiStage>
 
-              return (
-                <div
-                  key={key}
-                  className={cellClasses}
-                  data-row={rowIndex}
-                  data-col={colIndex}
-                  data-symbol={symbol.id}
-                  data-winning={isWinning ? 'true' : undefined}
-                  data-spot-hits={spotHits > 0 ? String(spotHits) : undefined}
-                  data-spot-multiplier={
-                    spotMult > 0 ? String(spotMult) : undefined
-                  }
-                >
-                  <CrownSymbolIcon symbol={symbol.id} />
-                  {spotMult > 0 && (
-                    <span className="cascade__spot-badge" aria-hidden="true">
-                      ×{spotMult}
-                    </span>
-                  )}
-                  <span className="visually-hidden">
-                    {symbol.label}
-                    {spotMult > 0
-                      ? `, ${spotMult}× multiplier spot`
-                      : spotHits === 1
-                        ? ', marked spot'
-                        : ''}
-                  </span>
-                </div>
-              );
-            }),
-          )}
-        </div>
+      <div
+        className="visually-hidden"
+        role="group"
+        aria-label="Crown Cascade grid"
+        aria-busy={isSpinning || undefined}
+        data-phase={phase}
+      >
+        {ROW_INDICES.map((rowIndex) =>
+          COL_INDICES.map((colIndex) => {
+            const symbol = SYMBOL_MAP[grid[rowIndex][colIndex]];
+            const key = `${rowIndex}-${colIndex}`;
+            const isWinning = winningKeys.has(key);
+            const spotHits = spots[rowIndex][colIndex];
+            const spotMult = spotMultiplierFromHits(spotHits);
+
+            return (
+              <div
+                key={key}
+                data-row={rowIndex}
+                data-col={colIndex}
+                data-symbol={symbol.id}
+                data-winning={isWinning ? 'true' : undefined}
+                data-spot-hits={spotHits > 0 ? String(spotHits) : undefined}
+                data-spot-multiplier={
+                  spotMult > 0 ? String(spotMult) : undefined
+                }
+              >
+                {symbol.label}
+                {spotMult > 0
+                  ? `, ${spotMult}× multiplier spot`
+                  : spotHits === 1
+                    ? ', marked spot'
+                    : ''}
+              </div>
+            );
+          }),
+        )}
       </div>
 
       <p
