@@ -186,12 +186,19 @@ export function SlotScene(props: SlotSceneProps) {
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    sceneRef.current = buildScene(root);
+    const scene = buildScene(root);
+    sceneRef.current = scene;
     layoutKeyRef.current = '';
     return () => {
+      // destroy({ children: true }) does not free filters, so free them here.
+      const filters = [
+        ...scene.reels.map((reel) => reel.blur),
+        ...(scene.paylineGlow.filters ?? []),
+      ];
       sceneRef.current = null;
       for (const child of root.removeChildren())
         child.destroy({ children: true });
+      for (const filter of filters) filter.destroy();
     };
   }, []);
 
