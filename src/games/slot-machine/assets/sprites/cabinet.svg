@@ -11,6 +11,6 @@
   <rect x="0" y="0" width="400" height="500" fill="url(#body)"/>
   <rect x="10" y="10" width="380" height="480" rx="28" fill="none" stroke="#ff2fa8" stroke-width="4" filter="url(#g)"/>
   <rect x="34" y="24" width="332" height="68" rx="16" fill="#12051f" stroke="url(#marq)" stroke-width="5" filter="url(#g)"/>
-  <text x="200" y="70" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="34" letter-spacing="4" fill="#fff3fb" stroke="#ff2fa8" stroke-width="1.5" filter="url(#g)">SLOT MACHINE</text>
+  <text x="200" y="70" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="30" letter-spacing="3" fill="#fff3fb" stroke="#ff2fa8" stroke-width="1.5" filter="url(#g)">SLOT MACHINE</text>
   <rect x="24" y="112" width="352" height="352" rx="18" fill="#05020a" stroke="#2fe3ff" stroke-width="4" filter="url(#g)"/>
 </svg>
