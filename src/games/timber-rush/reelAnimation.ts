@@ -23,13 +23,13 @@ export function buildReelStrip(
   return [...nextCol, ...fillers, ...prevCol];
 }
 
-export function getPaylineSvgPoints(
-  positions: readonly CellPosition[],
-): string {
-  return positions
-    .map(([row, col]) => `${col * 100 + 50},${row * 100 + 50}`)
-    .join(' ');
-}
+export type ReelStrips = readonly [
+  readonly SymbolId[],
+  readonly SymbolId[],
+  readonly SymbolId[],
+  readonly SymbolId[],
+  readonly SymbolId[],
+];
 
 /** Rows scrolled after `elapsedMs`, eased cubic-out, from 0 to `stripLength - 3`. */
 export function getReelOffset(

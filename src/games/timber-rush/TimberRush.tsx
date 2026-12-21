@@ -26,16 +26,19 @@ import {
   type SpinResult,
   type SymbolId,
 } from './math.ts';
+import { PixiStage } from '../../pixi/PixiStage.tsx';
+import { prefersReducedMotion } from '../../pixi/reducedMotion.ts';
 import { PaytableDialog } from './PaytableDialog.tsx';
 import {
   REDUCED_MOTION_SPIN_MS,
   REEL_DURATIONS_MS,
   REEL_FILLER_COUNTS,
   buildReelStrip,
-  getPaylineSvgPoints,
   getWinningCellKeys,
+  type ReelStrips,
 } from './reelAnimation.ts';
-import { SymbolIcon } from './SymbolIcon.tsx';
+import { TIMBER_ASSETS } from './timberAssets.ts';
+import { TimberRushScene } from './TimberRushScene.tsx';
 
 const INITIAL_GRID: Grid = generateGrid(createRng(1));
 const COLUMN_INDICES = Array.from({ length: GRID_COLS }, (_, i) => i);
@@ -90,16 +93,7 @@ export function TimberRush({
   const [lastResult, setLastResult] = useState<SpinResult | null>(null);
   const [spinCount, setSpinCount] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
-  const [reelStrips, setReelStrips] = useState<
-    | readonly [
-        readonly SymbolId[],
-        readonly SymbolId[],
-        readonly SymbolId[],
-        readonly SymbolId[],
-        readonly SymbolId[],
-      ]
-    | null
-  >(null);
+  const [reelStrips, setReelStrips] = useState<ReelStrips | null>(null);
   const [activePaylineWins, setActivePaylineWins] = useState<
     readonly PaylineWin[]
   >([]);
@@ -172,7 +166,6 @@ export function TimberRush({
   const insufficientBalance = balance < bet;
   const showInsufficientFunds =
     !isSpinning && !activeFeature && insufficientBalance;
-  const hasWins = activePaylineWins.length > 0 || activeScatterWin !== null;
   const winningCells = getWinningCellKeys(activePaylineWins, activeScatterWin);
 
   function handleSummaryClose() {
@@ -240,10 +233,7 @@ export function TimberRush({
       }
     }
 
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = prefersReducedMotion();
     const settleMs = reducedMotion
       ? REDUCED_MOTION_SPIN_MS
       : Math.max(...reelDurationsMs);
@@ -376,97 +366,47 @@ export function TimberRush({
         </div>
       )}
 
-      <div className="timber__grid-frame">
-        <div
-          className={
-            activeFeature
-              ? 'timber__grid timber__grid--feature'
-              : 'timber__grid'
-          }
-          role="group"
-          aria-label="Timber Rush reels"
-          aria-busy={isSpinning || undefined}
-        >
-          {COLUMN_INDICES.map((colIndex) => (
-            <div key={colIndex} className="timber__reel" data-reel={colIndex}>
-              {isSpinning && reelStrips ? (
-                <div
-                  key={`${colIndex}-${spinId}`}
-                  className={`timber__reel-strip timber__reel-strip--col-${colIndex}`}
-                  style={{
-                    animationDuration: `${reelDurationsMs[colIndex]}ms`,
-                  }}
-                >
-                  {reelStrips[colIndex].map((symbolId, itemIndex) => {
-                    const symbol = SYMBOL_MAP[symbolId];
-                    const isFiller =
-                      itemIndex >= GRID_ROWS &&
-                      itemIndex < reelStrips[colIndex].length - GRID_ROWS;
-                    return (
-                      <div
-                        key={itemIndex}
-                        className="timber__cell-slot"
-                        aria-hidden={isFiller || undefined}
-                      >
-                        <div
-                          className={`timber__cell timber__cell--${symbol.tier}`}
-                          data-symbol={symbol.id}
-                        >
-                          <SymbolIcon id={symbol.id} />
-                          {!isFiller && (
-                            <span className="visually-hidden">
-                              {symbol.label}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                ROW_INDICES.map((rowIndex) => {
-                  const symbol = SYMBOL_MAP[grid[rowIndex][colIndex]];
-                  const isWinning = winningCells.has(`${rowIndex}-${colIndex}`);
-                  const cellClass = isWinning
-                    ? `timber__cell timber__cell--${symbol.tier} timber__cell--win`
-                    : hasWins
-                      ? `timber__cell timber__cell--${symbol.tier} timber__cell--dim`
-                      : `timber__cell timber__cell--${symbol.tier}`;
-                  return (
-                    <div key={rowIndex} className="timber__cell-slot">
-                      <div
-                        className={cellClass}
-                        data-row={rowIndex}
-                        data-col={colIndex}
-                        data-symbol={symbol.id}
-                        data-winning={isWinning ? 'true' : undefined}
-                      >
-                        <SymbolIcon id={symbol.id} />
-                        <span className="visually-hidden">{symbol.label}</span>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          ))}
-        </div>
+      <PixiStage
+        ariaLabel="Timber Rush reels"
+        assets={TIMBER_ASSETS}
+        loadingLabel="Loading Timber Rush…"
+        background="#1b2a22"
+        className="timber__stage"
+      >
+        <TimberRushScene
+          grid={grid}
+          reelStrips={reelStrips}
+          spinId={spinId}
+          settleId={spinCount}
+          reelDurationsMs={reelDurationsMs}
+          paylineWins={activePaylineWins}
+          scatterWin={activeScatterWin}
+          featureActive={activeFeature !== null}
+        />
+      </PixiStage>
 
-        {!isSpinning && activePaylineWins.length > 0 && (
-          <svg
-            className="timber__paylines"
-            viewBox="0 0 500 300"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            {activePaylineWins.map((win) => (
-              <polyline
-                key={win.paylineId}
-                data-payline={win.paylineId}
-                points={getPaylineSvgPoints(win.positions)}
-              />
-            ))}
-          </svg>
+      <div
+        role="group"
+        aria-label="Reel symbols"
+        className="visually-hidden"
+        aria-busy={isSpinning || undefined}
+      >
+        {COLUMN_INDICES.map((colIndex) =>
+          ROW_INDICES.map((rowIndex) => {
+            const symbol = SYMBOL_MAP[grid[rowIndex][colIndex]];
+            const isWinning = winningCells.has(`${rowIndex}-${colIndex}`);
+            return (
+              <span
+                key={`${rowIndex}-${colIndex}`}
+                data-row={rowIndex}
+                data-col={colIndex}
+                data-symbol={symbol.id}
+                data-winning={isWinning ? 'true' : undefined}
+              >
+                {symbol.label}
+              </span>
+            );
+          }),
         )}
       </div>
 

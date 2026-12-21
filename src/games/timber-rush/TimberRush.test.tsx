@@ -21,6 +21,34 @@ import {
 } from './math.ts';
 import { REDUCED_MOTION_SPIN_MS, REEL_DURATIONS_MS } from './reelAnimation.ts';
 import { TimberRush, type TimberRushProps } from './TimberRush.tsx';
+import type { TimberRushSceneProps } from './TimberRushScene.tsx';
+
+vi.mock('@pixi/react', async () => {
+  const { createPixiReactMock } = await import('../../test/mockPixi.tsx');
+  return createPixiReactMock();
+});
+
+vi.mock('pixi.js', () => ({
+  Assets: {
+    load: vi.fn(() => Promise.resolve()),
+    get: vi.fn(() => ({})),
+  },
+  Container: class {},
+  Graphics: class {},
+  Sprite: class {},
+  Texture: { EMPTY: {} },
+}));
+
+vi.mock('./TimberRushScene.tsx', () => ({
+  TimberRushScene: (props: TimberRushSceneProps) => (
+    <div
+      data-testid="timber-scene"
+      data-feature-active={String(props.featureActive)}
+      data-strips={String(props.reelStrips !== null)}
+      data-paylines={props.paylineWins.map((win) => win.paylineId).join(' ')}
+    />
+  ),
+}));
 
 function renderTimberRush(props: TimberRushProps = {}) {
   return render(
@@ -28,6 +56,21 @@ function renderTimberRush(props: TimberRushProps = {}) {
       <TimberRush {...props} />
     </MemoryRouter>,
   );
+}
+
+/** Render and flush the mocked asset load so the scene stub mounts. */
+async function renderLoaded(props: TimberRushProps = {}) {
+  const view = renderTimberRush(props);
+  await act(async () => {});
+  return view;
+}
+
+function scene() {
+  return screen.getByTestId('timber-scene');
+}
+
+function reelSymbols() {
+  return screen.getByRole('group', { name: 'Reel symbols' });
 }
 
 /**
@@ -116,11 +159,13 @@ afterEach(() => {
 });
 
 describe('TimberRush', () => {
-  it('renders 5x3 reel grid (15 cells), bet presets, Paytable button, and Spin button', () => {
+  it('renders the reel stage, 15 mirrored symbols, bet presets, Paytable button, and Spin button', () => {
     renderTimberRush();
 
-    const reels = screen.getByRole('group', { name: 'Timber Rush reels' });
-    expect(reels.querySelectorAll('[data-symbol]')).toHaveLength(15);
+    expect(
+      screen.getByRole('region', { name: 'Timber Rush reels' }),
+    ).toBeInTheDocument();
+    expect(reelSymbols().querySelectorAll('[data-symbol]')).toHaveLength(15);
 
     const betGroup = screen.getByRole('group', { name: 'Bet' });
     for (const preset of ['1', '5', '10', '25', '50']) {
@@ -133,9 +178,9 @@ describe('TimberRush', () => {
     expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
   }, 15_000);
 
-  it('deducts bet, locks controls during spin, credits payout on settle, and highlights winning payline with 3x polyline', () => {
+  it('deducts bet, locks controls during spin, credits payout on settle, and highlights the winning payline', async () => {
     vi.useFakeTimers();
-    const { container } = renderTimberRush({
+    await renderLoaded({
       createSpinRng: () => createRngForGrid(BEAR_3X_GRID),
     });
 
@@ -144,6 +189,8 @@ describe('TimberRush', () => {
     expect(useWallet.getState().balance).toBe(990);
     expect(screen.getByRole('button', { name: 'Spinning…' })).toBeDisabled();
     expect(screen.getByRole('radio', { name: '10' })).toBeDisabled();
+    expect(scene()).toHaveAttribute('data-strips', 'true');
+    expect(reelSymbols()).toHaveAttribute('aria-busy', 'true');
 
     act(() => {
       vi.advanceTimersByTime(MAX_REEL_DURATION);
@@ -153,13 +200,17 @@ describe('TimberRush', () => {
     expect(useWallet.getState().balance).toBe(1050);
     expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
 
-    const polyline = container.querySelector('polyline[data-payline="middle"]');
-    expect(polyline).toHaveAttribute('points', '50,150 150,150 250,150');
-
-    expect(container.querySelectorAll('[data-winning="true"]')).toHaveLength(3);
+    expect(scene()).toHaveAttribute('data-strips', 'false');
+    expect(scene()).toHaveAttribute('data-paylines', 'middle');
+    expect(
+      reelSymbols().querySelectorAll('[data-winning="true"]'),
+    ).toHaveLength(3);
+    expect(
+      reelSymbols().querySelector('[data-row="1"][data-col="0"]'),
+    ).toHaveAttribute('data-symbol', 'bear');
   }, 15_000);
 
-  it('plays full Free Spins feature with progressive multiplier, retrigger, zero balance deduction, single wallet credit, and summary dialog', () => {
+  it('plays full Free Spins feature with progressive multiplier, retrigger, zero balance deduction, single wallet credit, and summary dialog', async () => {
     vi.useFakeTimers();
     // Skip multi-symbol reel strip DOM churn across 14 spins in jsdom; full strip animation is covered above.
     vi.stubGlobal(
@@ -190,9 +241,10 @@ describe('TimberRush', () => {
     ];
     let call = 0;
 
-    renderTimberRush({
+    await renderLoaded({
       createSpinRng: () => createRngForGrid(grids[call++ % grids.length]),
     });
+    expect(scene()).toHaveAttribute('data-feature-active', 'false');
 
     // Base spin triggers Free Spins
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
@@ -203,6 +255,7 @@ describe('TimberRush', () => {
     });
     // Base scatter win (20) credited -> 1010
     expect(useWallet.getState().balance).toBe(1010);
+    expect(scene()).toHaveAttribute('data-feature-active', 'true');
 
     // Free Spins HUD visible, bet radios locked, Free Spin button enabled even if balance is 0
     expect(screen.getByText(/8 left/i)).toBeInTheDocument();
@@ -252,6 +305,7 @@ describe('TimberRush', () => {
     expect(summaryDialog).toHaveTextContent('13');
     expect(summaryDialog).toHaveTextContent('×3');
     expect(summaryDialog.textContent).toContain(formatBalance(240, 'PLN'));
+    expect(scene()).toHaveAttribute('data-feature-active', 'false');
   }, 15_000);
 
   it('restores mid-Free-Spins state on remount and syncs UI bet and PaytableDialog to persisted bet', async () => {
@@ -367,7 +421,7 @@ describe('TimberRush', () => {
     );
   });
 
-  it('settles in 150ms without rendering reel strips when prefers-reduced-motion is active', () => {
+  it('settles in 150ms without rendering reel strips when prefers-reduced-motion is active', async () => {
     vi.useFakeTimers();
     vi.stubGlobal(
       'matchMedia',
@@ -383,15 +437,19 @@ describe('TimberRush', () => {
       })),
     );
 
-    const { container } = renderTimberRush({
+    await renderLoaded({
       createSpinRng: () => createRngForGrid(LOSING_GRID),
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
-    expect(container.querySelector('.timber__reel-strip')).toBeNull();
+    expect(scene()).toHaveAttribute('data-strips', 'false');
 
     act(() => {
-      vi.advanceTimersByTime(REDUCED_MOTION_SPIN_MS);
+      vi.advanceTimersByTime(REDUCED_MOTION_SPIN_MS - 1);
+    });
+    expect(screen.getByRole('button', { name: 'Spinning…' })).toBeDisabled();
+    act(() => {
+      vi.advanceTimersByTime(1);
     });
     expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
   });
