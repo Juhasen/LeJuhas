@@ -10,8 +10,10 @@ import {
   PAYLINE_SVG_COORDS,
   REDUCED_MOTION_SPIN_MS,
   REEL_DURATIONS_MS,
+  REEL_BOUNCE_ROWS,
   REEL_FILLER_COUNTS,
   buildReelStrip,
+  reelOffsetRows,
   getWinningCellKeys,
 } from './reelAnimation.ts';
 
@@ -78,6 +80,24 @@ describe('reelAnimation', () => {
       '1-1',
       '2-2',
     ]);
+  });
+
+  it('moves a reel strip from -travelRows down to a bounded bounce and lands exactly at 0', () => {
+    const duration = 960;
+    const travel = 15;
+    expect(reelOffsetRows(0, duration, travel)).toBe(-travel);
+
+    let max = -Infinity;
+    for (let ms = 0; ms <= duration; ms += 4) {
+      max = Math.max(max, reelOffsetRows(ms, duration, travel));
+    }
+    expect(max).toBeGreaterThan(0);
+    expect(max).toBeLessThanOrEqual(REEL_BOUNCE_ROWS);
+
+    expect(reelOffsetRows(duration, duration, travel)).toBe(0);
+    expect(reelOffsetRows(duration + 500, duration, travel)).toBe(0);
+    expect(reelOffsetRows(100, 0, travel)).toBe(0);
+    expect(reelOffsetRows(100, -5, travel)).toBe(0);
   });
 
   it('defines SVG coordinates for every payline in PAYLINES', () => {
