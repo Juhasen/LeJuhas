@@ -1,9 +1,4 @@
-import {
-  pickCell,
-  type Cell,
-  type GridPosition,
-  type PaylineWin,
-} from './math.ts';
+import { pickCell, type Cell, type PaylineWin } from './math.ts';
 
 export const REEL_DURATIONS_MS = [500, 620, 740, 860, 980] as const;
 export const RESPIN_DURATION_MS = 420;
@@ -33,12 +28,4 @@ export function getWinningCellKeys(
     }
   }
   return keys;
-}
-
-export function getPaylineSvgPoints(
-  positions: readonly GridPosition[],
-): string {
-  return positions
-    .map(([row, col]) => `${col * 100 + 50},${row * 100 + 50}`)
-    .join(' ');
 }

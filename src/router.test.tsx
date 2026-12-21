@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { formatBalance } from './lib/formatBalance.ts';
 import { routes } from './router.tsx';
 
-// Crown Cascade mounts a PixiStage and a Howler sound bank (ADR 0002).
+// PixiJS games mount a PixiStage and a Howler sound bank (ADR 0002).
 vi.mock('@pixi/react', async () => {
   const { createPixiReactMock } = await import('./test/mockPixi.tsx');
   return createPixiReactMock();

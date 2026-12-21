@@ -1,0 +1,4 @@
+Command: Compare all committed files under src/games/gold-vault/assets/ against ASSETS.md.
+
+Total files under src/games/gold-vault/assets/: 30 (16 sprites in .webp, 14 audio files in .ogg/.mp3)
+Missing from ASSETS.md: 0
