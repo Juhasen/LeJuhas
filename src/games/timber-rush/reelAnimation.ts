@@ -31,6 +31,28 @@ export function getPaylineSvgPoints(
     .join(' ');
 }
 
+/** Rows scrolled after `elapsedMs`, eased cubic-out, from 0 to `stripLength - 3`. */
+export function getReelOffset(
+  elapsedMs: number,
+  durationMs: number,
+  stripLength: number,
+): number {
+  const t =
+    durationMs > 0 ? Math.min(Math.max(elapsedMs / durationMs, 0), 1) : 1;
+  return (1 - (1 - t) ** 3) * (stripLength - 3);
+}
+
+/** Flat `[x0, y0, x1, y1, …]` cell centres for `Graphics.poly`. */
+export function getPaylinePoints(
+  positions: readonly CellPosition[],
+  cellSize: number,
+): number[] {
+  return positions.flatMap(([row, col]) => [
+    col * cellSize + cellSize / 2,
+    row * cellSize + cellSize / 2,
+  ]);
+}
+
 export function getWinningCellKeys(
   paylineWins: readonly PaylineWin[],
   scatterWin: ScatterWin | null,
