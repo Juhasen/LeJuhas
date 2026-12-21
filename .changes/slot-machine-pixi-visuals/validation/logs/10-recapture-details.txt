@@ -1,0 +1,149 @@
+﻿### Result
+"{\n  \"spinCheck\": {\n    \"before\": {\n      \"status\": \"Select a bet and press Spin.\",\n      \"mirror\": [\n        \"grape\",\n        \"seven\",\n        \"grape\",\n        \"cherry\",\n        \"seven\",\n        \"bell\",\n        \"grape\",\n        \"lemon\",\n        \"lemon\"\n      ]\n    },\n    \"mid\": {\n      \"status\": \"Spinning…\",\n      \"mirror\": [\n        \"grape\",\n        \"seven\",\n        \"grape\",\n        \"cherry\",\n        \"seven\",\n        \"bell\",\n        \"grape\",\n        \"lemon\",\n        \"lemon\"\n      ],\n      \"busy\": \"true\"\n    },\n    \"after\": {\n      \"status\": \"Spin 1: No win. Try again.\",\n      \"mirror\": [\n        \"lemon\",\n        \"grape\",\n        \"cherry\",\n        \"seven\",\n        \"diamond\",\n        \"cherry\",\n        \"cherry\",\n        \"bell\",\n        \"lemon\"\n      ],\n      \"busy\": null,\n      \"winningCount\": 0\n    },\n    \"mirrorUnchangedMidSpin\": true\n  },\n  \"winCheck\": {\n    \"spins\": 2,\n    \"status\": \"Spin 2: Won 30,00 zł on 1 payline! Winning paylines: Diagonal ↘.\",\n    \"winningCount\": 3,\n    \"winCells\": [\n      {\n        \"row\": \"0\",\n        \"col\": \"0\",\n        \"symbol\": \"cherry\"\n      },\n      {\n        \"row\": \"1\",\n        \"col\": \"1\",\n        \"symbol\": \"cherry\"\n      },\n      {\n        \"row\": \"2\",\n        \"col\": \"2\",\n        \"symbol\": \"cherry\"\n      }\n    ]\n  },\n  \"audioCheck\": {\n    \"mutedLog\": [\n      {\n        \"type\": \"buffer\",\n        \"length\": 1,\n        \"duration\": 0\n      }\n    ],\n    \"unmutedLog\": [\n      {\n        \"type\": \"buffer\",\n        \"length\": 47976,\n        \"duration\": 0.9995\n      },\n      {\n        \"type\": \"buffer\",\n        \"length\": 11976,\n        \"duration\": 0.2495\n      },\n      {\n        \"type\": \"buffer\",\n        \"length\": 11976,\n        \"duration\": 0.2495\n      },\n      {\n        \"type\": \"buffer\",\n        \"length\": 11976,\n        \"duration\": 0.2495\n      }\n    ]\n  },\n  \"reducedMotion\": {\n    \"settleMs\": 199\n  }\n}"
+### Ran Playwright code
+```js
+await (async page => {
+  await page.setViewportSize({ width: 1280, height: 960 });
+  const routeUrl = new URL('/games/slot-machine', page.url()).href;
+  await page.goto(routeUrl, { waitUntil: 'networkidle' });
+  await page.waitForSelector('[aria-label="Slot machine cabinet"] canvas', { timeout: 15000 });
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+  const valShots = 'C:/Users/Krystian/orca/workspaces/LeJuhas/slot-machine-pixi-visuals/.changes/slot-machine-pixi-visuals/validation/screenshots';
+
+  // 05 idle full view
+  await page.screenshot({ path: `${valShots}/05-idle-cabinet.png` });
+
+  // 06 mid-spin captured right at ~220ms while spinning
+  const before = await page.evaluate(() => ({
+    status: document.querySelector('[data-testid="slot-status"]')?.textContent ?? null,
+    mirror: Array.from(document.querySelectorAll('[aria-label="Slot machine reels"] [data-symbol]')).map(el => el.getAttribute('data-symbol')),
+  }));
+  await page.getByRole('button', { name: /^Spin/i }).click();
+  await page.waitForTimeout(220);
+  const mid = await page.evaluate(() => ({
+    status: document.querySelector('[data-testid="slot-status"]')?.textContent ?? null,
+    mirror: Array.from(document.querySelectorAll('[aria-label="Slot machine reels"] [data-symbol]')).map(el => el.getAttribute('data-symbol')),
+    busy: document.querySelector('[aria-label="Slot machine reels"]')?.getAttribute('aria-busy') ?? null,
+  }));
+  await page.screenshot({ path: `${valShots}/06-mid-spin.png` });
+
+  // 07 settled
+  await page.waitForFunction(() => {
+    const s = document.querySelector('[data-testid="slot-status"]')?.textContent ?? '';
+    return s && !/Spinning/i.test(s);
+  }, { timeout: 5000 });
+  await page.waitForTimeout(150);
+  const after = await page.evaluate(() => ({
+    status: document.querySelector('[data-testid="slot-status"]')?.textContent ?? null,
+    mirror: Array.from(document.querySelectorAll('[aria-label="Slot machine reels"] [data-symbol]')).map(el => el.getAttribute('data-symbol')),
+    busy: document.querySelector('[aria-label="Slot machine reels"]')?.getAttribute('aria-busy') ?? null,
+    winningCount: document.querySelectorAll('[aria-label="Slot machine reels"] [data-winning="true"]').length,
+  }));
+  await page.screenshot({ path: `${valShots}/07-settled.png` });
+
+  // 08 win payline & burst (capture immediately on settle so burst particles are visible too!)
+  let winningCount = after.winningCount;
+  let winStatus = after.status;
+  let spins = 1;
+  while (winningCount === 0 && spins < 40) {
+    const spinBtn = page.getByRole('button', { name: /^Spin/i });
+    if (await spinBtn.isDisabled()) {
+      const addBtn = page.getByRole('button', { name: /Add money/i });
+      if (await addBtn.count()) {
+        await addBtn.click();
+        await page.waitForTimeout(200);
+        const topUp = page.getByRole('button', { name: /Add|Top up|\+/i }).first();
+        if (await topUp.count()) await topUp.click();
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(200);
+      } else {
+        break;
+      }
+    }
+    await spinBtn.click();
+    spins++;
+    await page.waitForFunction(() => {
+      const s = document.querySelector('[data-testid="slot-status"]')?.textContent ?? '';
+      return s && !/Spinning/i.test(s);
+    }, { timeout: 5000 });
+    winningCount = await page.evaluate(() => document.querySelectorAll('[aria-label="Slot machine reels"] [data-winning="true"]').length);
+    winStatus = await page.evaluate(() => document.querySelector('[data-testid="slot-status"]')?.textContent ?? '');
+    if (winningCount > 0) {
+      await page.waitForTimeout(180); // catch the burst mid-flight + glowing payline
+      await page.screenshot({ path: `${valShots}/08-win-payline.png` });
+      break;
+    }
+  }
+  const winCells = await page.evaluate(() => Array.from(document.querySelectorAll('[aria-label="Slot machine reels"] [data-winning="true"]')).map(el => ({
+    row: el.getAttribute('data-row'),
+    col: el.getAttribute('data-col'),
+    symbol: el.getAttribute('data-symbol'),
+  })));
+
+  // 10 audio detailed spy
+  await page.addInitScript(() => {
+    window.__audioLog = [];
+    const origPlay = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function(...args) {
+      window.__audioLog.push({ type: 'media', src: this.currentSrc || this.src });
+      return origPlay.apply(this, args);
+    };
+    const origStart = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function(...args) {
+      window.__audioLog.push({
+        type: 'buffer',
+        length: this.buffer ? this.buffer.length : null,
+        duration: this.buffer ? Number(this.buffer.duration.toFixed(4)) : null,
+      });
+      return origStart.apply(this, args);
+    };
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('[aria-label="Slot machine cabinet"] canvas', { timeout: 15000 });
+  await page.waitForTimeout(250);
+
+  await page.getByRole('button', { name: /^Spin/i }).click();
+  await page.waitForFunction(() => {
+    const s = document.querySelector('[data-testid="slot-status"]')?.textContent ?? '';
+    return s && !/Spinning/i.test(s);
+  }, { timeout: 5000 });
+  await page.waitForTimeout(150);
+  const mutedLog = await page.evaluate(() => window.__audioLog.splice(0));
+
+  await page.locator('button[aria-label="Mute sound"]').click();
+  await page.waitForTimeout(200);
+  await page.evaluate(() => window.__audioLog.splice(0));
+
+  await page.getByRole('button', { name: /^Spin/i }).click();
+  await page.waitForFunction(() => {
+    const s = document.querySelector('[data-testid="slot-status"]')?.textContent ?? '';
+    return s && !/Spinning/i.test(s);
+  }, { timeout: 5000 });
+  await page.waitForTimeout(200);
+  const unmutedLog = await page.evaluate(() => window.__audioLog.splice(0));
+
+  // 11 reduced motion full view
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForTimeout(200);
+  const t0 = await page.evaluate(() => performance.now());
+  await page.getByRole('button', { name: /^Spin/i }).click();
+  await page.waitForFunction(() => {
+    const s = document.querySelector('[data-testid="slot-status"]')?.textContent ?? '';
+    return s && !/Spinning/i.test(s);
+  }, { timeout: 3000 });
+  const settleMs = await page.evaluate(start => Math.round(performance.now() - start), t0);
+  await page.screenshot({ path: `${valShots}/11-reduced-motion.png` });
+
+  return JSON.stringify({
+    spinCheck: { before, mid, after, mirrorUnchangedMidSpin: JSON.stringify(before.mirror) === JSON.stringify(mid.mirror) },
+    winCheck: { spins, status: winStatus, winningCount, winCells },
+    audioCheck: { mutedLog, unmutedLog },
+    reducedMotion: { settleMs },
+  }, null, 2);
+}
+)(page);
+```
+### Page
+- Page URL: http://localhost:4173/games/slot-machine
+- Page Title: LeJuhas

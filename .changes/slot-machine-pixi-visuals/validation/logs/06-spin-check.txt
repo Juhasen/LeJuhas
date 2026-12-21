@@ -1,0 +1,41 @@
+﻿### Result
+"{\n  \"before\": {\n    \"status\": \"Select a bet and press Spin.\",\n    \"mirror\": [\n      \"grape\",\n      \"seven\",\n      \"grape\",\n      \"cherry\",\n      \"seven\",\n      \"bell\",\n      \"grape\",\n      \"lemon\",\n      \"lemon\"\n    ],\n    \"busy\": null\n  },\n  \"mid\": {\n    \"status\": \"Spinning…\",\n    \"mirror\": [\n      \"grape\",\n      \"seven\",\n      \"grape\",\n      \"cherry\",\n      \"seven\",\n      \"bell\",\n      \"grape\",\n      \"lemon\",\n      \"lemon\"\n    ],\n    \"busy\": \"true\"\n  },\n  \"mirrorUnchangedMidSpin\": true\n}"
+### Ran Playwright code
+```js
+await (async page => {
+  const before = await page.evaluate(() => ({
+    status: document.querySelector('[data-testid="slot-status"]')?.textContent ?? null,
+    mirror: Array.from(document.querySelectorAll('[aria-label="Slot machine reels"] [data-symbol]')).map(el => el.getAttribute('data-symbol')),
+    busy: document.querySelector('[aria-label="Slot machine reels"]')?.getAttribute('aria-busy') ?? null
+  }));
+  await page.getByRole('button', { name: /^Spin/i }).click();
+  await page.waitForTimeout(300);
+  const mid = await page.evaluate(() => ({
+    status: document.querySelector('[data-testid="slot-status"]')?.textContent ?? null,
+    mirror: Array.from(document.querySelectorAll('[aria-label="Slot machine reels"] [data-symbol]')).map(el => el.getAttribute('data-symbol')),
+    busy: document.querySelector('[aria-label="Slot machine reels"]')?.getAttribute('aria-busy') ?? null
+  }));
+  return JSON.stringify({ before, mid, mirrorUnchangedMidSpin: JSON.stringify(before.mirror) === JSON.stringify(mid.mirror) }, null, 2);
+}
+)(page);
+```
+### Result
+"{\n  \"after\": {\n    \"status\": \"Spin 1: No win. Try again.\",\n    \"mirror\": [\n      \"lemon\",\n      \"bell\",\n      \"seven\",\n      \"lemon\",\n      \"bar\",\n      \"cherry\",\n      \"grape\",\n      \"bar\",\n      \"lemon\"\n    ],\n    \"busy\": null,\n    \"winningCount\": 0\n  }\n}"
+### Ran Playwright code
+```js
+await (async page => {
+  await page.waitForFunction(() => {
+    const s = document.querySelector('[data-testid="slot-status"]')?.textContent ?? '';
+    return s && !/Spinning/i.test(s);
+  }, { timeout: 5000 });
+  await page.waitForTimeout(150);
+  const after = await page.evaluate(() => ({
+    status: document.querySelector('[data-testid="slot-status"]')?.textContent ?? null,
+    mirror: Array.from(document.querySelectorAll('[aria-label="Slot machine reels"] [data-symbol]')).map(el => el.getAttribute('data-symbol')),
+    busy: document.querySelector('[aria-label="Slot machine reels"]')?.getAttribute('aria-busy') ?? null,
+    winningCount: document.querySelectorAll('[aria-label="Slot machine reels"] [data-winning="true"]').length
+  }));
+  return JSON.stringify({ after }, null, 2);
+}
+)(page);
+```

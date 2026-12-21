@@ -1,0 +1,76 @@
+﻿Entry HTML: dist/index.html
+Entry JS: dist/assets/index-DTbGeY3E.js
+Slot lazy JS: dist/assets/SlotMachine-BvQgL-6F.js
+
+=== Pattern check in dist/index.html ===
+pixi\.js : False
+PixiStage : False
+Howler : False
+howler : False
+cherry- : False
+lemon- : False
+grape- : False
+bell- : False
+bar- : False
+diamond- : False
+seven- : False
+cabinet- : False
+reel-spin- : False
+reel-stop- : False
+win-bell- : False
+coin-payout- : False
+data:image/svg\+xml : True
+data:audio/ : False
+
+=== Pattern check in entry JS (index-DTbGeY3E.js) ===
+pixi\.js : False
+PixiStage : False
+Howler : False
+howler : False
+cherry- : False
+lemon- : False
+grape- : False
+bell- : False
+bar- : False
+diamond- : False
+seven- : False
+cabinet- : False
+reel-spin- : False
+reel-stop- : False
+win-bell- : False
+coin-payout- : False
+data:image/svg\+xml : False
+data:audio/ : False
+
+=== Slot chunk references (SlotMachine-*.js) ===
+SlotScene : False
+reel-spin- : True
+reel-stop- : True
+win-bell- : True
+coin-payout- : True
+cherry- : True
+cabinet- : True
+coin- : True
+spark- : True
+BlurFilter : True
+reducedMotion- : True
+
+=== Separate slot asset files in dist/assets/ (18) ===
+bar-BaRGJffk.svg
+bell-e2z1NcXp.svg
+cabinet-DOZx3QWO.svg
+cherry-iGgzybIq.svg
+coin-C6UH7rex.svg
+coin-payout-B7vaVdoo.webm
+coin-payout-BiG9hy3a.mp3
+diamond-B1hkZZWD.svg
+grape-CYQpaxXG.svg
+lemon-DsxVt9OL.svg
+reel-spin-nh4_mYHc.mp3
+reel-spin-TyHvJxQa.webm
+reel-stop-B72wHKjS.mp3
+reel-stop-CJIl6ZZ1.webm
+seven-B3HgSN63.svg
+spark-Pu_YeCod.svg
+win-bell-BkmDfc-S.mp3
+win-bell-VjD80HBC.webm

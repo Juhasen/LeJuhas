@@ -1,0 +1,38 @@
+﻿### Result
+"{\n  \"renderer\": {\n    \"vendor\": \"Google Inc. (NVIDIA)\",\n    \"renderer\": \"ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\"\n  },\n  \"fps\": {\n    \"frames\": 101,\n    \"elapsedMs\": 1007\n  },\n  \"isSoftware\": false\n}"
+### Ran Playwright code
+```js
+await (async page => {
+  const renderer = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (!gl) return { renderer: 'no-webgl', vendor: 'no-webgl' };
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return {
+      vendor: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+      renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)
+    };
+  });
+  await page.getByRole('button', { name: /^Spin/i }).click();
+  const fps = await page.evaluate(() => new Promise(resolve => {
+    let frames = 0;
+    const start = performance.now();
+    function tick(now) {
+      frames++;
+      if (now - start >= 1000) {
+        resolve({ frames, elapsedMs: Math.round(now - start) });
+      } else {
+        requestAnimationFrame(tick);
+      }
+    }
+    requestAnimationFrame(tick);
+  }));
+  await page.waitForFunction(() => {
+    const s = document.querySelector('[data-testid="slot-status"]')?.textContent ?? '';
+    return s && !/Spinning/i.test(s);
+  }, { timeout: 5000 });
+  const isSoftware = /SwiftShader|llvmpipe|Software|Subzero/i.test(renderer.renderer);
+  return JSON.stringify({ renderer, fps, isSoftware }, null, 2);
+}
+)(page);
+```

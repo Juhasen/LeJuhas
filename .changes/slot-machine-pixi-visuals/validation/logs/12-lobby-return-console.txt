@@ -1,0 +1,19 @@
+﻿### Result
+"{\n  \"url\": \"http://localhost:4173/\"\n}"
+### Ran Playwright code
+```js
+await (async page => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const lobbyUrl = new URL('/', page.url()).href;
+  await page.goto(lobbyUrl, { waitUntil: 'networkidle' });
+  return JSON.stringify({ url: page.url() }, null, 2);
+}
+)(page);
+```
+### Page
+- Page URL: http://localhost:4173/
+- Page Title: LeJuhas
+=== CONSOLE ===
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+

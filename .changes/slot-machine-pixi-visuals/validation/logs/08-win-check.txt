@@ -1,0 +1,48 @@
+﻿### Result
+"{\n  \"spins\": 2,\n  \"toppedUp\": 0,\n  \"status\": \"Spin 3: Won 30,00 zł on 1 payline! Winning paylines: Top row.\",\n  \"winningCount\": 3,\n  \"winCells\": [\n    {\n      \"row\": \"0\",\n      \"col\": \"0\",\n      \"symbol\": \"cherry\"\n    },\n    {\n      \"row\": \"0\",\n      \"col\": \"1\",\n      \"symbol\": \"cherry\"\n    },\n    {\n      \"row\": \"0\",\n      \"col\": \"2\",\n      \"symbol\": \"cherry\"\n    }\n  ]\n}"
+### Ran Playwright code
+```js
+await (async page => {
+  let status = await page.evaluate(() => document.querySelector('[data-testid="slot-status"]')?.textContent ?? '');
+  let winningCount = await page.evaluate(() => document.querySelectorAll('[aria-label="Slot machine reels"] [data-winning="true"]').length);
+  let spins = 0;
+  let toppedUp = 0;
+  while (winningCount === 0 && spins < 40) {
+    const spinBtn = page.getByRole('button', { name: /^Spin/i });
+    const disabled = await spinBtn.isDisabled();
+    if (disabled) {
+      const addBtn = page.getByRole('button', { name: /Add money/i });
+      if (await addBtn.count()) {
+        await addBtn.click();
+        await page.waitForTimeout(200);
+        const topUp = page.getByRole('button', { name: /Add|Top up|\+/i }).first();
+        if (await topUp.count()) {
+          await topUp.click();
+          toppedUp++;
+        }
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(200);
+      } else {
+        break;
+      }
+    }
+    await spinBtn.click();
+    spins++;
+    await page.waitForFunction(() => {
+      const s = document.querySelector('[data-testid="slot-status"]')?.textContent ?? '';
+      return s && !/Spinning/i.test(s);
+    }, { timeout: 5000 });
+    status = await page.evaluate(() => document.querySelector('[data-testid="slot-status"]')?.textContent ?? '');
+    winningCount = await page.evaluate(() => document.querySelectorAll('[aria-label="Slot machine reels"] [data-winning="true"]').length);
+    if (winningCount > 0) break;
+    await page.waitForTimeout(80);
+  }
+  const winCells = await page.evaluate(() => Array.from(document.querySelectorAll('[aria-label="Slot machine reels"] [data-winning="true"]')).map(el => ({
+    row: el.getAttribute('data-row'),
+    col: el.getAttribute('data-col'),
+    symbol: el.getAttribute('data-symbol')
+  })));
+  return JSON.stringify({ spins, toppedUp, status, winningCount, winCells }, null, 2);
+}
+)(page);
+```

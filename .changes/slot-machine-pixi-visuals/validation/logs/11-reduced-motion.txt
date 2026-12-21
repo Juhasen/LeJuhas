@@ -1,0 +1,20 @@
+﻿### Result
+"{\n  \"prefersReducedMotion\": true,\n  \"settleMs\": 205,\n  \"status\": \"Spin 3: No win. Try again.\"\n}"
+### Ran Playwright code
+```js
+await (async page => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForTimeout(200);
+  const mq = await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const t0 = await page.evaluate(() => performance.now());
+  await page.getByRole('button', { name: /^Spin/i }).click();
+  await page.waitForFunction(() => {
+    const s = document.querySelector('[data-testid="slot-status"]')?.textContent ?? '';
+    return s && !/Spinning/i.test(s);
+  }, { timeout: 3000 });
+  const settleMs = await page.evaluate(start => Math.round(performance.now() - start), t0);
+  const status = await page.evaluate(() => document.querySelector('[data-testid="slot-status"]')?.textContent ?? null);
+  return JSON.stringify({ prefersReducedMotion: mq, settleMs, status }, null, 2);
+}
+)(page);
+```

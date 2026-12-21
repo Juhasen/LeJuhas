@@ -1,0 +1,3 @@
+﻿Preview server: http://localhost:4173
+GET / -> HTTP 200
+GET /games/slot-machine -> HTTP 200
