@@ -1,10 +1,13 @@
 import { Link, NavLink } from 'react-router';
+import { useAudio } from '../audio/audioStore.ts';
 import { formatBalance } from '../lib/formatBalance.ts';
 import { useWallet } from '../wallet/walletStore.ts';
 
 export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
   const balance = useWallet((s) => s.balance);
   const currency = useWallet((s) => s.currency);
+  const muted = useAudio((s) => s.muted);
+  const toggleMute = useAudio((s) => s.toggleMute);
 
   return (
     <header className="top-bar">
@@ -18,6 +21,39 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
         <output aria-label="Balance" className="top-bar__balance">
           {formatBalance(balance, currency)}
         </output>
+        <button
+          type="button"
+          aria-label="Mute sound"
+          aria-pressed={muted}
+          title={muted ? 'Unmute sound' : 'Mute sound'}
+          className="icon-button"
+          onClick={toggleMute}
+        >
+          <svg
+            aria-hidden="true"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            {muted ? (
+              <>
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </>
+            ) : (
+              <>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </>
+            )}
+          </svg>
+        </button>
         <button
           type="button"
           aria-label="Settings"

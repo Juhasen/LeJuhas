@@ -1,0 +1,26 @@
+﻿=== Browser Network & Console Summary ===
+Lobby Pixi/Howler requests: ### Result "[]" ### Ran Playwright code ```js await page.evaluate('() => JSON.stringify(performance.getEntriesByType(\'resource\').map(r => r.name.split(\'/\').pop()).filter(n => /pixi|howler|webgl|webgpu|canvas|demo-chip/i.test(n)))'); ```
+Initial aria-label: ### Result "Mute sound" ### Ran Playwright code ```js await page.evaluate('() => document.querySelector(\'button[aria-pressed]\')?.getAttribute(\'aria-label\')'); ```
+Initial aria-pressed: ### Result "true" ### Ran Playwright code ```js await page.evaluate('() => document.querySelector(\'button[aria-pressed]\')?.getAttribute(\'aria-pressed\')'); ```
+After click aria-pressed: ### Result "false" ### Ran Playwright code ```js await page.evaluate('() => document.querySelector(\'button[aria-pressed]\')?.getAttribute(\'aria-pressed\')'); ```
+localStorage lejuhas-audio: ### Result "{\"state\":{\"muted\":false},\"version\":1}" ### Ran Playwright code ```js await page.evaluate('() => localStorage.getItem(\'lejuhas-audio\')'); ```
+After reload aria-pressed: ### Result "false" ### Ran Playwright code ```js await page.evaluate('() => document.querySelector(\'button[aria-pressed]\')?.getAttribute(\'aria-pressed\')'); ```
+Demo lazy resources: ### Result "[\"PixiDemo-D_nK_Xnd.js\",\"PixiDemo-CrncNqa_.css\",\"demo-chip-Hyo6G8pW.svg\",\"WebGLRenderer-B8448fyo.js\",\"CanvasPool-D5nJm0jX.js\",\"canvasUtils-MI0Rpr1p.js\"]" ### Ran Playwright code ```js await page.evaluate('() => JSON.stringify(performance.getEntriesByType(\'resource\').map(r => r.name.split(\'/\').pop()).filter(n => /pixi|webgl|webgpu|canvas|demo-chip/i.test(n)))'); ```
+Canvas initial: ### Result "{\"width\":766,\"height\":350,\"cssW\":766,\"cssH\":350}" ### Ran Playwright code ```js await page.evaluate('() => { const c = document.querySelector(\'canvas\'); if (!c) return null; const r = c.getBoundingClientRect(); return JSON.stringify({ width: c.width, height: c.height, cssW: Math.round(r.width), cssH: Math.round(r.height) }); }'); ```
+Canvas resized (800x600): ### Result "{\"width\":766,\"height\":350,\"cssW\":766,\"cssH\":350}" ### Ran Playwright code ```js await page.evaluate('() => { const c = document.querySelector(\'canvas\'); if (!c) return null; const r = c.getBoundingClientRect(); return JSON.stringify({ width: c.width, height: c.height, cssW: Math.round(r.width), cssH: Math.round(r.height) }); }'); ```
+prefers-reduced-motion match: ### Result true ### Ran Playwright code ```js await page.evaluate('() => window.matchMedia(\'(prefers-reduced-motion: reduce)\').matches'); ```
+Demo text (normal): ### Result "PixiJS Foundation Demo\nBack to Lobby\n\nReduced motion: off\nAudio: unmuted" ### Ran Playwright code ```js await page.evaluate('() => document.querySelector(\'main\')?.innerText?.trim()'); ```
+Demo text (reduced): ### Result "PixiJS Foundation Demo\nBack to Lobby\n\nReduced motion: active\nAudio: unmuted" ### Ran Playwright code ```js await page.evaluate('() => document.querySelector(\'main\')?.innerText?.trim()'); ```
+Back on Lobby canvas count: ### Result 0 ### Ran Playwright code ```js await page.evaluate('() => document.querySelectorAll(\'canvas\').length'); ```
+
+=== Console ===
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+
+=== Resize re-check (480x600) ===
+Before (1280x720): ### Result "{\"width\":766,\"height\":350,\"cssW\":766,\"cssH\":350}" ### Ran Playwright code ```js await page.evaluate('() => { const c = document.querySelector(\'canvas\'); const r = c.getBoundingClientRect(); return JSON.stringify({ width: c.width, height: c.height, cssW: Math.round(r.width), cssH: Math.round(r.height) }); }'); ```
+After (480x600): ### Result "{\"width\":446,\"height\":350,\"cssW\":446,\"cssH\":350}" ### Ran Playwright code ```js await page.evaluate('() => { const c = document.querySelector(\'canvas\'); const r = c.getBoundingClientRect(); return JSON.stringify({ width: c.width, height: c.height, cssW: Math.round(r.width), cssH: Math.round(r.height) }); }'); ```
+Console: ### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
