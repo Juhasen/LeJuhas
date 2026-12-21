@@ -148,6 +148,7 @@ export function TimberRushScene({
   const chips = useRef<(Chip | null)[]>([]);
   const spinStartRef = useRef(0);
   const landedAtRef = useRef<(number | null)[]>([]);
+  const wasSpinningRef = useRef(false);
   const chopStartRef = useRef<number | null>(null);
   const wildKeysRef = useRef<number[]>([]);
   const chipsThrownRef = useRef(true);
@@ -240,7 +241,13 @@ export function TimberRushScene({
         if (!strip || !reel) continue;
         if (!reelStrips) {
           strip.y = 0;
-          reel.scale.y = 1;
+          // A reel landing at (or just before) settle finishes its squash here.
+          if (wasSpinningRef.current) landedAtRef.current[col] ??= now;
+          const landedAt = landedAtRef.current[col];
+          reel.scale.y =
+            landedAt == null
+              ? 1
+              : 0.96 + 0.04 * Math.min((now - landedAt) / SQUASH_MS, 1);
           continue;
         }
         const length = reelStrips[col].length;
@@ -256,6 +263,7 @@ export function TimberRushScene({
           reel.scale.y = 1;
         }
       }
+      wasSpinningRef.current = reelStrips !== null;
 
       // Win pulse and Wild chop on the settled cells.
       const chopAt = chopStartRef.current;
