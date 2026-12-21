@@ -39,6 +39,29 @@ export function buildReelStrip(
   return [...nextCol, ...fillers, ...prevCol];
 }
 
+export const REEL_BOUNCE_ROWS = 0.25;
+const BOUNCE_START = 0.85;
+
+/**
+ * Offset in rows of strip index 0 from the top of the reel window
+ * (negative = above the window). Eases out to a small overshoot, then
+ * settles back to exactly 0 at `durationMs`.
+ */
+export function reelOffsetRows(
+  elapsedMs: number,
+  durationMs: number,
+  travelRows: number,
+): number {
+  if (durationMs <= 0 || elapsedMs >= durationMs) return 0;
+  const t = Math.min(Math.max(elapsedMs / durationMs, 0), 1);
+  if (t <= BOUNCE_START) {
+    const eased = 1 - (1 - t / BOUNCE_START) ** 3;
+    return -travelRows + (travelRows + REEL_BOUNCE_ROWS) * eased;
+  }
+  const u = (t - BOUNCE_START) / (1 - BOUNCE_START);
+  return REEL_BOUNCE_ROWS * (1 - u * u * (3 - 2 * u));
+}
+
 export function getWinningCellKeys(
   wins: readonly PaylineWin[],
 ): ReadonlySet<string> {

@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { formatBalance, type Currency } from '../../lib/formatBalance.ts';
 import { GRID_COLS, GRID_ROWS, PAYLINES, SYMBOLS } from './math.ts';
+import { SYMBOL_ART } from './slotAssets.ts';
 
 const SYMBOLS_DESC = [...SYMBOLS].sort((a, b) => b.multiplier - a.multiplier);
 
@@ -63,9 +64,13 @@ export function PaytableDialog({
                 <tr key={symbol.id}>
                   <td>
                     <span className="paytable__symbol">
-                      <span className="paytable__glyph" aria-hidden="true">
-                        {symbol.glyph}
-                      </span>
+                      <img
+                        src={SYMBOL_ART[symbol.id]}
+                        alt=""
+                        width={28}
+                        height={28}
+                        className="paytable__glyph"
+                      />
                       <span>{symbol.label}</span>
                     </span>
                   </td>

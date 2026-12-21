@@ -107,3 +107,21 @@ Per-Game assets live beside each Game under `src/games/<slug>/assets/` (matching
 | `src/games/timber-rush/assets/audio/wild-chop.webm`            | `timber-rush`   | Audio (Opus WebM) | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
 | `src/games/timber-rush/assets/audio/win.mp3`                   | `timber-rush`   | Audio (MP3)       | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
 | `src/games/timber-rush/assets/audio/win.webm`                  | `timber-rush`   | Audio (Opus WebM) | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/bar.svg`                | `slot-machine`  | Sprite (SVG)      | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/bell.svg`               | `slot-machine`  | Sprite (SVG)      | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/cabinet.svg`            | `slot-machine`  | Sprite (SVG)      | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/cherry.svg`             | `slot-machine`  | Sprite (SVG)      | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/coin.svg`               | `slot-machine`  | Sprite (SVG)      | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/diamond.svg`            | `slot-machine`  | Sprite (SVG)      | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/grape.svg`              | `slot-machine`  | Sprite (SVG)      | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/lemon.svg`              | `slot-machine`  | Sprite (SVG)      | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/seven.svg`              | `slot-machine`  | Sprite (SVG)      | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/spark.svg`              | `slot-machine`  | Sprite (SVG)      | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/coin-payout.webm`         | `slot-machine`  | Audio (webm)      | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/coin-payout.mp3`          | `slot-machine`  | Audio (mp3)       | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/reel-spin.webm`           | `slot-machine`  | Audio (webm)      | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/reel-spin.mp3`            | `slot-machine`  | Audio (mp3)       | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/reel-stop.webm`           | `slot-machine`  | Audio (webm)      | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/reel-stop.mp3`            | `slot-machine`  | Audio (mp3)       | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/win-bell.webm`            | `slot-machine`  | Audio (webm)      | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/win-bell.mp3`             | `slot-machine`  | Audio (mp3)       | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |

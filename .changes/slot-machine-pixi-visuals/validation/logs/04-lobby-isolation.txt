@@ -1,0 +1,14 @@
+﻿### Result
+"{\n  \"url\": \"http://localhost:4173/\",\n  \"resourceCount\": 2,\n  \"resources\": [\n    \"http://localhost:4173/assets/index-DTbGeY3E.js\",\n    \"http://localhost:4173/assets/index-BaS41LrH.css\"\n  ],\n  \"forbidden\": []\n}"
+### Ran Playwright code
+```js
+await (async page => {
+  await page.waitForLoadState('networkidle');
+  const resources = await page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name));
+  const forbidden = resources.filter(u =>
+    /(pixi|howler|SlotMachine|reducedMotion|cherry-|lemon-|grape-|bell-|bar-|diamond-|seven-|cabinet-|coin-|spark-|reel-spin|reel-stop|win-bell|coin-payout)/i.test(u)
+  );
+  return JSON.stringify({ url: page.url(), resourceCount: resources.length, resources, forbidden }, null, 2);
+}
+)(page);
+```

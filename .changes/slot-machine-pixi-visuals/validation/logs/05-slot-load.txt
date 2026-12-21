@@ -1,0 +1,45 @@
+﻿### Result
+"{\n  \"seenLoading\": false,\n  \"canvasPresent\": true,\n  \"canvasWidth\": 448,\n  \"canvasHeight\": 560,\n  \"status\": \"Select a bet and press Spin.\",\n  \"mirror\": [\n    \"grape\",\n    \"seven\",\n    \"grape\",\n    \"cherry\",\n    \"seven\",\n    \"bell\",\n    \"grape\",\n    \"lemon\",\n    \"lemon\"\n  ],\n  \"loadingTextPresent\": false,\n  \"slotSprites\": [\n    \"http://localhost:4173/assets/seven-B3HgSN63.svg\",\n    \"http://localhost:4173/assets/diamond-B1hkZZWD.svg\",\n    \"http://localhost:4173/assets/bell-e2z1NcXp.svg\",\n    \"http://localhost:4173/assets/bar-BaRGJffk.svg\",\n    \"http://localhost:4173/assets/grape-CYQpaxXG.svg\",\n    \"http://localhost:4173/assets/lemon-DsxVt9OL.svg\",\n    \"http://localhost:4173/assets/cherry-iGgzybIq.svg\",\n    \"http://localhost:4173/assets/cherry-iGgzybIq.svg\",\n    \"http://localhost:4173/assets/lemon-DsxVt9OL.svg\",\n    \"http://localhost:4173/assets/grape-CYQpaxXG.svg\",\n    \"http://localhost:4173/assets/bell-e2z1NcXp.svg\",\n    \"http://localhost:4173/assets/bar-BaRGJffk.svg\",\n    \"http://localhost:4173/assets/diamond-B1hkZZWD.svg\",\n    \"http://localhost:4173/assets/seven-B3HgSN63.svg\",\n    \"http://localhost:4173/assets/cabinet-DOZx3QWO.svg\",\n    \"http://localhost:4173/assets/coin-C6UH7rex.svg\",\n    \"http://localhost:4173/assets/spark-Pu_YeCod.svg\"\n  ],\n  \"slotAudio\": [\n    \"http://localhost:4173/assets/reel-spin-TyHvJxQa.webm\",\n    \"http://localhost:4173/assets/reel-stop-CJIl6ZZ1.webm\",\n    \"http://localhost:4173/assets/win-bell-VjD80HBC.webm\",\n    \"http://localhost:4173/assets/coin-payout-B7vaVdoo.webm\"\n  ]\n}"
+### Ran Playwright code
+```js
+await (async page => {
+  const seenLoading = { value: false };
+  const routeUrl = new URL('/games/slot-machine', page.url()).href;
+  await page.goto(routeUrl, { waitUntil: 'domcontentloaded' });
+  try {
+    await page.getByText('Loading game assets').waitFor({ state: 'visible', timeout: 3000 });
+    seenLoading.value = true;
+  } catch {
+    seenLoading.value = false;
+  }
+  await page.waitForSelector('[aria-label="Slot machine cabinet"] canvas', { timeout: 15000 });
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const info = await page.evaluate(() => {
+    const region = document.querySelector('[aria-label="Slot machine cabinet"]');
+    const canvas = region ? region.querySelector('canvas') : null;
+    const rect = canvas ? canvas.getBoundingClientRect() : null;
+    const status = document.querySelector('[data-testid="slot-status"]')?.textContent ?? null;
+    const mirror = Array.from(document.querySelectorAll('[aria-label="Slot machine reels"] [data-symbol]')).map(el => el.getAttribute('data-symbol'));
+    const resources = performance.getEntriesByType('resource').map(r => r.name);
+    const slotSprites = resources.filter(u => /\/assets\/(cherry|lemon|grape|bell|bar|diamond|seven|cabinet|coin|spark)-.*\.svg/.test(u));
+    const slotAudio = resources.filter(u => /\/assets\/(reel-spin|reel-stop|win-bell|coin-payout)-.*\.(webm|mp3)/.test(u));
+    const loadingTextPresent = !!Array.from(document.querySelectorAll('[role="status"]')).find(el => /Loading game assets/i.test(el.textContent || ''));
+    return {
+      canvasPresent: !!canvas,
+      canvasWidth: rect ? Math.round(rect.width) : 0,
+      canvasHeight: rect ? Math.round(rect.height) : 0,
+      status,
+      mirror,
+      loadingTextPresent,
+      slotSprites,
+      slotAudio
+    };
+  });
+  return JSON.stringify({ seenLoading: seenLoading.value, ...info }, null, 2);
+}
+)(page);
+```
+### Page
+- Page URL: http://localhost:4173/games/slot-machine
+- Page Title: LeJuhas

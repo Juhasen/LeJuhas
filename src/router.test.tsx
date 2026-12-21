@@ -19,11 +19,16 @@ vi.mock('pixi.js', () => ({
     load: vi.fn(() => new Promise(() => {})),
     get: vi.fn(() => ({})),
   },
+  BlurFilter: class {},
   Container: class {},
   Graphics: class {},
   Sprite: class {},
   Text: class {},
   Texture: { EMPTY: {} },
+}));
+
+vi.mock('./games/slot-machine/SlotScene.tsx', () => ({
+  SlotScene: () => null,
 }));
 
 vi.mock('howler', () => {

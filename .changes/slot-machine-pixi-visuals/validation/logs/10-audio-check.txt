@@ -1,0 +1,62 @@
+﻿### Result
+"{\n  \"muteBtnInfo\": {\n    \"label\": \"Mute sound\",\n    \"text\": \"\",\n    \"pressed\": \"true\"\n  },\n  \"muteBtnAfter\": {\n    \"label\": \"Mute sound\",\n    \"text\": \"\",\n    \"pressed\": \"false\"\n  },\n  \"mutedEvents\": {\n    \"mediaPlay\": 0,\n    \"bufferStart\": 1,\n    \"howlPlayed\": false\n  },\n  \"unmutedEvents\": {\n    \"mediaPlay\": 0,\n    \"bufferStart\": 4,\n    \"howlPlayed\": false\n  }\n}"
+### Ran Playwright code
+```js
+await (async page => {
+  await page.addInitScript(() => {
+    window.__audioEvents = { mediaPlay: 0, bufferStart: 0, howlPlayed: false };
+    const origPlay = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function(...args) {
+      window.__audioEvents.mediaPlay++;
+      return origPlay.apply(this, args);
+    };
+    const origStart = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function(...args) {
+      window.__audioEvents.bufferStart++;
+      return origStart.apply(this, args);
+    };
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[aria-label="Slot machine cabinet"] canvas', { timeout: 15000 });
+  await page.waitForTimeout(300);
+
+  // Spin while muted (default)
+  await page.getByRole('button', { name: /^Spin/i }).click();
+  await page.waitForFunction(() => {
+    const s = document.querySelector('[data-testid="slot-status"]')?.textContent ?? '';
+    return s && !/Spinning/i.test(s);
+  }, { timeout: 5000 });
+  await page.waitForTimeout(150);
+  const mutedEvents = await page.evaluate(() => ({ ...window.__audioEvents }));
+
+  // Find mute toggle button in TopBar
+  const muteBtnInfo = await page.evaluate(() => {
+    const btns = Array.from(document.querySelectorAll('button'));
+    const b = btns.find(el => /sound|mute|unmute|audio/i.test(el.getAttribute('aria-label') || el.textContent || ''));
+    return b ? { label: b.getAttribute('aria-label'), text: b.textContent, pressed: b.getAttribute('aria-pressed') } : null;
+  });
+
+  if (muteBtnInfo && muteBtnInfo.label) {
+    await page.locator(`button[aria-label="${muteBtnInfo.label}"]`).click();
+    await page.waitForTimeout(200);
+  }
+
+  // Reset counters and Spin while unmuted
+  await page.evaluate(() => { window.__audioEvents.mediaPlay = 0; window.__audioEvents.bufferStart = 0; });
+  await page.getByRole('button', { name: /^Spin/i }).click();
+  await page.waitForFunction(() => {
+    const s = document.querySelector('[data-testid="slot-status"]')?.textContent ?? '';
+    return s && !/Spinning/i.test(s);
+  }, { timeout: 5000 });
+  await page.waitForTimeout(200);
+  const unmutedEvents = await page.evaluate(() => ({ ...window.__audioEvents }));
+  const muteBtnAfter = await page.evaluate(() => {
+    const btns = Array.from(document.querySelectorAll('button'));
+    const b = btns.find(el => /sound|mute|unmute|audio/i.test(el.getAttribute('aria-label') || el.textContent || ''));
+    return b ? { label: b.getAttribute('aria-label'), text: b.textContent, pressed: b.getAttribute('aria-pressed') } : null;
+  });
+
+  return JSON.stringify({ muteBtnInfo, muteBtnAfter, mutedEvents, unmutedEvents }, null, 2);
+}
+)(page);
+```

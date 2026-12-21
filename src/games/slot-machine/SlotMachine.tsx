@@ -1,7 +1,10 @@
 import './slot-machine.css';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
+import { createSoundBank, type SoundBank } from '../../audio/soundManager.ts';
 import { formatBalance } from '../../lib/formatBalance.ts';
+import { PixiStage } from '../../pixi/PixiStage.tsx';
+import { useReducedMotion } from '../../pixi/reducedMotion.ts';
 import { createRandomSeed, createRng } from '../../lib/rng.ts';
 import type { AppShellContext } from '../../shell/shellContext.ts';
 import { recordRound } from '../../wallet/historyStore.ts';
@@ -22,13 +25,14 @@ import {
 } from './math.ts';
 import { PaytableDialog } from './PaytableDialog.tsx';
 import {
-  PAYLINE_SVG_COORDS,
   REDUCED_MOTION_SPIN_MS,
   REEL_DURATIONS_MS,
   REEL_FILLER_COUNTS,
   buildReelStrip,
   getWinningCellKeys,
 } from './reelAnimation.ts';
+import { SLOT_SOUNDS, SLOT_TEXTURES, type SlotSoundKey } from './slotAssets.ts';
+import { SlotScene } from './SlotScene.tsx';
 
 const INITIAL_GRID: Grid = generateGrid(createRng(1));
 const COLUMN_INDICES = Array.from({ length: GRID_COLS }, (_, i) => i);
@@ -84,6 +88,21 @@ export function SlotMachine({
   const pendingPayoutRef = useRef<number>(0);
   const pendingBetRef = useRef<number>(0);
   const pendingSummaryRef = useRef<string>('');
+  const soundRef = useRef<SoundBank<SlotSoundKey> | null>(null);
+  const stopTimersRef = useRef<number[]>([]);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const bank = createSoundBank(SLOT_SOUNDS);
+    soundRef.current = bank;
+    return () => {
+      for (const timer of stopTimersRef.current) window.clearTimeout(timer);
+      stopTimersRef.current = [];
+      bank.stop();
+      bank.unload();
+      soundRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -124,13 +143,18 @@ export function SlotMachine({
             .map((win) => PAYLINE_LABEL_MAP[win.paylineId] ?? win.paylineId)
             .join(', ')}`;
 
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const settleMs = reducedMotion
       ? REDUCED_MOTION_SPIN_MS
       : Math.max(...reelDurationsMs);
+
+    const sound = soundRef.current;
+    sound?.play('reel-spin');
+    const stopTimes = reducedMotion
+      ? [REDUCED_MOTION_SPIN_MS]
+      : [...reelDurationsMs];
+    stopTimersRef.current = stopTimes.map((ms) =>
+      window.setTimeout(() => sound?.play('reel-stop'), ms),
+    );
 
     setActiveWins([]);
     setIsSpinning(true);
@@ -162,6 +186,11 @@ export function SlotMachine({
 
     settleTimerRef.current = window.setTimeout(() => {
       settleTimerRef.current = null;
+      sound?.stop('reel-spin');
+      if (result.totalPayout > 0) {
+        sound?.play('win-bell');
+        sound?.play('coin-payout');
+      }
       recordRound({
         gameSlug: 'slot-machine',
         bet: pendingBetRef.current,
@@ -204,101 +233,51 @@ export function SlotMachine({
         </div>
       </div>
 
-      <div className="slot__grid-frame">
-        <div
-          className="slot__grid"
-          role="group"
-          aria-label="Slot machine reels"
-          aria-busy={isSpinning || undefined}
-        >
-          {COLUMN_INDICES.map((colIndex) => (
-            <div key={colIndex} className="slot__reel" data-reel={colIndex}>
-              {isSpinning && reelStrips ? (
-                <div
-                  key={`${colIndex}-${spinId}`}
-                  className={`slot__reel-strip slot__reel-strip--col-${colIndex}`}
-                  style={{
-                    animationDuration: `${reelDurationsMs[colIndex]}ms`,
-                  }}
-                >
-                  {reelStrips[colIndex].map((symbolId, itemIndex) => {
-                    const symbol = SYMBOL_MAP[symbolId];
-                    const isFiller =
-                      itemIndex >= GRID_ROWS &&
-                      itemIndex < reelStrips[colIndex].length - GRID_ROWS;
-                    return (
-                      <div
-                        key={itemIndex}
-                        className="slot__cell-slot"
-                        aria-hidden={isFiller || undefined}
-                      >
-                        <div className="slot__cell" data-symbol={symbol.id}>
-                          <span aria-hidden="true">{symbol.glyph}</span>
-                          {!isFiller && (
-                            <span className="visually-hidden">
-                              {symbol.label}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                ROW_INDICES.map((rowIndex) => {
-                  const symbol = SYMBOL_MAP[grid[rowIndex][colIndex]];
-                  const isWinning = winningCells.has(`${rowIndex}-${colIndex}`);
-                  const cellClass = isWinning
-                    ? 'slot__cell slot__cell--win'
-                    : activeWins.length > 0
-                      ? 'slot__cell slot__cell--dim'
-                      : 'slot__cell';
-                  return (
-                    <div key={rowIndex} className="slot__cell-slot">
-                      <div
-                        className={cellClass}
-                        data-row={rowIndex}
-                        data-col={colIndex}
-                        data-symbol={symbol.id}
-                        data-winning={isWinning ? 'true' : undefined}
-                      >
-                        <span aria-hidden="true">{symbol.glyph}</span>
-                        <span className="visually-hidden">{symbol.label}</span>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          ))}
-        </div>
+      <PixiStage
+        ariaLabel="Slot machine cabinet"
+        assets={SLOT_TEXTURES}
+        background="#07040f"
+        className="slot__stage"
+      >
+        <SlotScene
+          grid={grid}
+          reelStrips={reelStrips}
+          isSpinning={isSpinning}
+          spinId={spinId}
+          activeWins={activeWins}
+          reelDurationsMs={reelDurationsMs}
+          reducedMotion={reducedMotion}
+        />
+      </PixiStage>
 
-        {!isSpinning && activeWins.length > 0 && (
-          <svg
-            className="slot__paylines"
-            viewBox="0 0 300 300"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            {activeWins.map((win) => {
-              const coords = PAYLINE_SVG_COORDS[win.paylineId];
-              return (
-                <line
-                  key={win.paylineId}
-                  data-payline={win.paylineId}
-                  x1={coords.x1}
-                  y1={coords.y1}
-                  x2={coords.x2}
-                  y2={coords.y2}
-                />
-              );
-            })}
-          </svg>
+      <div
+        role="group"
+        aria-label="Slot machine reels"
+        aria-busy={isSpinning || undefined}
+        className="visually-hidden"
+      >
+        {COLUMN_INDICES.map((colIndex) =>
+          ROW_INDICES.map((rowIndex) => {
+            const symbol = SYMBOL_MAP[grid[rowIndex][colIndex]];
+            const isWinning = winningCells.has(`${rowIndex}-${colIndex}`);
+            return (
+              <span
+                key={`${rowIndex}-${colIndex}`}
+                data-row={rowIndex}
+                data-col={colIndex}
+                data-symbol={symbol.id}
+                data-winning={isWinning ? 'true' : undefined}
+              >
+                {symbol.label}{' '}
+              </span>
+            );
+          }),
         )}
       </div>
 
       <p
         role="status"
+        data-testid="slot-status"
         className={
           !isSpinning && lastResult && lastResult.totalPayout > 0
             ? 'slot__status slot__status--win'
