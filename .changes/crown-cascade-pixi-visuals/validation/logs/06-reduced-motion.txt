@@ -1,0 +1,5 @@
+playwright-cli run-code: page.emulateMedia({reducedMotion:'reduce'}), reload /games/crown-cascade
+matchMedia('(prefers-reduced-motion: reduce)').matches = true
+Winning Spin (17th spin): clearing phase at 11 ms; status "Tumble 1 — Spin total: 40,00 zł"
+Screenshot 06 taken 100 ms after clearing started: no faded/pulsing winners, no sparkles, no mid-fall sprites; board shows final symbols. (Gold outlines are static Multiplier Spot plates.)
+Console errors: []

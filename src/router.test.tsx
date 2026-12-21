@@ -4,7 +4,9 @@ import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { describe, expect, it, vi } from 'vitest';
 import { formatBalance } from './lib/formatBalance.ts';
+import { routes } from './router.tsx';
 
+// PixiJS games mount a PixiStage and a Howler sound bank (ADR 0002).
 vi.mock('@pixi/react', async () => {
   const { createPixiReactMock } = await import('./test/mockPixi.tsx');
   return createPixiReactMock();
@@ -36,8 +38,6 @@ vi.mock('howler', () => {
     },
   };
 });
-
-import { routes } from './router.tsx';
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
