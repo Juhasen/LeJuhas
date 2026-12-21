@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="wood" x1="0" y1="0" x2="0.3" y2="1">
+<stop offset="0" stop-color="#b07a45"/>
+<stop offset="0.55" stop-color="#8a5a2f"/>
+<stop offset="1" stop-color="#5e3a1d"/>
+</linearGradient>
+<radialGradient id="endgrain" cx="0.45" cy="0.4" r="0.65">
+<stop offset="0" stop-color="#e7bd82"/>
+<stop offset="0.7" stop-color="#c48e55"/>
+<stop offset="1" stop-color="#9a6535"/>
+</radialGradient></defs>
+<rect x="10" y="12" width="108" height="106" rx="18" fill="#2b190c"/>
+<rect x="10" y="8" width="108" height="106" rx="18" fill="url(#wood)" stroke="#3b2414" stroke-width="3"/>
+<path d="M18 30c26-6 60 6 92-2M16 58c30 5 62-7 96 1M18 88c28-4 56 6 92-1" fill="none" stroke="#4a2c14" stroke-width="2" opacity="0.35"/>
+<ellipse cx="96" cy="96" rx="6" ry="3.5" fill="none" stroke="#4a2c14" stroke-width="1.6" opacity="0.4"/>
+<rect x="19" y="17" width="90" height="88" rx="12" fill="none" stroke="#e3b47a" stroke-width="2" opacity="0.45"/>
+<text x="64" y="88" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="70" fill="#f3d6a2" opacity="0.55">Q</text>
+<text x="64" y="85" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="70" fill="#6f9cc0" stroke="#2a170b" stroke-width="4" paint-order="stroke">Q</text>
+</svg>
