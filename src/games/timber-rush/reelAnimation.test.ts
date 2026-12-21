@@ -5,7 +5,8 @@ import {
   REEL_DURATIONS_MS,
   REEL_FILLER_COUNTS,
   buildReelStrip,
-  getPaylineSvgPoints,
+  getPaylinePoints,
+  getReelOffset,
   getWinningCellKeys,
 } from './reelAnimation.ts';
 
@@ -26,33 +27,73 @@ describe('timber-rush reelAnimation', () => {
     expect(strip.slice(-3)).toEqual(['j', 'q', 'k']);
   });
 
-  it('computes exact viewBox 500x300 polyline points for 3x, 4x, and 5x winning positions', () => {
+  it('computes flat cell-centre points for 3x, 4x, and 5x winning positions', () => {
     expect(
-      getPaylineSvgPoints([
-        [1, 0],
-        [1, 1],
-        [1, 2],
-      ]),
-    ).toBe('50,150 150,150 250,150');
+      getPaylinePoints(
+        [
+          [1, 0],
+          [1, 1],
+          [1, 2],
+        ],
+        150,
+      ),
+    ).toEqual([75, 225, 225, 225, 375, 225]);
 
     expect(
-      getPaylineSvgPoints([
-        [0, 0],
-        [1, 1],
-        [2, 2],
-        [1, 3],
-      ]),
-    ).toBe('50,50 150,150 250,250 350,150');
+      getPaylinePoints(
+        [
+          [0, 0],
+          [1, 1],
+          [2, 2],
+          [1, 3],
+        ],
+        150,
+      ),
+    ).toEqual([75, 75, 225, 225, 375, 375, 525, 225]);
 
     expect(
-      getPaylineSvgPoints([
-        [2, 0],
-        [1, 1],
-        [0, 2],
-        [1, 3],
-        [2, 4],
-      ]),
-    ).toBe('50,250 150,150 250,50 350,150 450,250');
+      getPaylinePoints(
+        [
+          [2, 0],
+          [1, 1],
+          [0, 2],
+          [1, 3],
+          [2, 4],
+        ],
+        100,
+      ),
+    ).toEqual([50, 250, 150, 150, 250, 50, 350, 150, 450, 250]);
+  });
+
+  it('scrolls a reel from 0 to stripLength - 3 with eased, clamped, monotonic offsets', () => {
+    expect(getReelOffset(0, 480, 12)).toBe(0);
+    expect(getReelOffset(-50, 480, 12)).toBe(0);
+    expect(getReelOffset(480, 480, 12)).toBe(9);
+    expect(getReelOffset(5000, 480, 12)).toBe(9);
+
+    let previous = 0;
+    for (let t = 0; t <= 480; t += 10) {
+      const offset = getReelOffset(t, 480, 12);
+      expect(offset).toBeGreaterThanOrEqual(previous);
+      previous = offset;
+    }
+    // cubic-out runs ahead of linear
+    expect(getReelOffset(240, 480, 12)).toBeGreaterThan(4.5);
+  });
+
+  it('maps offset 0 to prevCol on top and the final offset to nextCol on top', () => {
+    const prevCol = ['j', 'q', 'k'] as const;
+    const nextCol = ['bear', 'wild', 'axe'] as const;
+    const strip = buildReelStrip(prevCol, nextCol, 6, createRng(1));
+    const topRow = (offset: number) => strip.length - 3 - offset;
+
+    const start = topRow(getReelOffset(0, 480, strip.length));
+    expect(start).toBe(9);
+    expect(strip.slice(start, start + 3)).toEqual(prevCol);
+
+    const end = topRow(getReelOffset(480, 480, strip.length));
+    expect(end).toBe(0);
+    expect(strip.slice(end, end + 3)).toEqual(nextCol);
   });
 
   it('combines payline winning positions and scatter winning positions into cell keys', () => {

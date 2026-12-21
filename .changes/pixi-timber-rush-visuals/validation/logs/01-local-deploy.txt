@@ -1,0 +1,70 @@
+﻿=== dist/index.html ===
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1410'/%3E%3Cpath d='M16 4l10 12-10 12L6 16z' fill='%23e6b54a'/%3E%3C/svg%3E"
+    />
+    <title>LeJuhas</title>
+    <script type="module" crossorigin src="/assets/index-DIJu5Ese.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-75xQLRy2.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+
+--- modulepreload TimberRush check ---
+OK: no TimberRush modulepreload
+
+=== Entry bundle fingerprint check ===
+Entry: index-DIJu5Ese.js (335159 bytes)
+Fingerprint 'WebGLRenderer': not found (OK)
+Fingerprint 'HowlerGlobal': not found (OK)
+Fingerprint 'new Howl': not found (OK)
+Fingerprint 'autoDetectRenderer': not found (OK)
+
+=== Separate Timber Rush asset files in dist/assets ===
+Count: 29 (expected 29)
+  ambience-BH_4FN0T.mp3 (99092 bytes)
+  ambience-y2aPB9WS.webm (108585 bytes)
+  forest-day-BCJQJIgy.svg (5941 bytes)
+  forest-dusk-B3gmpscM.svg (5941 bytes)
+  free-spins-end-Bhrs05II.webm (9703 bytes)
+  free-spins-end-BOP9mk5l.mp3 (5612 bytes)
+  free-spins-start-C5CzNE2H.webm (14604 bytes)
+  free-spins-start-DoThIHS2.mp3 (8972 bytes)
+  leaf-DFnXKzfY.svg (322 bytes)
+  reel-frame-B267pyLD.svg (2792 bytes)
+  reel-stop-B1SaLvnK.webm (3055 bytes)
+  reel-stop-BnyLg1cF.mp3 (3260 bytes)
+  spin-start-Bh_N0t7b.mp3 (6572 bytes)
+  spin-start-DD_DWlwC.webm (7386 bytes)
+  symbol-a-Dpu39q1d.svg (1400 bytes)
+  symbol-axe-Czofl774.svg (1321 bytes)
+  symbol-bear-Db-0TuUj.svg (1659 bytes)
+  symbol-j-DVTxWFYB.svg (1400 bytes)
+  symbol-k-DYqV8c5E.svg (1400 bytes)
+  symbol-pine-DfxUTc2z.svg (1325 bytes)
+  symbol-q-Dd0buYe-.svg (1400 bytes)
+  symbol-saw-DJ5bkFOG.svg (1787 bytes)
+  symbol-scatter-sNmQkdo6.svg (2830 bytes)
+  symbol-wild-BjqNZ10C.svg (1967 bytes)
+  wild-chop-DxFhpXct.webm (7157 bytes)
+  wild-chop-Ol2Rg75W.mp3 (6380 bytes)
+  win-C9oKu2XY.webm (13072 bytes)
+  win-pq9q6GTK.mp3 (7004 bytes)
+  wood-chip-19I-k3_A.svg (264 bytes)
+
+=== Inline data URI check in TimberRush-*.js ===
+Chunk: TimberRush-Ce7bCZN5.js (25085 bytes)
+OK: no inline SVG/audio data URIs
+
+=== Preview HTTP status check (port 4189) ===
+GET http://localhost:4189/ -> HTTP 200 (ready=True)
+GET http://localhost:4189/games/timber-rush -> HTTP 200

@@ -23,12 +23,34 @@ export function buildReelStrip(
   return [...nextCol, ...fillers, ...prevCol];
 }
 
-export function getPaylineSvgPoints(
+export type ReelStrips = readonly [
+  readonly SymbolId[],
+  readonly SymbolId[],
+  readonly SymbolId[],
+  readonly SymbolId[],
+  readonly SymbolId[],
+];
+
+/** Rows scrolled after `elapsedMs`, eased cubic-out, from 0 to `stripLength - 3`. */
+export function getReelOffset(
+  elapsedMs: number,
+  durationMs: number,
+  stripLength: number,
+): number {
+  const t =
+    durationMs > 0 ? Math.min(Math.max(elapsedMs / durationMs, 0), 1) : 1;
+  return (1 - (1 - t) ** 3) * (stripLength - 3);
+}
+
+/** Flat `[x0, y0, x1, y1, …]` cell centres for `Graphics.poly`. */
+export function getPaylinePoints(
   positions: readonly CellPosition[],
-): string {
-  return positions
-    .map(([row, col]) => `${col * 100 + 50},${row * 100 + 50}`)
-    .join(' ');
+  cellSize: number,
+): number[] {
+  return positions.flatMap(([row, col]) => [
+    col * cellSize + cellSize / 2,
+    row * cellSize + cellSize / 2,
+  ]);
 }
 
 export function getWinningCellKeys(

@@ -23,58 +23,87 @@ Per-Game assets live beside each Game under `src/games/<slug>/assets/` (matching
 
 ## Asset Tracking Table
 
-| File                                                           | Game            | Type             | Source                                          | License | Attribution |
-| -------------------------------------------------------------- | --------------- | ---------------- | ----------------------------------------------- | ------- | ----------- |
-| `src/pixi/assets/demo-chip.svg`                                | `_pixi-demo`    | Sprite (SVG)     | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/sprites/sapphire.svg`          | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/sprites/emerald.svg`           | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/sprites/ruby.svg`              | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/sprites/amethyst.svg`          | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/sprites/goblet.svg`            | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/sprites/ring.svg`              | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/sprites/scepter.svg`           | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/sprites/crown.svg`             | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/sprites/palace-background.svg` | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/sprites/sparkle.svg`           | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/audio/spin.webm`               | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/audio/spin.mp3`                | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/audio/land.webm`               | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/audio/land.mp3`                | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/audio/chime.webm`              | `crown-cascade` | Audio sprite     | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/audio/chime.mp3`               | `crown-cascade` | Audio sprite     | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/audio/spot.webm`               | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/audio/spot.mp3`                | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/audio/win.webm`                | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/audio/win.mp3`                 | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/audio/fanfare.webm`            | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
-| `src/games/crown-cascade/assets/audio/fanfare.mp3`             | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/vault-bg.webp`            | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/vault-bonus-bg.webp`      | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/vault-lock-frame.webp`    | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/gold-spark.webp`          | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/sym-j.webp`               | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/sym-q.webp`               | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/sym-k.webp`               | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/sym-a.webp`               | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/sym-cash.webp`            | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/sym-key.webp`             | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/sym-bag.webp`             | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/sym-diamond.webp`         | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/coin-cash.webp`           | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/coin-mini.webp`           | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/coin-minor.webp`          | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/sprites/coin-major.webp`          | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/spin-start.ogg`             | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/spin-start.mp3`             | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/reel-stop.ogg`              | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/reel-stop.mp3`              | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/payline-win.ogg`            | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/payline-win.mp3`            | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/bonus-trigger.ogg`          | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/bonus-trigger.mp3`          | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/respin-start.ogg`           | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/respin-start.mp3`           | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/coin-lock.ogg`              | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/coin-lock.mp3`              | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/jackpot-reveal.ogg`         | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
-| `src/games/gold-vault/assets/audio/jackpot-reveal.mp3`         | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| File                                                           | Game            | Type              | Source                                          | License | Attribution |
+| -------------------------------------------------------------- | --------------- | ----------------- | ----------------------------------------------- | ------- | ----------- |
+| `src/pixi/assets/demo-chip.svg`                                | `_pixi-demo`    | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/sapphire.svg`          | `crown-cascade` | Sprite (SVG)      | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/emerald.svg`           | `crown-cascade` | Sprite (SVG)      | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/ruby.svg`              | `crown-cascade` | Sprite (SVG)      | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/amethyst.svg`          | `crown-cascade` | Sprite (SVG)      | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/goblet.svg`            | `crown-cascade` | Sprite (SVG)      | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/ring.svg`              | `crown-cascade` | Sprite (SVG)      | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/scepter.svg`           | `crown-cascade` | Sprite (SVG)      | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/crown.svg`             | `crown-cascade` | Sprite (SVG)      | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/palace-background.svg` | `crown-cascade` | Sprite (SVG)      | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/sparkle.svg`           | `crown-cascade` | Sprite (SVG)      | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/spin.webm`               | `crown-cascade` | Audio             | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/spin.mp3`                | `crown-cascade` | Audio             | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/land.webm`               | `crown-cascade` | Audio             | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/land.mp3`                | `crown-cascade` | Audio             | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/chime.webm`              | `crown-cascade` | Audio sprite      | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/chime.mp3`               | `crown-cascade` | Audio sprite      | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/spot.webm`               | `crown-cascade` | Audio             | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/spot.mp3`                | `crown-cascade` | Audio             | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/win.webm`                | `crown-cascade` | Audio             | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/win.mp3`                 | `crown-cascade` | Audio             | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/fanfare.webm`            | `crown-cascade` | Audio             | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/fanfare.mp3`             | `crown-cascade` | Audio             | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/vault-bg.webp`            | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/vault-bonus-bg.webp`      | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/vault-lock-frame.webp`    | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/gold-spark.webp`          | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-j.webp`               | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-q.webp`               | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-k.webp`               | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-a.webp`               | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-cash.webp`            | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-key.webp`             | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-bag.webp`             | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-diamond.webp`         | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/coin-cash.webp`           | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/coin-mini.webp`           | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/coin-minor.webp`          | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/coin-major.webp`          | `gold-vault`    | Sprite (WebP)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/spin-start.ogg`             | `gold-vault`    | Audio (Opus/OGG)  | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/spin-start.mp3`             | `gold-vault`    | Audio (MP3)       | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/reel-stop.ogg`              | `gold-vault`    | Audio (Opus/OGG)  | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/reel-stop.mp3`              | `gold-vault`    | Audio (MP3)       | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/payline-win.ogg`            | `gold-vault`    | Audio (Opus/OGG)  | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/payline-win.mp3`            | `gold-vault`    | Audio (MP3)       | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/bonus-trigger.ogg`          | `gold-vault`    | Audio (Opus/OGG)  | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/bonus-trigger.mp3`          | `gold-vault`    | Audio (MP3)       | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/respin-start.ogg`           | `gold-vault`    | Audio (Opus/OGG)  | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/respin-start.mp3`           | `gold-vault`    | Audio (MP3)       | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/coin-lock.ogg`              | `gold-vault`    | Audio (Opus/OGG)  | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/coin-lock.mp3`              | `gold-vault`    | Audio (MP3)       | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/jackpot-reveal.ogg`         | `gold-vault`    | Audio (Opus/OGG)  | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/jackpot-reveal.mp3`         | `gold-vault`    | Audio (MP3)       | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/forest-day.svg`          | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/forest-dusk.svg`         | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/leaf.svg`                | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/reel-frame.svg`          | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/symbol-a.svg`            | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/symbol-axe.svg`          | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/symbol-bear.svg`         | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/symbol-j.svg`            | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/symbol-k.svg`            | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/symbol-pine.svg`         | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/symbol-q.svg`            | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/symbol-saw.svg`          | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/symbol-scatter.svg`      | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/symbol-wild.svg`         | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/sprites/wood-chip.svg`           | `timber-rush`   | Sprite (SVG)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/ambience.mp3`              | `timber-rush`   | Audio (MP3)       | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/ambience.webm`             | `timber-rush`   | Audio (Opus WebM) | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/free-spins-end.mp3`        | `timber-rush`   | Audio (MP3)       | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/free-spins-end.webm`       | `timber-rush`   | Audio (Opus WebM) | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/free-spins-start.mp3`      | `timber-rush`   | Audio (MP3)       | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/free-spins-start.webm`     | `timber-rush`   | Audio (Opus WebM) | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/reel-stop.mp3`             | `timber-rush`   | Audio (MP3)       | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/reel-stop.webm`            | `timber-rush`   | Audio (Opus WebM) | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/spin-start.mp3`            | `timber-rush`   | Audio (MP3)       | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/spin-start.webm`           | `timber-rush`   | Audio (Opus WebM) | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/wild-chop.mp3`             | `timber-rush`   | Audio (MP3)       | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/wild-chop.webm`            | `timber-rush`   | Audio (Opus WebM) | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/win.mp3`                   | `timber-rush`   | Audio (MP3)       | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |
+| `src/games/timber-rush/assets/audio/win.webm`                  | `timber-rush`   | Audio (Opus WebM) | Original (synthesized with ffmpeg)              | CC0     | LeJuhas     |

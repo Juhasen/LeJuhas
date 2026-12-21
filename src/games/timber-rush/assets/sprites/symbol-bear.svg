@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="wood" x1="0" y1="0" x2="0.3" y2="1">
+<stop offset="0" stop-color="#b07a45"/>
+<stop offset="0.55" stop-color="#8a5a2f"/>
+<stop offset="1" stop-color="#5e3a1d"/>
+</linearGradient>
+<radialGradient id="endgrain" cx="0.45" cy="0.4" r="0.65">
+<stop offset="0" stop-color="#e7bd82"/>
+<stop offset="0.7" stop-color="#c48e55"/>
+<stop offset="1" stop-color="#9a6535"/>
+</radialGradient></defs>
+<circle cx="64" cy="68" r="56" fill="#2b190c"/>
+<circle cx="64" cy="64" r="56" fill="url(#wood)" stroke="#3b2414" stroke-width="3"/>
+<circle cx="64" cy="64" r="45" fill="url(#endgrain)" stroke="#5e3a1d" stroke-width="2.5"/>
+<g fill="none" stroke="#8a5a30" stroke-width="1.4" opacity="0.4">
+<circle cx="62" cy="62" r="36"/><circle cx="62" cy="62" r="27"/><circle cx="62" cy="62" r="18"/><circle cx="62" cy="62" r="9"/>
+</g>
+<g stroke="#2a170b" stroke-width="2.5">
+<circle cx="42" cy="40" r="11" fill="#6e3f1f"/><circle cx="86" cy="40" r="11" fill="#6e3f1f"/>
+<circle cx="64" cy="66" r="30" fill="#7c4a26"/>
+</g>
+<circle cx="42" cy="40" r="5" fill="#c08754"/><circle cx="86" cy="40" r="5" fill="#c08754"/>
+<ellipse cx="64" cy="76" rx="14" ry="11" fill="#d9b282" stroke="#2a170b" stroke-width="2"/>
+<ellipse cx="64" cy="71" rx="6" ry="4.5" fill="#1b120c"/>
+<path d="M64 76v6M57 84q7 4 14 0" fill="none" stroke="#1b120c" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="52" cy="58" r="4" fill="#1b120c"/><circle cx="76" cy="58" r="4" fill="#1b120c"/>
+<circle cx="53.5" cy="56.5" r="1.3" fill="#fff"/><circle cx="77.5" cy="56.5" r="1.3" fill="#fff"/>
+</svg>

@@ -11,7 +11,7 @@ import {
   SYMBOLS,
   type RegularOrWildSymbol,
 } from './math.ts';
-import { SymbolIcon } from './SymbolIcon.tsx';
+import { SYMBOL_ART } from './timberAssets.ts';
 
 const PAYING_SYMBOLS_DESC = SYMBOLS.filter(
   (symbol): symbol is RegularOrWildSymbol => symbol.tier !== 'scatter',
@@ -80,7 +80,12 @@ export function PaytableDialog({
                   <td>
                     <span className="paytable__symbol">
                       <span className="timber-paytable__icon">
-                        <SymbolIcon id={symbol.id} />
+                        <img
+                          src={SYMBOL_ART[symbol.id]}
+                          alt=""
+                          width="32"
+                          height="32"
+                        />
                       </span>
                       <span>{symbol.label}</span>
                     </span>
@@ -125,7 +130,12 @@ export function PaytableDialog({
                   <td>
                     <span className="paytable__symbol">
                       <span className="timber-paytable__icon">
-                        <SymbolIcon id="scatter" />
+                        <img
+                          src={SYMBOL_ART.scatter}
+                          alt=""
+                          width="32"
+                          height="32"
+                        />
                       </span>
                       <span>{count}× Scatter</span>
                     </span>
