@@ -17,6 +17,13 @@ export const routes: RouteObject[] = [
         lazy: game.lazy,
         HydrateFallback: GameLoadingFallback,
       })),
+      {
+        path: 'games/_pixi-demo',
+        lazy: async () => ({
+          Component: (await import('./pixi/PixiDemo.tsx')).PixiDemo,
+        }),
+        HydrateFallback: GameLoadingFallback,
+      },
       { path: 'history', Component: History },
       { path: 'games/:slug', Component: NotFound },
       { path: '*', Component: NotFound },

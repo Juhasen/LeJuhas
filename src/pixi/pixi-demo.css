@@ -1,0 +1,33 @@
+.pixi-demo {
+  display: grid;
+  gap: 1rem;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.pixi-demo__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pixi-demo__header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.pixi-demo__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.pixi-demo__stage {
+  height: 22rem;
+  border: 1px solid var(--border);
+}
