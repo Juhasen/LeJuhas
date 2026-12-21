@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { MemoryRouter, createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAudio } from '../../audio/audioStore.ts';
 import { formatBalance } from '../../lib/formatBalance.ts';
 import { routes } from '../../router.tsx';
 import { useWallet } from '../../wallet/walletStore.ts';
@@ -49,6 +50,26 @@ vi.mock('./TimberRushScene.tsx', () => ({
     />
   ),
 }));
+
+const bank = vi.hoisted(() => ({
+  play: vi.fn(),
+  stop: vi.fn(),
+  unload: vi.fn(),
+}));
+
+vi.mock('../../audio/soundManager.ts', () => ({
+  createSoundBank: vi.fn(() => bank),
+}));
+
+beforeEach(() => {
+  bank.play.mockClear();
+  bank.stop.mockClear();
+  bank.unload.mockClear();
+});
+
+function plays(sound: string) {
+  return bank.play.mock.calls.filter(([key]) => key === sound).length;
+}
 
 function renderTimberRush(props: TimberRushProps = {}) {
   return render(
@@ -469,6 +490,154 @@ describe('TimberRush', () => {
       within(dialog).getByRole('button', { name: 'Close paytable' }),
     );
     expect(dialog).not.toHaveAttribute('open');
+  });
+
+  describe('sound', () => {
+    it('plays spinStart on click and one reelStop per reel by the last reel duration', () => {
+      vi.useFakeTimers();
+      renderTimberRush({ createSpinRng: () => createRngForGrid(LOSING_GRID) });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+      expect(plays('spinStart')).toBe(1);
+      expect(plays('reelStop')).toBe(0);
+
+      act(() => {
+        vi.advanceTimersByTime(REEL_DURATIONS_MS[0]);
+      });
+      expect(plays('reelStop')).toBe(1);
+
+      act(() => {
+        vi.advanceTimersByTime(MAX_REEL_DURATION - REEL_DURATIONS_MS[0]);
+      });
+      expect(plays('reelStop')).toBe(5);
+      expect(plays('win')).toBe(0);
+      expect(plays('wildChop')).toBe(0);
+    });
+
+    it('plays win only at settle, never before', () => {
+      vi.useFakeTimers();
+      renderTimberRush({
+        createSpinRng: () => createRngForGrid(BEAR_3X_GRID),
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+      act(() => {
+        vi.advanceTimersByTime(MAX_REEL_DURATION - 1);
+      });
+      expect(plays('win')).toBe(0);
+      expect(plays('wildChop')).toBe(0);
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(plays('win')).toBe(1);
+    });
+
+    it('plays wildChop when the settled grid has a Wild', () => {
+      vi.useFakeTimers();
+      renderTimberRush({
+        createSpinRng: () => createRngForGrid(WILD_WIN_GRID),
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+      act(() => {
+        vi.advanceTimersByTime(MAX_REEL_DURATION);
+      });
+      expect(plays('wildChop')).toBe(1);
+    });
+
+    it('plays freeSpinsStart on the trigger and freeSpinsEnd when the summary opens', () => {
+      vi.useFakeTimers();
+      const grids = [SCATTER_TRIGGER_GRID, LOSING_GRID];
+      let call = 0;
+      renderTimberRush({
+        createSpinRng: () => createRngForGrid(grids[Math.min(call++, 1)]),
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+      act(() => {
+        vi.advanceTimersByTime(MAX_REEL_DURATION - 1);
+      });
+      expect(plays('freeSpinsStart')).toBe(0);
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(plays('freeSpinsStart')).toBe(1);
+
+      for (let i = 0; i < 8; i++) {
+        expect(plays('freeSpinsEnd')).toBe(0);
+        fireEvent.click(screen.getByRole('button', { name: 'Free Spin' }));
+        act(() => {
+          vi.advanceTimersByTime(MAX_REEL_DURATION);
+        });
+      }
+      expect(
+        screen.getByRole('dialog', { name: /free spins complete/i }),
+      ).toHaveAttribute('open');
+      expect(plays('freeSpinsEnd')).toBe(1);
+    });
+
+    it('plays a single reelStop at settle under reduced motion', () => {
+      vi.useFakeTimers();
+      vi.stubGlobal(
+        'matchMedia',
+        vi.fn((query: string) => ({
+          matches: query === '(prefers-reduced-motion: reduce)',
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        })),
+      );
+      renderTimberRush({ createSpinRng: () => createRngForGrid(LOSING_GRID) });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+      expect(plays('reelStop')).toBe(0);
+      act(() => {
+        vi.advanceTimersByTime(REDUCED_MOTION_SPIN_MS);
+      });
+      expect(plays('reelStop')).toBe(1);
+    });
+
+    it('keeps ambience off while muted, starts it once on Spin after unmute, stops it on re-mute, and unloads on unmount', () => {
+      vi.useFakeTimers();
+      const { unmount } = renderTimberRush({
+        createSpinRng: () => createRngForGrid(LOSING_GRID),
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+      act(() => {
+        vi.advanceTimersByTime(MAX_REEL_DURATION);
+      });
+      expect(plays('ambience')).toBe(0);
+
+      act(() => {
+        useAudio.setState({ muted: false });
+      });
+      expect(plays('ambience')).toBe(1);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+      act(() => {
+        vi.advanceTimersByTime(MAX_REEL_DURATION);
+      });
+      expect(plays('ambience')).toBe(1);
+
+      act(() => {
+        useAudio.setState({ muted: true });
+      });
+      expect(bank.stop).toHaveBeenCalledWith('ambience');
+
+      unmount();
+      expect(bank.unload).toHaveBeenCalled();
+    });
+
+    it('never starts ambience on mount, even when unmuted, and starts it on the first Spin', () => {
+      useAudio.setState({ muted: false });
+      renderTimberRush({ createSpinRng: () => createRngForGrid(LOSING_GRID) });
+      expect(plays('ambience')).toBe(0);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+      expect(plays('ambience')).toBe(1);
+    });
   });
 
   it('disables Spin when balance < bet, opens SettingsDialog via Add money, and re-enables after top-up', async () => {

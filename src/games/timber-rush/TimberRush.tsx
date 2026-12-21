@@ -26,6 +26,8 @@ import {
   type SpinResult,
   type SymbolId,
 } from './math.ts';
+import { useAudio } from '../../audio/audioStore.ts';
+import { createSoundBank, type SoundBank } from '../../audio/soundManager.ts';
 import { PixiStage } from '../../pixi/PixiStage.tsx';
 import { prefersReducedMotion } from '../../pixi/reducedMotion.ts';
 import { PaytableDialog } from './PaytableDialog.tsx';
@@ -37,7 +39,11 @@ import {
   getWinningCellKeys,
   type ReelStrips,
 } from './reelAnimation.ts';
-import { TIMBER_ASSETS } from './timberAssets.ts';
+import {
+  TIMBER_ASSETS,
+  TIMBER_SOUNDS,
+  type TimberSound,
+} from './timberAssets.ts';
 import { TimberRushScene } from './TimberRushScene.tsx';
 
 const INITIAL_GRID: Grid = generateGrid(createRng(1));
@@ -49,6 +55,16 @@ const PAYLINE_LABEL_MAP = Object.fromEntries(
 
 function defaultCreateSpinRng(): () => number {
   return createRng(createRandomSeed());
+}
+
+/** Start the ambience loop once, only while unmuted (callers are user gestures). */
+function startAmbience(
+  sounds: SoundBank<TimberSound> | null,
+  ambienceOn: { current: boolean },
+) {
+  if (!sounds || ambienceOn.current || useAudio.getState().muted) return;
+  sounds.play('ambience');
+  ambienceOn.current = true;
 }
 
 function getColumn(
@@ -127,6 +143,32 @@ export function TimberRush({
   const settleTimerRef = useRef<number | null>(null);
   const pendingPayoutRef = useRef<number>(0);
   const hydratedRef = useRef(false);
+  const soundsRef = useRef<SoundBank<TimberSound> | null>(null);
+  const ambienceOnRef = useRef(false);
+  const reelStopTimersRef = useRef<number[]>([]);
+
+  // Sound bank lifecycle; ambience follows the mute toggle (a user gesture).
+  useEffect(() => {
+    const sounds = createSoundBank(TIMBER_SOUNDS);
+    soundsRef.current = sounds;
+    const unsubscribe = useAudio.subscribe((state, prev) => {
+      if (state.muted === prev.muted) return;
+      if (state.muted) {
+        sounds.stop('ambience');
+        ambienceOnRef.current = false;
+      } else {
+        startAmbience(sounds, ambienceOnRef);
+      }
+    });
+    return () => {
+      unsubscribe();
+      for (const timer of reelStopTimersRef.current) window.clearTimeout(timer);
+      reelStopTimersRef.current = [];
+      sounds.unload();
+      soundsRef.current = null;
+      ambienceOnRef.current = false;
+    };
+  }, []);
 
   // Ref-guarded StrictMode-safe pending settlement for a reloaded final Free Spin.
   useEffect(() => {
@@ -238,6 +280,14 @@ export function TimberRush({
       ? REDUCED_MOTION_SPIN_MS
       : Math.max(...reelDurationsMs);
 
+    startAmbience(soundsRef.current, ambienceOnRef);
+    soundsRef.current?.play('spinStart');
+    if (!reducedMotion) {
+      reelStopTimersRef.current = reelDurationsMs.map((ms) =>
+        window.setTimeout(() => soundsRef.current?.play('reelStop'), ms),
+      );
+    }
+
     setActivePaylineWins([]);
     setActiveScatterWin(null);
     setIsSpinning(true);
@@ -295,8 +345,18 @@ export function TimberRush({
       setIsSpinning(false);
       setSpinCount((count) => count + 1);
 
+      // Outcome sounds wait for the settle, like the status text.
+      const sounds = soundsRef.current;
+      if (reducedMotion) sounds?.play('reelStop');
+      if (result.grid.some((row) => row.includes('wild'))) {
+        sounds?.play('wildChop');
+      }
+      if (result.totalPayout > 0) sounds?.play('win');
+      if (result.freeSpinsAwarded > 0) sounds?.play('freeSpinsStart');
+
       if (isFreeSpin && nextFeature) {
         if (nextFeature.remainingSpins === 0) {
+          sounds?.play('freeSpinsEnd');
           if (nextFeature.totalWin > 0) {
             credit(nextFeature.totalWin);
           }
