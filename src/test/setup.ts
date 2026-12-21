@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { DEFAULT_MUTED, useAudio } from '../audio/audioStore.ts';
 import { useMinesRound } from '../games/mines/roundStore.ts';
 import {
   DEFAULT_BALANCE,
@@ -18,6 +19,7 @@ afterEach(cleanup);
 // Persist's setState writes to storage, so clear storage last.
 afterEach(() => {
   useWallet.setState({ balance: DEFAULT_BALANCE, currency: DEFAULT_CURRENCY });
+  useAudio.setState({ muted: DEFAULT_MUTED });
   useHistory.setState({ entries: [] });
   useMinesRound.setState({ round: null });
   localStorage.clear();
