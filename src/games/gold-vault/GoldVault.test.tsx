@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
@@ -392,7 +399,7 @@ describe('GoldVault', () => {
 
   it('deducts bet, credits 3x payline win on settle, passes winning state to Pixi scene, and plays spinStart/paylineWin when unmuted', async () => {
     vi.useFakeTimers();
-    await renderGoldVaultReady({
+    const { container } = await renderGoldVaultReady({
       createSpinRng: createThreeDiamondTopWinRng,
     });
     enableAudioWithGesture();
@@ -401,6 +408,10 @@ describe('GoldVault', () => {
     expect(useWallet.getState().balance).toBe(990);
     expect(screen.getByRole('button', { name: 'Spinning…' })).toBeDisabled();
     expect(getSoundByFile('spin-start').play).toHaveBeenCalledTimes(1);
+    // Outcome must stay hidden in live region until the spin lands
+    const status = screen.getAllByRole('status')[0];
+    expect(status).toHaveTextContent('Spinning…');
+    expect(status).not.toHaveTextContent(/Won/);
 
     act(() => {
       vi.advanceTimersByTime(MAX_REEL_DURATION);
@@ -409,8 +420,15 @@ describe('GoldVault', () => {
     // 3x Diamond = 10x * 10 = 100 -> 1000 - 10 + 100 = 1090
     expect(useWallet.getState().balance).toBe(1090);
     expect(getSoundByFile('payline-win').play).toHaveBeenCalledTimes(1);
-    expect(screen.getAllByRole('status')[0]).toHaveTextContent(
+    expect(status).toHaveTextContent(
       /Won .* on 1 payline! Winning paylines: Top row\./,
+    );
+    // Winning state reaches Pixi scene: 12 non-winning cells dimmed to 0.42, 3 winning cells at alpha 1
+    expect(
+      container.querySelectorAll('pixicontainer[alpha="0.42"]'),
+    ).toHaveLength(12);
+    expect(container.querySelectorAll('pixicontainer[alpha="1"]')).toHaveLength(
+      3,
     );
   });
 
@@ -617,6 +635,17 @@ describe('GoldVault', () => {
     expect(
       container.querySelector('[data-jackpot-reveal="major"]'),
     ).toBeInTheDocument();
+    expect(
+      container.querySelector(`pixitext[text="${formatBalance(2500, 'PLN')}"]`),
+    ).toBeInTheDocument();
+
+    // Changing currency updates the reveal banner amount (no stale closure)
+    act(() => {
+      useWallet.setState({ currency: 'USD' });
+    });
+    expect(
+      container.querySelector(`pixitext[text="${formatBalance(2500, 'USD')}"]`),
+    ).toBeInTheDocument();
   });
 
   it('credits unsettled payout on unmount mid-triggering-spin, mid-bonus, and mid-respin and unloads sounds', async () => {
@@ -752,7 +781,11 @@ describe('GoldVault', () => {
     );
 
     const spinButton = await screen.findByRole('button', { name: 'Spin' });
+    await waitFor(() => {
+      expect(getMockAssets().pending.length).toBeGreaterThan(0);
+    });
     await resolveStageAssets();
+    await screen.findByTestId('pixi-application');
     expect(spinButton).toBeDisabled();
     expect(
       screen.getByText('Not enough balance for this bet.'),
@@ -766,7 +799,9 @@ describe('GoldVault', () => {
     await user.click(
       within(dialog).getByRole('button', { name: 'Close settings' }),
     );
-    expect(spinButton).toBeEnabled();
+    await waitFor(() => {
+      expect(spinButton).toBeEnabled();
+    });
   });
 
   it('opens Paytable dialog showing jackpots, 8 regular symbols with sprite icons, bonus rules, and 20 paylines', async () => {
