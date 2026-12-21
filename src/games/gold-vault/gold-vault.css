@@ -219,7 +219,7 @@
 .vault__cell--win {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 16%, var(--bg));
-  animation: slot-win-pop 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: vault-win-pop 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 .vault__cell--dim {
@@ -258,7 +258,7 @@
 }
 
 .vault__cell--new {
-  animation: slot-win-pop 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: vault-win-pop 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 .vault__coin {
@@ -439,5 +439,16 @@
 
   .vault__paylines {
     animation-duration: 150ms;
+  }
+}
+
+@keyframes vault-win-pop {
+  from {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
   }
 }
