@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { formatBalance } from './lib/formatBalance.ts';
 import { routes } from './router.tsx';
 
-// Slot Machine renders a Pixi stage; jsdom has no WebGL (ADR 0002).
+// PixiJS games mount a PixiStage and a Howler sound bank (ADR 0002).
 vi.mock('@pixi/react', async () => {
   const { createPixiReactMock } = await import('./test/mockPixi.tsx');
   return createPixiReactMock();
@@ -15,12 +15,13 @@ vi.mock('@pixi/react', async () => {
 vi.mock('pixi.js', () => ({
   Assets: {
     load: vi.fn(() => Promise.resolve()),
-    get: vi.fn(() => undefined),
+    get: vi.fn(() => ({})),
   },
   BlurFilter: class {},
   Container: class {},
   Graphics: class {},
   Sprite: class {},
+  Text: class {},
   Texture: { EMPTY: {} },
 }));
 
@@ -28,14 +29,20 @@ vi.mock('./games/slot-machine/SlotScene.tsx', () => ({
   SlotScene: () => null,
 }));
 
-vi.mock('howler', () => ({
-  Howl: class {
+vi.mock('howler', () => {
+  class MockHowl {
     play = vi.fn();
     stop = vi.fn();
     unload = vi.fn();
-  },
-  Howler: { mute: vi.fn(), ctx: { resume: vi.fn(() => Promise.resolve()) } },
-}));
+  }
+  return {
+    Howl: MockHowl,
+    Howler: {
+      mute: vi.fn(),
+      ctx: { resume: vi.fn(() => Promise.resolve()) },
+    },
+  };
+});
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });

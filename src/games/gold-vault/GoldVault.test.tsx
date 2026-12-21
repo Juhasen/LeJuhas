@@ -1,11 +1,81 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAudio } from '../../audio/audioStore.ts';
 import { formatBalance } from '../../lib/formatBalance.ts';
-import { routes } from '../../router.tsx';
+import type { createAssetsMock } from '../../test/mockPixi.tsx';
 import { useWallet } from '../../wallet/walletStore.ts';
+
+interface MockHowlInstance {
+  options: { src: string[]; volume?: number };
+  play: ReturnType<typeof vi.fn>;
+  stop: ReturnType<typeof vi.fn>;
+  unload: ReturnType<typeof vi.fn>;
+}
+
+const { mockAssetsRef, howlInstances, mockMute, mockResume } = vi.hoisted(
+  () => ({
+    mockAssetsRef: {
+      current: null as ReturnType<typeof createAssetsMock> | null,
+    },
+    howlInstances: [] as MockHowlInstance[],
+    mockMute: vi.fn(),
+    mockResume: vi.fn(() => Promise.resolve()),
+  }),
+);
+
+vi.mock('@pixi/react', async () => {
+  const { createPixiReactMock } = await import('../../test/mockPixi.tsx');
+  return createPixiReactMock();
+});
+
+vi.mock('pixi.js', async () => {
+  const { createAssetsMock: make } = await import('../../test/mockPixi.tsx');
+  const mock = make();
+  mockAssetsRef.current = mock;
+  return {
+    Assets: mock.Assets,
+    Container: class {},
+    Graphics: class {},
+    Sprite: class {},
+    Text: class {},
+    Texture: { EMPTY: {} },
+  };
+});
+
+vi.mock('howler', () => {
+  class MockHowl {
+    options: { src: string[]; volume?: number };
+    play = vi.fn();
+    stop = vi.fn();
+    unload = vi.fn();
+
+    constructor(options: { src: string[]; volume?: number }) {
+      this.options = options;
+      howlInstances.push(this);
+    }
+  }
+
+  return {
+    Howl: MockHowl,
+    Howler: {
+      mute: mockMute,
+      ctx: { resume: mockResume },
+    },
+  };
+});
+
+import { resetSoundManagerForTests } from '../../audio/soundManager.ts';
+import { routes } from '../../router.tsx';
 import { GoldVault, type GoldVaultProps } from './GoldVault.tsx';
 import {
   REDUCED_MOTION_SPIN_MS,
@@ -13,12 +83,45 @@ import {
   RESPIN_DURATION_MS,
 } from './reelAnimation.ts';
 
-function renderGoldVault(props: GoldVaultProps = {}) {
-  return render(
+function getMockAssets() {
+  if (!mockAssetsRef.current)
+    throw new Error('getMockAssets() not initialized');
+  return mockAssetsRef.current;
+}
+
+async function resolveStageAssets() {
+  const pending = getMockAssets().pending;
+  const last = pending[pending.length - 1];
+  if (last) {
+    await act(async () => {
+      last.resolve();
+    });
+  }
+}
+
+function getSoundByFile(nameFragment: string): MockHowlInstance {
+  const found = howlInstances.find((h) =>
+    h.options.src.some((s) => s.includes(nameFragment)),
+  );
+  if (!found) {
+    throw new Error(`No Howl instance matching "${nameFragment}"`);
+  }
+  return found;
+}
+
+function enableAudioWithGesture() {
+  useAudio.getState().setMuted(false);
+  window.dispatchEvent(new Event('pointerdown'));
+}
+
+async function renderGoldVaultReady(props: GoldVaultProps = {}) {
+  const result = render(
     <MemoryRouter>
       <GoldVault {...props} />
     </MemoryRouter>,
   );
+  await resolveStageAssets();
+  return result;
 }
 
 // Total cell weight = 120:
@@ -40,6 +143,8 @@ const COIN_ROLL = {
   cash1: 0 / 1000,
   cash2: 300 / 1000,
   mini: 980 / 1000,
+  minor: 995 / 1000,
+  major: 999 / 1000,
 } as const;
 
 function sequenceRng(values: readonly number[], fallback = 0.5): () => number {
@@ -90,6 +195,61 @@ function createThreeDiamondTopWinRng(): () => number {
       SYM_ROLL.q,
       SYM_ROLL.a,
       SYM_ROLL.cash,
+    ],
+    SYM_ROLL.j,
+  );
+}
+
+/** 1 Major Jackpot Coin on a non-triggering base spin (coinCount = 1 < 6) and no payline wins. */
+function createNonTriggeringMajorCoinRng(): () => number {
+  return sequenceRng(
+    [
+      SYM_ROLL.coin,
+      COIN_ROLL.major,
+      SYM_ROLL.q,
+      SYM_ROLL.k,
+      SYM_ROLL.a,
+      SYM_ROLL.cash,
+      SYM_ROLL.key,
+      SYM_ROLL.bag,
+      SYM_ROLL.diamond,
+      SYM_ROLL.j,
+      SYM_ROLL.q,
+      SYM_ROLL.k,
+      SYM_ROLL.a,
+      SYM_ROLL.cash,
+      SYM_ROLL.key,
+      SYM_ROLL.bag,
+    ],
+    SYM_ROLL.j,
+  );
+}
+
+/** 6 Coins (4x 1x cash + 1x Mini 20x + 1x Major 250x) and no base payline wins. */
+function createMultiJackpotTriggerRng(): () => number {
+  return sequenceRng(
+    [
+      SYM_ROLL.coin,
+      COIN_ROLL.mini,
+      SYM_ROLL.q,
+      SYM_ROLL.coin,
+      COIN_ROLL.major,
+      SYM_ROLL.a,
+      SYM_ROLL.coin,
+      COIN_ROLL.cash1,
+      SYM_ROLL.key,
+      SYM_ROLL.coin,
+      COIN_ROLL.cash1,
+      SYM_ROLL.diamond,
+      SYM_ROLL.coin,
+      COIN_ROLL.cash1,
+      SYM_ROLL.q,
+      SYM_ROLL.k,
+      SYM_ROLL.a,
+      SYM_ROLL.coin,
+      COIN_ROLL.cash1,
+      SYM_ROLL.key,
+      SYM_ROLL.bag,
     ],
     SYM_ROLL.j,
   );
@@ -146,18 +306,64 @@ function createFourteenCoinRng(): () => number {
 
 const MAX_REEL_DURATION = Math.max(...REEL_DURATIONS_MS);
 
+beforeEach(() => {
+  useWallet.setState({ balance: 1000, currency: 'PLN' });
+  getMockAssets().reset();
+  howlInstances.length = 0;
+  resetSoundManagerForTests();
+});
+
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  resetSoundManagerForTests();
 });
 
 describe('GoldVault', () => {
-  it('renders 5x3 reel grid, jackpot ladder in active currency, and updates jackpots on bet/currency change', async () => {
+  it('shows PixiStage loading progress, handles error/retry, and disables Spin until assets are ready', async () => {
     const user = userEvent.setup();
-    renderGoldVault();
+    render(
+      <MemoryRouter>
+        <GoldVault />
+      </MemoryRouter>,
+    );
 
-    const reels = screen.getByRole('group', { name: 'Gold Vault reels' });
-    expect(reels.querySelectorAll('[data-cell]')).toHaveLength(15);
+    const stage = screen.getByRole('region', { name: 'Gold Vault reels' });
+    expect(stage).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByText('Unlocking Gold Vault…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Spin' })).toBeDisabled();
+
+    act(() => {
+      getMockAssets().pending[0].progress(0.5);
+    });
+    expect(within(stage).getByText('50%')).toBeInTheDocument();
+
+    await act(async () => {
+      getMockAssets().pending[0].reject(new Error('network down'));
+    });
+    expect(within(stage).getByRole('alert')).toHaveTextContent(
+      /Failed to load/i,
+    );
+    expect(screen.getByRole('button', { name: 'Spin' })).toBeDisabled();
+
+    await user.click(within(stage).getByRole('button', { name: 'Retry' }));
+    await act(async () => {
+      getMockAssets().pending[1].resolve();
+    });
+
+    expect(stage).toHaveAttribute('aria-busy', 'false');
+    expect(screen.getByTestId('pixi-application')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
+  });
+
+  it('renders Pixi reel stage, jackpot ladder in active currency, and updates jackpots on bet/currency change', async () => {
+    const user = userEvent.setup();
+    await renderGoldVaultReady();
+
+    expect(
+      screen.getByRole('region', { name: 'Gold Vault reels' }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('pixi-application')).toBeInTheDocument();
 
     const jackpots = screen.getByRole('region', { name: 'Fixed jackpots' });
     // Default bet = 10, currency = PLN
@@ -191,15 +397,21 @@ describe('GoldVault', () => {
     );
   });
 
-  it('deducts bet, credits 3x payline win on settle, and spans SVG polyline only across the 3 winning cells', () => {
+  it('deducts bet, credits 3x payline win on settle, passes winning state to Pixi scene, and plays spinStart/paylineWin when unmuted', async () => {
     vi.useFakeTimers();
-    const { container } = renderGoldVault({
+    const { container } = await renderGoldVaultReady({
       createSpinRng: createThreeDiamondTopWinRng,
     });
+    enableAudioWithGesture();
 
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
     expect(useWallet.getState().balance).toBe(990);
     expect(screen.getByRole('button', { name: 'Spinning…' })).toBeDisabled();
+    expect(getSoundByFile('spin-start').play).toHaveBeenCalledTimes(1);
+    // Outcome must stay hidden in live region until the spin lands
+    const status = screen.getAllByRole('status')[0];
+    expect(status).toHaveTextContent('Spinning…');
+    expect(status).not.toHaveTextContent(/Won/);
 
     act(() => {
       vi.advanceTimersByTime(MAX_REEL_DURATION);
@@ -207,14 +419,20 @@ describe('GoldVault', () => {
 
     // 3x Diamond = 10x * 10 = 100 -> 1000 - 10 + 100 = 1090
     expect(useWallet.getState().balance).toBe(1090);
-    expect(container.querySelectorAll('[data-winning="true"]')).toHaveLength(3);
-    const polylines = container.querySelectorAll('polyline[data-payline]');
-    expect(polylines).toHaveLength(1);
-    expect(polylines[0]).toHaveAttribute('data-payline', 'top');
-    expect(polylines[0]).toHaveAttribute('points', '50,50 150,50 250,50');
+    expect(getSoundByFile('payline-win').play).toHaveBeenCalledTimes(1);
+    expect(status).toHaveTextContent(
+      /Won .* on 1 payline! Winning paylines: Top row\./,
+    );
+    // Winning state reaches Pixi scene: 12 non-winning cells dimmed to 0.42, 3 winning cells at alpha 1
+    expect(
+      container.querySelectorAll('pixicontainer[alpha="0.42"]'),
+    ).toHaveLength(12);
+    expect(container.querySelectorAll('pixicontainer[alpha="1"]')).toHaveLength(
+      3,
+    );
   });
 
-  it('runs the full Vault Bonus flow: enters bonus, resets respins on new Coin, ends at 0 respins, credits once, and returns on Continue', () => {
+  it('runs the full Vault Bonus flow and triggers bonusTrigger, respinStart, coinLock, and jackpotReveal sounds', async () => {
     vi.useFakeTimers();
     const rngQueue: Array<() => number> = [
       createSixCoinBonusTriggerRng(),
@@ -229,9 +447,10 @@ describe('GoldVault', () => {
     ];
     let callIdx = 0;
 
-    const { container } = renderGoldVault({
+    const { container } = await renderGoldVaultReady({
       createSpinRng: () => rngQueue[callIdx++] ?? (() => 0.99),
     });
+    enableAudioWithGesture();
 
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
     expect(useWallet.getState().balance).toBe(990);
@@ -242,6 +461,14 @@ describe('GoldVault', () => {
 
     // Entered Vault Bonus: distinct frame, HUD, Respin button, Bet locked, not yet credited
     expect(container.querySelector('.vault--bonus')).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Vault Bonus reels' }),
+    ).toBeInTheDocument();
+    expect(getSoundByFile('bonus-trigger').play).toHaveBeenCalledTimes(1);
+    expect(getSoundByFile('coin-lock').play).toHaveBeenCalledTimes(1);
+    // Triggering spin included a Mini Jackpot Coin -> jackpotReveal fires once
+    expect(getSoundByFile('jackpot-reveal').play).toHaveBeenCalledTimes(1);
+
     const hud = screen.getByRole('region', { name: 'Vault Bonus status' });
     expect(hud).toHaveTextContent(/Respins left: 3/i);
     expect(hud).toHaveTextContent(/Locked Coins: 6\/15/i);
@@ -253,22 +480,26 @@ describe('GoldVault', () => {
       screen.queryByRole('button', { name: 'Spin' }),
     ).not.toBeInTheDocument();
 
-    // Respin 1 (miss) -> 2 respins left, no extra debit
+    // Respin 1 (miss) -> 2 respins left, no extra debit, no coinLock
     fireEvent.click(screen.getByRole('button', { name: 'Respin' }));
+    expect(getSoundByFile('respin-start').play).toHaveBeenCalledTimes(1);
     expect(useWallet.getState().balance).toBe(990);
     act(() => {
       vi.advanceTimersByTime(RESPIN_DURATION_MS);
     });
     expect(hud).toHaveTextContent(/Respins left: 2/i);
     expect(hud).toHaveTextContent(/Locked Coins: 6\/15/i);
+    expect(getSoundByFile('coin-lock').play).toHaveBeenCalledTimes(1);
 
-    // Respin 2 (hit 2x coin) -> resets to 3 respins, 7/15 locked
+    // Respin 2 (hit 2x coin) -> resets to 3 respins, 7/15 locked, coinLock fires
     fireEvent.click(screen.getByRole('button', { name: 'Respin' }));
+    expect(getSoundByFile('respin-start').play).toHaveBeenCalledTimes(2);
     act(() => {
       vi.advanceTimersByTime(RESPIN_DURATION_MS);
     });
     expect(hud).toHaveTextContent(/Respins left: 3/i);
     expect(hud).toHaveTextContent(/Locked Coins: 7\/15/i);
+    expect(getSoundByFile('coin-lock').play).toHaveBeenCalledTimes(2);
 
     // Respins 3, 4, 5 (misses) -> bonus ends
     for (let i = 0; i < 3; i++) {
@@ -305,9 +536,10 @@ describe('GoldVault', () => {
     expect(useWallet.getState().balance).toBe(1260);
   });
 
-  it('awards Grand jackpot immediately on a 15-Coin base spin trigger and credits once', () => {
+  it('awards Grand jackpot immediately on a 15-Coin base spin trigger and credits once', async () => {
     vi.useFakeTimers();
-    renderGoldVault({ createSpinRng: createFullFifteenCoinRng });
+    await renderGoldVaultReady({ createSpinRng: createFullFifteenCoinRng });
+    enableAudioWithGesture();
 
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
     expect(useWallet.getState().balance).toBe(990);
@@ -318,6 +550,7 @@ describe('GoldVault', () => {
 
     // 15 * 1x * 10 = 150 + Grand (1000 * 10 = 10000) = 10150 -> 990 + 10150 = 11140
     expect(useWallet.getState().balance).toBe(11140);
+    expect(getSoundByFile('jackpot-reveal').play).toHaveBeenCalledTimes(1);
     expect(
       screen.queryByRole('button', { name: 'Respin' }),
     ).not.toBeInTheDocument();
@@ -331,31 +564,38 @@ describe('GoldVault', () => {
     );
   });
 
-  it('awards Grand jackpot when a respin fills the 15th cell and credits once', () => {
+  it('awards Grand jackpot when a respin fills the 15th cell with a Major coin, using Grand precedence', async () => {
     vi.useFakeTimers();
     const rngQueue: Array<() => number> = [
       createFourteenCoinRng(),
-      sequenceRng([0.01, COIN_ROLL.cash1], 0.99),
+      sequenceRng([0.01, COIN_ROLL.major], 0.99),
     ];
     let idx = 0;
 
-    renderGoldVault({
+    const { container } = await renderGoldVaultReady({
       createSpinRng: () => rngQueue[idx++] ?? (() => 0.99),
     });
+    enableAudioWithGesture();
 
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
     act(() => {
       vi.advanceTimersByTime(MAX_REEL_DURATION);
     });
     expect(useWallet.getState().balance).toBe(990);
+    expect(getSoundByFile('jackpot-reveal').play).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Respin' }));
     act(() => {
       vi.advanceTimersByTime(RESPIN_DURATION_MS);
     });
 
-    // 15 * 10 + 10000 = 10150 -> 990 + 10150 = 11140
-    expect(useWallet.getState().balance).toBe(11140);
+    // 14 * 10 + Major (250 * 10 = 2500) + Grand (1000 * 10 = 10000) = 12640 -> 990 + 12640 = 13630
+    expect(useWallet.getState().balance).toBe(13630);
+    expect(getSoundByFile('jackpot-reveal').play).toHaveBeenCalledTimes(1);
+    // Highest tier precedence: Grand > Major
+    expect(
+      container.querySelector('[data-jackpot-reveal="grand"]'),
+    ).toBeInTheDocument();
     const summary = screen.getByRole('region', {
       name: 'Vault Bonus summary',
     });
@@ -363,17 +603,66 @@ describe('GoldVault', () => {
     expect(summary).toHaveTextContent(/Grand Jackpot/i);
   });
 
-  it('credits unsettled payout on unmount mid-triggering-spin, mid-bonus, and mid-respin without double-crediting', () => {
+  it('uses Major > Mini precedence on multi-jackpot bonus trigger and never fires jackpotReveal on non-triggering base spins', async () => {
+    vi.useFakeTimers();
+    const rngQueue: Array<() => number> = [
+      createNonTriggeringMajorCoinRng(),
+      createMultiJackpotTriggerRng(),
+    ];
+    let idx = 0;
+
+    const { container } = await renderGoldVaultReady({
+      createSpinRng: () => rngQueue[idx++] ?? createLosingRng(),
+    });
+    enableAudioWithGesture();
+
+    // Spin 1: 1 Major Coin (< 6 coins) -> NOT bonus, must NOT fire jackpotReveal
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+    expect(getSoundByFile('jackpot-reveal').play).not.toHaveBeenCalled();
+    expect(
+      container.querySelector('[data-jackpot-reveal]'),
+    ).not.toBeInTheDocument();
+
+    // Spin 2: 6 Coins including both Mini and Major -> fires jackpotReveal once with Major precedence
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+    expect(getSoundByFile('jackpot-reveal').play).toHaveBeenCalledTimes(1);
+    expect(
+      container.querySelector('[data-jackpot-reveal="major"]'),
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector(`pixitext[text="${formatBalance(2500, 'PLN')}"]`),
+    ).toBeInTheDocument();
+
+    // Changing currency updates the reveal banner amount (no stale closure)
+    act(() => {
+      useWallet.setState({ currency: 'USD' });
+    });
+    expect(
+      container.querySelector(`pixitext[text="${formatBalance(2500, 'USD')}"]`),
+    ).toBeInTheDocument();
+  });
+
+  it('credits unsettled payout on unmount mid-triggering-spin, mid-bonus, and mid-respin and unloads sounds', async () => {
     vi.useFakeTimers();
 
     // Case 1: unmount mid triggering base spin (6 coins = 250)
-    const first = renderGoldVault({
+    const first = await renderGoldVaultReady({
       createSpinRng: createSixCoinBonusTriggerRng,
     });
+    const firstHowls = [...howlInstances];
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
     expect(useWallet.getState().balance).toBe(990);
     first.unmount();
     expect(useWallet.getState().balance).toBe(1240);
+    for (const h of firstHowls) {
+      expect(h.unload).toHaveBeenCalledTimes(1);
+    }
     act(() => {
       vi.advanceTimersByTime(MAX_REEL_DURATION * 2);
     });
@@ -381,7 +670,7 @@ describe('GoldVault', () => {
 
     // Case 2: unmount while idle in active Vault Bonus (between respins)
     useWallet.setState({ balance: 1000 });
-    const midBonus = renderGoldVault({
+    const midBonus = await renderGoldVaultReady({
       createSpinRng: createSixCoinBonusTriggerRng,
     });
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
@@ -406,7 +695,7 @@ describe('GoldVault', () => {
       sequenceRng([0.01, COIN_ROLL.cash1], 0.99),
     ];
     let idx = 0;
-    const second = renderGoldVault({
+    const second = await renderGoldVaultReady({
       createSpinRng: () => rngQueue[idx++] ?? (() => 0.99),
     });
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
@@ -425,7 +714,7 @@ describe('GoldVault', () => {
     expect(useWallet.getState().balance).toBe(11140);
   });
 
-  it('respects prefers-reduced-motion during spin', () => {
+  it('respects prefers-reduced-motion during spin and settles in REDUCED_MOTION_SPIN_MS', async () => {
     vi.useFakeTimers();
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: query === '(prefers-reduced-motion: reduce)',
@@ -438,18 +727,46 @@ describe('GoldVault', () => {
       dispatchEvent: vi.fn(),
     }));
 
-    const { container } = renderGoldVault({
+    const { container } = await renderGoldVaultReady({
       createSpinRng: createThreeDiamondTopWinRng,
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
-    expect(container.querySelectorAll('.vault__reel-strip')).toHaveLength(0);
+    expect(
+      container.querySelector('[data-reduced-motion="true"]'),
+    ).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(REDUCED_MOTION_SPIN_MS);
     });
     expect(useWallet.getState().balance).toBe(1090);
     expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
+  });
+
+  it('keeps sound muted by default and plays only when unmuted after a user gesture', async () => {
+    vi.useFakeTimers();
+    await renderGoldVaultReady({
+      createSpinRng: createThreeDiamondTopWinRng,
+    });
+
+    // Default muted = true, even after gesture
+    window.dispatchEvent(new Event('pointerdown'));
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+    for (const h of howlInstances) {
+      expect(h.play).not.toHaveBeenCalled();
+    }
+
+    // Unmute -> next spin plays spinStart and paylineWin
+    useAudio.getState().setMuted(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    expect(getSoundByFile('spin-start').play).toHaveBeenCalledTimes(1);
+    act(() => {
+      vi.advanceTimersByTime(MAX_REEL_DURATION);
+    });
+    expect(getSoundByFile('payline-win').play).toHaveBeenCalledTimes(1);
   });
 
   it('handles insufficient balance and opens Settings via Add money', async () => {
@@ -464,6 +781,11 @@ describe('GoldVault', () => {
     );
 
     const spinButton = await screen.findByRole('button', { name: 'Spin' });
+    await waitFor(() => {
+      expect(getMockAssets().pending.length).toBeGreaterThan(0);
+    });
+    await resolveStageAssets();
+    await screen.findByTestId('pixi-application');
     expect(spinButton).toBeDisabled();
     expect(
       screen.getByText('Not enough balance for this bet.'),
@@ -477,12 +799,14 @@ describe('GoldVault', () => {
     await user.click(
       within(dialog).getByRole('button', { name: 'Close settings' }),
     );
-    expect(spinButton).toBeEnabled();
+    await waitFor(() => {
+      expect(spinButton).toBeEnabled();
+    });
   });
 
-  it('opens Paytable dialog showing jackpots, 8 regular symbols, bonus rules, and 20 paylines', async () => {
+  it('opens Paytable dialog showing jackpots, 8 regular symbols with sprite icons, bonus rules, and 20 paylines', async () => {
     const user = userEvent.setup();
-    renderGoldVault();
+    await renderGoldVaultReady();
 
     await user.click(screen.getByRole('button', { name: 'Paytable' }));
     const dialog = screen.getByRole('dialog', { name: 'Paytable' });
@@ -492,6 +816,13 @@ describe('GoldVault', () => {
     expect(within(dialog).getByText('Vault Diamond')).toBeInTheDocument();
     expect(within(dialog).getByText('Vault Bonus')).toBeInTheDocument();
     expect(within(dialog).getAllByRole('listitem')).toHaveLength(20);
+    const icons = dialog.querySelectorAll('img.paytable__icon');
+    expect(icons).toHaveLength(8);
+    for (const icon of icons) {
+      expect(icon).toHaveAttribute('alt', '');
+      expect(icon).toHaveAttribute('aria-hidden', 'true');
+      expect(icon.getAttribute('src')).toBeTruthy();
+    }
 
     await user.click(
       within(dialog).getByRole('button', { name: 'Close paytable' }),
@@ -499,9 +830,9 @@ describe('GoldVault', () => {
     expect(dialog).not.toHaveAttribute('open');
   });
 
-  it('announces losing spins with a changing live-region sequence prefix', () => {
+  it('announces losing spins with a changing live-region sequence prefix', async () => {
     vi.useFakeTimers();
-    renderGoldVault({ createSpinRng: createLosingRng });
+    await renderGoldVaultReady({ createSpinRng: createLosingRng });
 
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
     act(() => {

@@ -1,0 +1,11 @@
+playwright-cli -s=crown-cascade-pixi-visuals run-code (goto /games/crown-cascade, record responses + console errors/warnings)
+Loading status text at load: "Loading the royal treasury…\n\n0%"
+Canvas bounding box: x=369 y=176 width=542 height=451 (viewport 1280x720)
+Console after load: Total messages: 0 (Errors: 0, Warnings: 0)
+Responses (status url):
+200 /games/crown-cascade
+200 assets/CrownCascade-CkTnCUpe.js, CrownCascade-c0C5nyLz.css, reducedMotion-eVwvV3qR.js (+css), rng, CanvasPool, BatchableSprite, canvasUtils, getTexelRangeBoxes, RenderTargetSystem, WebGLRenderer, browserAll, init
+200 scepter-7D2jdaFx.svg goblet-jBBjoiej.svg ring-Dp9mqAG2.svg amethyst-C6AUfjj_.svg ruby-BSwKs6Sb.svg sapphire-CIwUh75v.svg emerald-BdFjGwmp.svg  
+200 sparkle-C4p_QG1V.svg crown-B3d9XIE8.svg palace-background-CmgfXFzQ.svg
+200 spin-BqMeOvK0.webm land-aC-OmzyZ.webm chime-8yHhxlLI.webm spot-Dt6Z1LSx.webm win-BXbXzhrj.webm fanfare-Csw3yrg9.webm   (preloaded while muted)
+All 10 SVGs: 200. No error or warning console messages.

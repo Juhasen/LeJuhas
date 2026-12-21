@@ -1,0 +1,20 @@
+Command: Inspect dist/index.html, dist/assets/index-CzJLiE-K.js, and dist/assets/GoldVault-Bvs7guZ1.js after `npm run build`.
+
+Entry HTML script: /assets/index-CzJLiE-K.js (327.5 kB)
+GoldVault chunk: /assets/GoldVault-Bvs7guZ1.js (70.1 kB)
+
+Entry JS asset/module reference check:
+- Gold Vault sprite/audio filenames in entry JS: 0 matches
+- WebGLRenderer / WebGPURenderer static imports in entry JS: 0 matches
+- `pixi` matches (7): Vite lazy route `__vite__mapDeps` table and dynamic `import("./PixiDemo-5u0vun0O.js")` only
+- `soundManager` matches (2): Vite lazy route `__vite__mapDeps` table (`assets/soundManager-DPsz9Y68.js`, `assets/soundManager-DzYQytin.css`) only
+- `GoldVault-` matches (3): Vite lazy route `__vite__mapDeps` table and dynamic `import("./GoldVault-Bvs7guZ1.js")` only
+
+GoldVault JS chunk references:
+- `vault-bg`: 2
+- `sym-diamond`: 2
+- `coin-major`: 2
+- `gold-spark`: 2
+- `bonus-trigger`: 2
+- `jackpot-reveal`: 4
+- `soundManager`: 1

@@ -23,24 +23,76 @@ Per-Game assets live beside each Game under `src/games/<slug>/assets/` (matching
 
 ## Asset Tracking Table
 
-| File                                                   | Game           | Type         | Source                                | License | Attribution |
-| ------------------------------------------------------ | -------------- | ------------ | ------------------------------------- | ------- | ----------- |
-| `src/pixi/assets/demo-chip.svg`                        | `_pixi-demo`   | Sprite (SVG) | Original (authored in repo)           | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/sprites/bar.svg`        | `slot-machine` | Sprite (SVG) | AI-generated for this project         | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/sprites/bell.svg`       | `slot-machine` | Sprite (SVG) | AI-generated for this project         | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/sprites/cabinet.svg`    | `slot-machine` | Sprite (SVG) | AI-generated for this project         | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/sprites/cherry.svg`     | `slot-machine` | Sprite (SVG) | AI-generated for this project         | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/sprites/coin.svg`       | `slot-machine` | Sprite (SVG) | AI-generated for this project         | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/sprites/diamond.svg`    | `slot-machine` | Sprite (SVG) | AI-generated for this project         | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/sprites/grape.svg`      | `slot-machine` | Sprite (SVG) | AI-generated for this project         | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/sprites/lemon.svg`      | `slot-machine` | Sprite (SVG) | AI-generated for this project         | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/sprites/seven.svg`      | `slot-machine` | Sprite (SVG) | AI-generated for this project         | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/sprites/spark.svg`      | `slot-machine` | Sprite (SVG) | AI-generated for this project         | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/audio/coin-payout.webm` | `slot-machine` | Audio (webm) | Synthesized in repo (ffmpeg aevalsrc) | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/audio/coin-payout.mp3`  | `slot-machine` | Audio (mp3)  | Synthesized in repo (ffmpeg aevalsrc) | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/audio/reel-spin.webm`   | `slot-machine` | Audio (webm) | Synthesized in repo (ffmpeg aevalsrc) | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/audio/reel-spin.mp3`    | `slot-machine` | Audio (mp3)  | Synthesized in repo (ffmpeg aevalsrc) | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/audio/reel-stop.webm`   | `slot-machine` | Audio (webm) | Synthesized in repo (ffmpeg aevalsrc) | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/audio/reel-stop.mp3`    | `slot-machine` | Audio (mp3)  | Synthesized in repo (ffmpeg aevalsrc) | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/audio/win-bell.webm`    | `slot-machine` | Audio (webm) | Synthesized in repo (ffmpeg aevalsrc) | CC0     | LeJuhas     |
-| `src/games/slot-machine/assets/audio/win-bell.mp3`     | `slot-machine` | Audio (mp3)  | Synthesized in repo (ffmpeg aevalsrc) | CC0     | LeJuhas     |
+| File                                                           | Game            | Type             | Source                                          | License | Attribution |
+| -------------------------------------------------------------- | --------------- | ---------------- | ----------------------------------------------- | ------- | ----------- |
+| `src/pixi/assets/demo-chip.svg`                                | `_pixi-demo`    | Sprite (SVG)     | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/sapphire.svg`          | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/emerald.svg`           | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/ruby.svg`              | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/amethyst.svg`          | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/goblet.svg`            | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/ring.svg`              | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/scepter.svg`           | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/crown.svg`             | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/palace-background.svg` | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/sprites/sparkle.svg`           | `crown-cascade` | Sprite (SVG)     | AI-generated for LeJuhas (SVG authored in repo) | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/spin.webm`               | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/spin.mp3`                | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/land.webm`               | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/land.mp3`                | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/chime.webm`              | `crown-cascade` | Audio sprite     | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/chime.mp3`               | `crown-cascade` | Audio sprite     | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/spot.webm`               | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/spot.mp3`                | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/win.webm`                | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/win.mp3`                 | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/fanfare.webm`            | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/crown-cascade/assets/audio/fanfare.mp3`             | `crown-cascade` | Audio            | Synthesised for LeJuhas with ffmpeg             | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/vault-bg.webp`            | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/vault-bonus-bg.webp`      | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/vault-lock-frame.webp`    | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/gold-spark.webp`          | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-j.webp`               | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-q.webp`               | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-k.webp`               | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-a.webp`               | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-cash.webp`            | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-key.webp`             | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-bag.webp`             | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-diamond.webp`         | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/coin-cash.webp`           | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/coin-mini.webp`           | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/coin-minor.webp`          | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/coin-major.webp`          | `gold-vault`    | Sprite (WebP)    | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/spin-start.ogg`             | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/spin-start.mp3`             | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/reel-stop.ogg`              | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/reel-stop.mp3`              | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/payline-win.ogg`            | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/payline-win.mp3`            | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/bonus-trigger.ogg`          | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/bonus-trigger.mp3`          | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/respin-start.ogg`           | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/respin-start.mp3`           | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/coin-lock.ogg`              | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/coin-lock.mp3`              | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/jackpot-reveal.ogg`         | `gold-vault`    | Audio (Opus/OGG) | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/jackpot-reveal.mp3`         | `gold-vault`    | Audio (MP3)      | Original (authored in repo)                     | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/bar.svg`                | `slot-machine`  | Sprite (SVG)     | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/bell.svg`               | `slot-machine`  | Sprite (SVG)     | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/cabinet.svg`            | `slot-machine`  | Sprite (SVG)     | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/cherry.svg`             | `slot-machine`  | Sprite (SVG)     | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/coin.svg`               | `slot-machine`  | Sprite (SVG)     | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/diamond.svg`            | `slot-machine`  | Sprite (SVG)     | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/grape.svg`              | `slot-machine`  | Sprite (SVG)     | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/lemon.svg`              | `slot-machine`  | Sprite (SVG)     | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/seven.svg`              | `slot-machine`  | Sprite (SVG)     | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/sprites/spark.svg`              | `slot-machine`  | Sprite (SVG)     | AI-generated for this project                   | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/coin-payout.webm`         | `slot-machine`  | Audio (webm)     | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/coin-payout.mp3`          | `slot-machine`  | Audio (mp3)      | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/reel-spin.webm`           | `slot-machine`  | Audio (webm)     | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/reel-spin.mp3`            | `slot-machine`  | Audio (mp3)      | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/reel-stop.webm`           | `slot-machine`  | Audio (webm)     | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/reel-stop.mp3`            | `slot-machine`  | Audio (mp3)      | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/win-bell.webm`            | `slot-machine`  | Audio (webm)     | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |
+| `src/games/slot-machine/assets/audio/win-bell.mp3`             | `slot-machine`  | Audio (mp3)      | Synthesized in repo (ffmpeg aevalsrc)           | CC0     | LeJuhas     |

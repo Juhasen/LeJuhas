@@ -1,0 +1,17 @@
+$ npm run build            (exit 0)
+$ npx vite preview --port 4187 --strictPort
+$ curl.exe -s -o NUL -w "%{http_code}" http://localhost:4187/
+200
+$ curl.exe -s -o NUL -w "%{http_code}" http://localhost:4187/games/crown-cascade
+200
+$ git diff main --stat -- src/games/crown-cascade/math.ts
+(empty)
+$ grep -nE "@keyframes|animation:" src/games/crown-cascade/crown-cascade.css
+(no output, exit 1)
+
+Bundle inspection of dist/assets (node string search, index-Cxq17Lhc.js = entry chunk):
+ entry chunk: contains only the lazy route entry {slug:`crown-cascade`,...}; no 'sapphire', '.webm', 'Howl', 'WebGLRenderer'
+ CrownCascade-CkTnCUpe.js (lazy chunk, 33.3K): references pixi, Howler sound manifest, chime-8yHhxlLI.webm, sapphire-CIwUh75v.svg; 0 data:image / data:audio URIs
+ Emitted as separate files: 8 symbol SVGs, palace-background-*.svg, sparkle-*.svg, spin/land/chime/spot/win/fanfare as .webm and .mp3
+ Pixi renderer chunks (WebGLRenderer, RenderTargetSystem, reducedMotion-*.js) are separate lazy chunks
+ASSETS.md: 22 crown-cascade rows; all 22 files under src/games/crown-cascade/assets/{sprites,audio} listed.

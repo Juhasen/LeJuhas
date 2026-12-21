@@ -1,8 +1,11 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAudio } from '../../audio/audioStore.ts';
+import { resetSoundManagerForTests } from '../../audio/soundManager.ts';
 import { formatBalance } from '../../lib/formatBalance.ts';
 import { useWallet } from '../../wallet/walletStore.ts';
+import type { CascadeSceneProps } from './CascadeScene.tsx';
 import { CrownCascade, type CrownCascadeProps } from './CrownCascade.tsx';
 import {
   GRID_COLS,
@@ -12,6 +15,90 @@ import {
   getClusterBaseMultiplier,
   type CascadeSymbolId,
 } from './math.ts';
+import { computeFallRows } from './tumbleMotion.ts';
+
+interface MockHowlRecord {
+  src: string[];
+  play: ReturnType<typeof vi.fn>;
+}
+
+const { assetsMock, howls } = vi.hoisted(() => ({
+  assetsMock: {} as ReturnType<
+    typeof import('../../test/mockPixi.tsx').createAssetsMock
+  >,
+  howls: [] as MockHowlRecord[],
+}));
+
+vi.mock('@pixi/react', async () => {
+  const { createPixiReactMock } = await import('../../test/mockPixi.tsx');
+  return createPixiReactMock();
+});
+
+vi.mock('pixi.js', async () => {
+  const { createAssetsMock } = await import('../../test/mockPixi.tsx');
+  Object.assign(assetsMock, createAssetsMock());
+  return {
+    Assets: assetsMock.Assets,
+    Container: class {},
+    Sprite: class {},
+    Graphics: class {},
+    Text: class {},
+    Texture: { EMPTY: {} },
+  };
+});
+
+vi.mock('howler', () => {
+  class MockHowl {
+    play = vi.fn();
+    stop = vi.fn();
+    unload = vi.fn();
+    constructor(opts: { src: string[] }) {
+      howls.push({ src: opts.src, play: this.play });
+    }
+  }
+  return {
+    Howl: MockHowl,
+    Howler: {
+      mute: vi.fn(),
+      ctx: { resume: vi.fn(() => Promise.resolve()) },
+    },
+  };
+});
+
+vi.mock('./CascadeScene.tsx', () => ({
+  CascadeScene({
+    phase,
+    phaseKey,
+    reducedMotion,
+    fallRows,
+  }: CascadeSceneProps) {
+    const falling =
+      fallRows === null
+        ? undefined
+        : fallRows.flat().every((rows) => rows === GRID_ROWS)
+          ? 'all'
+          : fallRows.flat().join(',');
+    return (
+      <div
+        data-testid="cascade-scene"
+        data-phase={phase}
+        data-phase-key={phaseKey}
+        data-reduced-motion={String(reducedMotion)}
+        data-falling={falling}
+      />
+    );
+  },
+}));
+
+function howlFor(name: string): MockHowlRecord {
+  const howl = howls.find((h) => h.src.some((src) => src.includes(name)));
+  if (!howl) throw new Error(`No Howl loaded for ${name}`);
+  return howl;
+}
+
+function allPlayCalls(): unknown[][] {
+  return howls.flatMap((h) => h.play.mock.calls);
+}
 
 const TOTAL_WEIGHT = SYMBOLS.reduce((sum, s) => sum + s.weight, 0);
 
@@ -59,22 +146,98 @@ function makeNonWinningFlat(): CascadeSymbolId[] {
 
 const FAST_DELAYS = { highlight: 100, drop: 80, reduced: 40 } as const;
 
-function renderCrownCascade(props: CrownCascadeProps = {}) {
-  return render(
+async function flushAssetLoads() {
+  for (const load of assetsMock.pending.splice(0)) load.resolve();
+  await act(async () => {});
+}
+
+async function renderCrownCascade(
+  props: CrownCascadeProps = {},
+  { loadAssets = true }: { loadAssets?: boolean } = {},
+) {
+  const view = render(
     <MemoryRouter>
       <CrownCascade stepDelayMs={FAST_DELAYS} {...props} />
     </MemoryRouter>,
   );
+  if (loadAssets) await flushAssetLoads();
+  return view;
+}
+
+function mockReducedMotion(): () => void {
+  const originalMatchMedia = window.matchMedia;
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: (query: string) =>
+      ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  });
+  return () =>
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: originalMatchMedia,
+    });
+}
+
+// Two Tumbles: 6 sapphires clear, then 5 emeralds land on now-marked spots.
+function createTwoStepRng(): () => number {
+  const twoStep = makeNonWinningFlat();
+  for (let c = 0; c < 5; c++) {
+    twoStep[4 * GRID_COLS + c] = 'sapphire';
+    twoStep[3 * GRID_COLS + c] = 'emerald';
+    twoStep[2 * GRID_COLS + c] = c % 2 === 0 ? 'ruby' : 'amethyst';
+  }
+  twoStep[4 * GRID_COLS + 5] = 'goblet';
+  twoStep[3 * GRID_COLS + 5] = 'ring';
+  twoStep[3 * GRID_COLS + 4] = 'sapphire';
+  twoStep[2 * GRID_COLS + 4] = 'emerald';
+  twoStep[1 * GRID_COLS + 4] = 'ruby';
+
+  const refill: CascadeSymbolId[] = [
+    'goblet',
+    'ring',
+    'scepter',
+    'ruby',
+    'amethyst',
+    'goblet',
+    'ring',
+    'scepter',
+    'ruby',
+    'amethyst',
+    'goblet',
+  ];
+  return createGridRng(twoStep, refill);
+}
+
+function createScatterTriggerRng(): () => number {
+  const triggerGrid = makeNonWinningFlat();
+  triggerGrid[0] = 'crown';
+  triggerGrid[7] = 'crown';
+  triggerGrid[14] = 'crown';
+  triggerGrid[21] = 'crown';
+  return createGridRng(triggerGrid);
 }
 
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  assetsMock.reset();
+  howls.length = 0;
 });
 
 describe('CrownCascade', () => {
-  it('renders a 6x5 grid, bet presets, Paytable trigger, initial status, and Spin button', () => {
-    renderCrownCascade();
+  it('renders a 6x5 grid, bet presets, Paytable trigger, initial status, and Spin button', async () => {
+    await renderCrownCascade();
 
     const grid = screen.getByRole('group', { name: 'Crown Cascade grid' });
     expect(grid.querySelectorAll('[data-symbol]')).toHaveLength(30);
@@ -94,10 +257,12 @@ describe('CrownCascade', () => {
     ).toBeInTheDocument();
   });
 
-  it('deducts bet on a 0-tumble losing spin and settles after a single drop delay', () => {
+  it('deducts bet on a 0-tumble losing spin and settles after a single drop delay', async () => {
     vi.useFakeTimers();
     const losingFlat = makeNonWinningFlat();
-    renderCrownCascade({ createSpinRng: () => createGridRng(losingFlat) });
+    await renderCrownCascade({
+      createSpinRng: () => createGridRng(losingFlat),
+    });
 
     fireEvent.click(screen.getByRole('radio', { name: '25' }));
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
@@ -115,48 +280,21 @@ describe('CrownCascade', () => {
     );
   });
 
-  it('animates each tumble step with running total, updates Multiplier Spot badges, credits on settle, and resets spots on next base spin', () => {
+  it('animates each tumble step with running total, updates Multiplier Spot badges, credits on settle, and resets spots on next base spin', async () => {
     vi.useFakeTimers();
 
     // 2-step tumble:
     // Step 1: 6 sapphires at (4,0..4) + (3,4) -> marks those spots (1x)
     // Step 2: (3,0..3) + (2,4) emeralds fall into (4,0..4) -> 5 emeralds on 2nd hit (2x each = 10x)!
-    const twoStep = makeNonWinningFlat();
-    for (let c = 0; c < 5; c++) {
-      twoStep[4 * GRID_COLS + c] = 'sapphire';
-      twoStep[3 * GRID_COLS + c] = 'emerald';
-      twoStep[2 * GRID_COLS + c] = c % 2 === 0 ? 'ruby' : 'amethyst';
-    }
-    twoStep[4 * GRID_COLS + 5] = 'goblet';
-    twoStep[3 * GRID_COLS + 5] = 'ring';
-    twoStep[3 * GRID_COLS + 4] = 'sapphire';
-    twoStep[2 * GRID_COLS + 4] = 'emerald';
-    twoStep[1 * GRID_COLS + 4] = 'ruby';
-
-    const refill: CascadeSymbolId[] = [
-      'goblet',
-      'ring',
-      'scepter',
-      'ruby',
-      'amethyst',
-      'goblet',
-      'ring',
-      'scepter',
-      'ruby',
-      'amethyst',
-      'goblet',
-    ];
     const losingFlat = makeNonWinningFlat();
 
     let spinCall = 0;
     const createSpinRng = () => {
       spinCall++;
-      return spinCall === 1
-        ? createGridRng(twoStep, refill)
-        : createGridRng(losingFlat);
+      return spinCall === 1 ? createTwoStepRng() : createGridRng(losingFlat);
     };
 
-    renderCrownCascade({ createSpinRng });
+    await renderCrownCascade({ createSpinRng });
 
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
     expect(useWallet.getState().balance).toBe(990);
@@ -210,16 +348,10 @@ describe('CrownCascade', () => {
     expect(grid.querySelectorAll('[data-spot-multiplier]')).toHaveLength(0);
   });
 
-  it('triggers Free Spins on 4+ Crown Scatters, deducts 0, locks Bet, and persists Multiplier Spots across Free Spins', () => {
+  it('triggers Free Spins on 4+ Crown Scatters, deducts 0, locks Bet, and persists Multiplier Spots across Free Spins', async () => {
     vi.useFakeTimers();
 
     // Base spin: 4 crowns, no cluster win
-    const triggerGrid = makeNonWinningFlat();
-    triggerGrid[0] = 'crown';
-    triggerGrid[7] = 'crown';
-    triggerGrid[14] = 'crown';
-    triggerGrid[21] = 'crown';
-
     // Free Spin 1: 5 sapphires in bottom row cols 0..4 -> marks those 5 cells (hits=1)
     const fs1Grid = makeNonWinningFlat();
     for (let c = 0; c < 5; c++) {
@@ -241,12 +373,12 @@ describe('CrownCascade', () => {
     let call = 0;
     const createSpinRng = () => {
       call++;
-      if (call === 1) return createGridRng(triggerGrid);
+      if (call === 1) return createScatterTriggerRng();
       if (call === 2) return createGridRng(fs1Grid, refill);
       return createGridRng(fs2Grid, refill);
     };
 
-    renderCrownCascade({ createSpinRng });
+    await renderCrownCascade({ createSpinRng });
 
     // Base spin triggers Free Spins
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
@@ -289,7 +421,7 @@ describe('CrownCascade', () => {
     expect(useWallet.getState().balance).toBe(990 + fs1Win + fs2Win);
   });
 
-  it('clears stale base-spin Multiplier Spots immediately when Free Spin 1 starts after a winning trigger spin', () => {
+  it('clears stale base-spin Multiplier Spots immediately when Free Spin 1 starts after a winning trigger spin', async () => {
     vi.useFakeTimers();
 
     // Base spin: 5 sapphires in bottom row cols 0..4 + 4 crowns in top rows
@@ -321,7 +453,7 @@ describe('CrownCascade', () => {
         : createGridRng(losingFs1);
     };
 
-    renderCrownCascade({ createSpinRng });
+    await renderCrownCascade({ createSpinRng });
 
     // Base spin wins cluster (marks 5 spots) and awards 10 Free Spins
     fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
@@ -349,7 +481,7 @@ describe('CrownCascade', () => {
     expect(grid.querySelectorAll('[data-spot-hits]')).toHaveLength(0);
   });
 
-  it('announces max win cap when a Spin hits 5,000x Bet', () => {
+  it('announces max win cap when a Spin hits 5,000x Bet', async () => {
     vi.useFakeTimers();
 
     // All 30 cells scepter (15+ tier = 180x) -> keep refilling scepters so spots escalate to 5,000x cap
@@ -357,7 +489,7 @@ describe('CrownCascade', () => {
       { length: GRID_ROWS * GRID_COLS },
       () => 'scepter' as const,
     );
-    renderCrownCascade({
+    await renderCrownCascade({
       createSpinRng: () => createGridRng(allScepter, ['scepter']),
     });
 
@@ -373,24 +505,9 @@ describe('CrownCascade', () => {
     expect(screen.getAllByRole('status')[0]).toHaveTextContent(/max win cap/i);
   });
 
-  it('steps through tumble grids using reduced delay when prefers-reduced-motion is active', () => {
+  it('steps through tumble grids using reduced delay when prefers-reduced-motion is active', async () => {
     vi.useFakeTimers();
-    const originalMatchMedia = window.matchMedia;
-    Object.defineProperty(window, 'matchMedia', {
-      configurable: true,
-      writable: true,
-      value: (query: string) =>
-        ({
-          matches: query === '(prefers-reduced-motion: reduce)',
-          media: query,
-          onchange: null,
-          addListener: () => {},
-          removeListener: () => {},
-          addEventListener: () => {},
-          removeEventListener: () => {},
-          dispatchEvent: () => false,
-        }) as MediaQueryList,
-    });
+    const restoreMatchMedia = mockReducedMotion();
 
     try {
       const winGrid = makeNonWinningFlat();
@@ -408,7 +525,7 @@ describe('CrownCascade', () => {
         'amethyst',
       ];
 
-      renderCrownCascade({
+      await renderCrownCascade({
         createSpinRng: () => createGridRng(winGrid, refill),
       });
 
@@ -425,19 +542,19 @@ describe('CrownCascade', () => {
         vi.advanceTimersByTime(FAST_DELAYS.reduced);
       });
       expect(screen.getByRole('button', { name: 'Spin' })).toBeEnabled();
+      expect(screen.getByTestId('cascade-scene')).toHaveAttribute(
+        'data-reduced-motion',
+        'true',
+      );
     } finally {
-      Object.defineProperty(window, 'matchMedia', {
-        configurable: true,
-        writable: true,
-        value: originalMatchMedia,
-      });
+      restoreMatchMedia();
     }
   });
 
-  it('disables Spin on insufficient balance and wires Add money to onOpenSettings', () => {
+  it('disables Spin on insufficient balance and wires Add money to onOpenSettings', async () => {
     useWallet.setState({ balance: 5 });
     const onOpenSettings = vi.fn();
-    renderCrownCascade({ onOpenSettings });
+    await renderCrownCascade({ onOpenSettings });
 
     expect(screen.getByRole('button', { name: 'Spin' })).toBeDisabled();
     expect(
@@ -448,7 +565,7 @@ describe('CrownCascade', () => {
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
   });
 
-  it('credits pending payout once on unmount mid-tumble without double-crediting', () => {
+  it('credits pending payout once on unmount mid-tumble without double-crediting', async () => {
     vi.useFakeTimers();
 
     const winGrid = makeNonWinningFlat();
@@ -465,7 +582,7 @@ describe('CrownCascade', () => {
       'amethyst',
     ];
 
-    const { unmount } = renderCrownCascade({
+    const { unmount } = await renderCrownCascade({
       createSpinRng: () => createGridRng(winGrid, refill),
     });
 
@@ -483,8 +600,8 @@ describe('CrownCascade', () => {
     expect(useWallet.getState().balance).toBe(990 + expectedWin);
   });
 
-  it('opens and closes CrownPaytableDialog showing paying symbols, cluster tiers, and game rules', () => {
-    renderCrownCascade();
+  it('opens and closes CrownPaytableDialog showing paying symbols, cluster tiers, and game rules', async () => {
+    await renderCrownCascade();
 
     fireEvent.click(screen.getByRole('button', { name: 'Paytable' }));
     const dialog = screen.getByRole('dialog', {
@@ -500,5 +617,120 @@ describe('CrownCascade', () => {
       within(dialog).getByRole('button', { name: 'Close paytable' }),
     );
     expect(dialog).not.toHaveAttribute('open');
+  });
+
+  it('shows a loading status in the board region until assets load, keeping the hidden grid in both states', async () => {
+    await renderCrownCascade({}, { loadAssets: false });
+
+    const board = screen.getByRole('region', { name: 'Crown Cascade board' });
+    expect(within(board).getByRole('status')).toHaveTextContent(
+      'Loading the royal treasury…',
+    );
+    expect(screen.queryByTestId('cascade-scene')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: 'Crown Cascade grid' }),
+    ).toBeInTheDocument();
+
+    await flushAssetLoads();
+
+    expect(within(board).queryByRole('status')).not.toBeInTheDocument();
+    expect(within(board).getByTestId('cascade-scene')).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: 'Crown Cascade grid' }),
+    ).toBeInTheDocument();
+  });
+
+  it('feeds the scene the phase, a new phase key and the fall distances for each state-machine step', async () => {
+    vi.useFakeTimers();
+    await renderCrownCascade({ createSpinRng: createTwoStepRng });
+
+    const scene = screen.getByTestId('cascade-scene');
+    expect(scene).toHaveAttribute('data-phase', 'idle');
+    expect(scene).toHaveAttribute('data-reduced-motion', 'false');
+    const idleKey = Number(scene.getAttribute('data-phase-key'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    expect(scene).toHaveAttribute('data-phase', 'clearing');
+    expect(scene).toHaveAttribute('data-falling', 'all');
+    const clearingKey = Number(scene.getAttribute('data-phase-key'));
+    expect(clearingKey).toBeGreaterThan(idleKey);
+
+    act(() => {
+      vi.advanceTimersByTime(FAST_DELAYS.highlight);
+    });
+    const step1Cleared = new Set(['4-0', '4-1', '4-2', '4-3', '4-4', '3-4']);
+    expect(scene).toHaveAttribute('data-phase', 'dropping');
+    expect(scene).toHaveAttribute(
+      'data-falling',
+      computeFallRows(step1Cleared).flat().join(','),
+    );
+    expect(Number(scene.getAttribute('data-phase-key'))).toBeGreaterThan(
+      clearingKey,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(FAST_DELAYS.drop);
+    });
+    expect(scene).toHaveAttribute('data-phase', 'clearing');
+    expect(scene).not.toHaveAttribute('data-falling');
+  });
+
+  it('plays no sound while muted', async () => {
+    vi.useFakeTimers();
+    resetSoundManagerForTests();
+    fireEvent.pointerDown(window);
+    await renderCrownCascade({ createSpinRng: createTwoStepRng });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    act(() => {
+      vi.advanceTimersByTime(2 * (FAST_DELAYS.highlight + FAST_DELAYS.drop));
+    });
+
+    expect(howls.length).toBeGreaterThan(0);
+    expect(allPlayCalls()).toEqual([]);
+  });
+
+  it('plays the spin whoosh, a rising chime per Tumble and the win jingle once the Spin settles', async () => {
+    vi.useFakeTimers();
+    useAudio.setState({ muted: false });
+    resetSoundManagerForTests();
+    fireEvent.pointerDown(window);
+    await renderCrownCascade({ createSpinRng: createTwoStepRng });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    expect(howlFor('spin').play).toHaveBeenCalledTimes(1);
+    expect(howlFor('chime').play.mock.calls).toEqual([['t1']]);
+
+    act(() => {
+      vi.advanceTimersByTime(FAST_DELAYS.highlight + FAST_DELAYS.drop);
+    });
+    expect(howlFor('chime').play.mock.calls).toEqual([['t1'], ['t2']]);
+
+    act(() => {
+      vi.advanceTimersByTime(FAST_DELAYS.highlight + FAST_DELAYS.drop - 1);
+    });
+    expect(howlFor('win').play).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(howlFor('win').play).toHaveBeenCalledTimes(1);
+    expect(howlFor('fanfare').play).not.toHaveBeenCalled();
+  });
+
+  it('plays the crown fanfare instead of the win jingle when Free Spins trigger', async () => {
+    vi.useFakeTimers();
+    useAudio.setState({ muted: false });
+    resetSoundManagerForTests();
+    fireEvent.pointerDown(window);
+    await renderCrownCascade({ createSpinRng: createScatterTriggerRng });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Spin' }));
+    act(() => {
+      vi.advanceTimersByTime(FAST_DELAYS.drop);
+    });
+
+    expect(howlFor('fanfare').play).toHaveBeenCalledTimes(1);
+    expect(howlFor('win').play).not.toHaveBeenCalled();
   });
 });
