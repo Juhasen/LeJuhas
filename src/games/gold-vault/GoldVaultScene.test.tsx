@@ -187,4 +187,62 @@ describe('GoldVaultScene', () => {
     });
     expect(onReelStop).not.toHaveBeenCalled();
   });
+
+  it('does not resurrect an auto-cleared jackpot reveal crest on re-render with the same reveal id', () => {
+    let now = 20_000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+
+    const grid = generateGrid(createRng(7));
+    const bonus = startBonus(makeAllCoinGrid(), 10);
+
+    const { container, rerender } = render(
+      <GoldVaultScene
+        grid={grid}
+        bonus={bonus}
+        activeWins={[]}
+        isSpinning={false}
+        isRespinning={false}
+        reelStrips={null}
+        reelDurationsMs={REEL_DURATIONS_MS}
+        spinId={1}
+        reducedMotion={false}
+        jackpotReveal={{ id: 1, tier: 'major', amountText: '2 500 zł' }}
+      />,
+    );
+
+    const latestTick = () => tickCallbacks[tickCallbacks.length - 1];
+    const revealNode = container.querySelector(
+      'pixicontainer[label="jackpot-reveal"]',
+    ) as unknown as { visible?: boolean } | null;
+    expect(revealNode).not.toBeNull();
+
+    // Advance past 1.8s auto-clear lifetime
+    now += 1900;
+    act(() => {
+      latestTick()({ deltaMS: 16 });
+    });
+    expect(revealNode?.visible).toBe(false);
+
+    // Re-render with a fresh object reference for the same reveal id (e.g. currency change)
+    rerender(
+      <GoldVaultScene
+        grid={grid}
+        bonus={bonus}
+        activeWins={[]}
+        isSpinning={false}
+        isRespinning={false}
+        reelStrips={null}
+        reelDurationsMs={REEL_DURATIONS_MS}
+        spinId={1}
+        reducedMotion={false}
+        jackpotReveal={{ id: 1, tier: 'major', amountText: '$2,500' }}
+      />,
+    );
+
+    now += 16;
+    act(() => {
+      latestTick()({ deltaMS: 16 });
+    });
+    expect(revealNode?.visible).toBe(false);
+  });
 });

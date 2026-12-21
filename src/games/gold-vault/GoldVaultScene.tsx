@@ -254,6 +254,8 @@ export function GoldVaultScene({
   const shakeStartMsRef = useRef<number | null>(null);
   const respinPulseStartMsRef = useRef<number | null>(null);
   const revealStartMsRef = useRef<number | null>(null);
+  const lastRevealIdRef = useRef<number | null>(null);
+  const reducedMotionRef = useRef(reducedMotion);
   const animClockRef = useRef(0);
 
   const sparkPoolRef = useRef<SparkParticle[]>(
@@ -365,6 +367,11 @@ export function GoldVaultScene({
     }
   }, [inBonus, isSpinning, reelStrips, spinId, reducedMotion]);
 
+  // Keep reducedMotionRef in sync synchronously without triggering reveal replay
+  useLayoutEffect(() => {
+    reducedMotionRef.current = reducedMotion;
+  }, [reducedMotion]);
+
   // Reset winning cell scales whenever reducedMotion toggles on or wins clear
   useEffect(() => {
     if (reducedMotion || isSpinning || activeWins.length === 0 || inBonus) {
@@ -373,6 +380,30 @@ export function GoldVaultScene({
       }
     }
   }, [reducedMotion, isSpinning, activeWins.length, inBonus]);
+
+  // Clear all in-flight motion (shake, slam, pip pulse, sparks) when reducedMotion turns on
+  useEffect(() => {
+    if (!reducedMotion) return;
+    shakeStartMsRef.current = null;
+    slamStartMsRef.current = null;
+    respinPulseStartMsRef.current = null;
+    rootRef.current?.position?.set?.(
+      baseLayoutRef.current.offsetX,
+      baseLayoutRef.current.offsetY,
+    );
+    for (const [, node] of lockedCellRefs.current) {
+      node.scale?.set?.(1);
+    }
+    for (const pip of pipRefs.current) {
+      pip?.scale?.set?.(1);
+    }
+    const pool = sparkPoolRef.current;
+    for (let i = 0; i < SPARK_POOL_SIZE; i++) {
+      pool[i].active = false;
+      const sprite = sparkRefs.current[i];
+      if (sprite) sprite.visible = false;
+    }
+  }, [reducedMotion]);
 
   // Emit sparks when base payline wins settle
   useEffect(() => {
@@ -429,17 +460,21 @@ export function GoldVaultScene({
     }
   }, [bonus, reducedMotion, emitSparks]);
 
-  // Track jackpot reveal animation lifecycle
+  // Track jackpot reveal animation lifecycle strictly once per unique reveal id
+  const revealId = jackpotReveal?.id ?? null;
   useEffect(() => {
-    if (!jackpotReveal) {
+    if (revealId === null) {
       revealStartMsRef.current = null;
+      lastRevealIdRef.current = null;
       return;
     }
+    if (lastRevealIdRef.current === revealId) return;
+    lastRevealIdRef.current = revealId;
     revealStartMsRef.current = performance.now();
-    if (!reducedMotion) {
+    if (!reducedMotionRef.current) {
       emitSparks(BOARD_W / 2, BOARD_H / 2, 18, 220);
     }
-  }, [jackpotReveal, reducedMotion, emitSparks]);
+  }, [revealId, emitSparks]);
 
   useTick((ticker) => {
     const dtSec = Math.min(0.05, ticker.deltaMS / 1000);
@@ -719,7 +754,7 @@ export function GoldVaultScene({
                   g.fill(active ? 0xf2c14e : 0x1c232b);
                   g.stroke({
                     width: 2.5,
-                    color: active ? 0xfff0b3 : 0x4a5869,
+                    color: active ? 0xfff0b3 : 0x5d6e82,
                   });
                 }}
               />
@@ -887,6 +922,7 @@ export function GoldVaultScene({
       {jackpotReveal && (
         <pixiContainer
           key={jackpotReveal.id}
+          label="jackpot-reveal"
           ref={revealRef}
           x={BOARD_W / 2}
           y={BOARD_H / 2}

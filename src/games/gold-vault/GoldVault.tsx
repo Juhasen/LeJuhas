@@ -1,5 +1,5 @@
 import './gold-vault.css';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { formatBalance } from '../../lib/formatBalance.ts';
 import { createRandomSeed, createRng } from '../../lib/rng.ts';
@@ -189,13 +189,17 @@ export function GoldVault({
     soundBankRef.current?.play('jackpotReveal');
   }
 
-  const sceneJackpotReveal: JackpotRevealState | null = jackpotReveal
-    ? {
-        id: jackpotReveal.id,
-        tier: jackpotReveal.tier,
-        amountText: formatBalance(jackpotReveal.amount, currency),
-      }
-    : null;
+  const sceneJackpotReveal = useMemo<JackpotRevealState | null>(
+    () =>
+      jackpotReveal
+        ? {
+            id: jackpotReveal.id,
+            tier: jackpotReveal.tier,
+            amountText: formatBalance(jackpotReveal.amount, currency),
+          }
+        : null,
+    [jackpotReveal, currency],
+  );
 
   function handleSpin() {
     if (!stageReady || isBusy || inBonus || settleTimerRef.current !== null) {
