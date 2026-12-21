@@ -23,6 +23,36 @@ Per-Game assets live beside each Game under `src/games/<slug>/assets/` (matching
 
 ## Asset Tracking Table
 
-| File                            | Game         | Type         | Source                      | License | Attribution |
-| ------------------------------- | ------------ | ------------ | --------------------------- | ------- | ----------- |
-| `src/pixi/assets/demo-chip.svg` | `_pixi-demo` | Sprite (SVG) | Original (authored in repo) | CC0     | LeJuhas     |
+| File                                                        | Game         | Type             | Source                      | License | Attribution |
+| ----------------------------------------------------------- | ------------ | ---------------- | --------------------------- | ------- | ----------- |
+| `src/pixi/assets/demo-chip.svg`                             | `_pixi-demo` | Sprite (SVG)     | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/vault-bg.webp`         | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/vault-bonus-bg.webp`   | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/vault-lock-frame.webp` | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/gold-spark.webp`       | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-j.webp`            | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-q.webp`            | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-k.webp`            | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-a.webp`            | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-cash.webp`         | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-key.webp`          | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-bag.webp`          | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/sym-diamond.webp`      | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/coin-cash.webp`        | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/coin-mini.webp`        | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/coin-minor.webp`       | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/sprites/coin-major.webp`       | `gold-vault` | Sprite (WebP)    | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/spin-start.ogg`          | `gold-vault` | Audio (Opus/OGG) | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/spin-start.mp3`          | `gold-vault` | Audio (MP3)      | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/reel-stop.ogg`           | `gold-vault` | Audio (Opus/OGG) | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/reel-stop.mp3`           | `gold-vault` | Audio (MP3)      | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/payline-win.ogg`         | `gold-vault` | Audio (Opus/OGG) | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/payline-win.mp3`         | `gold-vault` | Audio (MP3)      | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/bonus-trigger.ogg`       | `gold-vault` | Audio (Opus/OGG) | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/bonus-trigger.mp3`       | `gold-vault` | Audio (MP3)      | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/respin-start.ogg`        | `gold-vault` | Audio (Opus/OGG) | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/respin-start.mp3`        | `gold-vault` | Audio (MP3)      | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/coin-lock.ogg`           | `gold-vault` | Audio (Opus/OGG) | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/coin-lock.mp3`           | `gold-vault` | Audio (MP3)      | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/jackpot-reveal.ogg`      | `gold-vault` | Audio (Opus/OGG) | Original (authored in repo) | CC0     | LeJuhas     |
+| `src/games/gold-vault/assets/audio/jackpot-reveal.mp3`      | `gold-vault` | Audio (MP3)      | Original (authored in repo) | CC0     | LeJuhas     |
