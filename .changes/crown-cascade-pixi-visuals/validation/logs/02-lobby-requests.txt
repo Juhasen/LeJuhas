@@ -1,0 +1,7 @@
+playwright-cli -s=crown-cascade-pixi-visuals run-code (page.on request; reload "/" ; filter sprite/audio/pixi/CrownCascade URLs)
+### Result
+"{\n  \"total\": 3,\n  \"urls\": [\n    \"http://localhost:4187/\",\n    \"http://localhost:4187/assets/index-Cxq17Lhc.js\",\n    \"http://localhost:4187/assets/index-75xQLRy2.css\"\n  ],\n  \"cascadeOrPixiRequests\": []\n}"
+### Ran Playwright code
+```js
+await (async page => { const urls=[]; page.on('request', r=>urls.push(r.url())); await page.reload({waitUntil:'networkidle'}); const bad=urls.filter(u=>/sapphire|emerald|ruby|amethyst|goblet|ring|scepter|crown|palace|sparkle|chime|fanfare|spin|land|\.webm|\.mp3|reducedMotion|Renderer|CrownCascade/i.test(u)); return JSON.stringify({total:urls.length, urls, cascadeOrPixiRequests:bad}, null, 2); })(page);
+```

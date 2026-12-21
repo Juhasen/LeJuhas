@@ -1,0 +1,6 @@
+playwright-cli run-code: page.evaluate on window.Howler, sampling every 25 ms for 2.5 s after clicking Spin
+initial: {muted:true, n:6 howls, playing:[]}      (6 clips preloaded while muted)
+TopBar toggle clicked (unmuted), Spin: playing seen = ["spin-BqMeOvK0.webm","land-aC-OmzyZ.webm"]
+TopBar toggle clicked (muted again), Spin: playing seen = []; state {muted:true, playing:[]}
+Console errors: []
+Note: toggle button aria-label read "Mute sound" in all states (foundation TopBar, out of scope for this Delivery).
