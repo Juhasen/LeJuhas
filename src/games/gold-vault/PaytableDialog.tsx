@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import { formatBalance, type Currency } from '../../lib/formatBalance.ts';
+import { SYMBOL_SPRITE_URLS } from './assets.ts';
 import {
   BONUS_TRIGGER_COINS,
   GRID_CELLS,
@@ -112,9 +113,12 @@ export function PaytableDialog({
                   <tr key={symbol.id}>
                     <td>
                       <span className="paytable__symbol">
-                        <span className="paytable__glyph" aria-hidden="true">
-                          {symbol.glyph}
-                        </span>
+                        <img
+                          src={SYMBOL_SPRITE_URLS[symbol.id]}
+                          alt=""
+                          aria-hidden="true"
+                          className="paytable__icon"
+                        />
                         <span>{symbol.label}</span>
                       </span>
                     </td>

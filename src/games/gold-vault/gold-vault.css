@@ -385,6 +385,13 @@
   color: var(--text-muted);
 }
 
+.paytable__icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .paytable__mini-grid--5 {
   grid-template-columns: repeat(5, 0.45rem);
 }

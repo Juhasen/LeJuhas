@@ -492,6 +492,13 @@ describe('GoldVault', () => {
     expect(within(dialog).getByText('Vault Diamond')).toBeInTheDocument();
     expect(within(dialog).getByText('Vault Bonus')).toBeInTheDocument();
     expect(within(dialog).getAllByRole('listitem')).toHaveLength(20);
+    const icons = dialog.querySelectorAll('img.paytable__icon');
+    expect(icons).toHaveLength(8);
+    for (const icon of icons) {
+      expect(icon).toHaveAttribute('alt', '');
+      expect(icon).toHaveAttribute('aria-hidden', 'true');
+      expect(icon.getAttribute('src')).toBeTruthy();
+    }
 
     await user.click(
       within(dialog).getByRole('button', { name: 'Close paytable' }),
