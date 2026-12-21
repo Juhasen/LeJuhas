@@ -1,0 +1,39 @@
+﻿=== dist/index.html ===
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1410'/%3E%3Cpath d='M16 4l10 12-10 12L6 16z' fill='%23e6b54a'/%3E%3C/svg%3E"
+    />
+    <title>LeJuhas</title>
+    <script type="module" crossorigin src="/assets/index-BX96hS0K.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-75xQLRy2.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+
+=== Preload/reference check on dist/index.html ===
+Contains PixiDemo: False
+Contains WebGLRenderer/WebGPURenderer/CanvasRenderer: False
+Contains howler/pixi: False
+
+=== Entry chunk: index-BX96hS0K.js (335078 bytes) ===
+Contains 'howler'/'Howler': False
+Contains 'PixiStage'/'pixi-react'/'PIXI': False
+Contains 'WebGLRenderer'/'WebGPURenderer'/'CanvasRenderer': False
+References PixiDemo chunk (expected dynamic import string): PixiDemo-D_nK_Xnd.js PixiDemo-D_nK_Xnd.js
+Contains 'lejuhas-audio': True
+
+=== Lazy chunk: PixiDemo-D_nK_Xnd.js (450548 bytes) ===
+Contains 'Howler'/'Howl': True
+Contains 'pixi-stage'/'demo-chip': True
+Contains 'WebGLRenderer': True
+Contains 'WebGPURenderer': True
+Contains 'CanvasRenderer': True
