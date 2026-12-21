@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="wood" x1="0" y1="0" x2="0.3" y2="1">
+<stop offset="0" stop-color="#b07a45"/>
+<stop offset="0.55" stop-color="#8a5a2f"/>
+<stop offset="1" stop-color="#5e3a1d"/>
+</linearGradient>
+<radialGradient id="endgrain" cx="0.45" cy="0.4" r="0.65">
+<stop offset="0" stop-color="#e7bd82"/>
+<stop offset="0.7" stop-color="#c48e55"/>
+<stop offset="1" stop-color="#9a6535"/>
+</radialGradient></defs>
+<circle cx="64" cy="68" r="56" fill="#2b190c"/>
+<circle cx="64" cy="64" r="56" fill="url(#wood)" stroke="#3b2414" stroke-width="3"/>
+<circle cx="64" cy="64" r="45" fill="url(#endgrain)" stroke="#5e3a1d" stroke-width="2.5"/>
+<g fill="none" stroke="#8a5a30" stroke-width="1.4" opacity="0.4">
+<circle cx="62" cy="62" r="36"/><circle cx="62" cy="62" r="27"/><circle cx="62" cy="62" r="18"/><circle cx="62" cy="62" r="9"/>
+</g>
+<path d="M40 98 82 34" stroke="#2a170b" stroke-width="12" stroke-linecap="round"/>
+<path d="M40 98 82 34" stroke="#c98d4c" stroke-width="7" stroke-linecap="round"/>
+<path d="M70 28c12 0 26 8 30 22-10 5-24 4-34-4z" fill="#cfd9e0" stroke="#24313a" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M90 34c5 4 8 9 9 14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+</svg>

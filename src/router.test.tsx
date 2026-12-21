@@ -7,6 +7,8 @@ import { formatBalance } from './lib/formatBalance.ts';
 import { routes } from './router.tsx';
 
 // PixiJS games mount a PixiStage and a Howler sound bank (ADR 0002).
+// Keep Assets.load pending so PixiStage stays in its loading overlay and no
+// pixi* intrinsics reach jsdom.
 vi.mock('@pixi/react', async () => {
   const { createPixiReactMock } = await import('./test/mockPixi.tsx');
   return createPixiReactMock();
@@ -14,7 +16,7 @@ vi.mock('@pixi/react', async () => {
 
 vi.mock('pixi.js', () => ({
   Assets: {
-    load: vi.fn(() => Promise.resolve()),
+    load: vi.fn(() => new Promise(() => {})),
     get: vi.fn(() => ({})),
   },
   BlurFilter: class {},
@@ -34,6 +36,7 @@ vi.mock('howler', () => {
     play = vi.fn();
     stop = vi.fn();
     unload = vi.fn();
+    playing = vi.fn(() => false);
   }
   return {
     Howl: MockHowl,
