@@ -123,9 +123,11 @@ export function GoldVault({
   const [spinId, setSpinId] = useState(0);
   const [statusSeq, setStatusSeq] = useState(0);
   const [isPaytableOpen, setIsPaytableOpen] = useState(false);
-  const [jackpotReveal, setJackpotReveal] = useState<JackpotRevealState | null>(
-    null,
-  );
+  const [jackpotReveal, setJackpotReveal] = useState<{
+    readonly id: number;
+    readonly tier: JackpotId;
+    readonly amount: number;
+  } | null>(null);
 
   const paytableRef = useRef<HTMLDialogElement>(null);
   const settleTimerRef = useRef<number | null>(null);
@@ -182,13 +184,18 @@ export function GoldVault({
     setJackpotReveal({
       id: revealSeqRef.current,
       tier,
-      amountText: formatBalance(
-        betAmount * JACKPOTS[tier].multiplier,
-        currency,
-      ),
+      amount: betAmount * JACKPOTS[tier].multiplier,
     });
     soundBankRef.current?.play('jackpotReveal');
   }
+
+  const sceneJackpotReveal: JackpotRevealState | null = jackpotReveal
+    ? {
+        id: jackpotReveal.id,
+        tier: jackpotReveal.tier,
+        amountText: formatBalance(jackpotReveal.amount, currency),
+      }
+    : null;
 
   function handleSpin() {
     if (!stageReady || isBusy || inBonus || settleTimerRef.current !== null) {
@@ -427,7 +434,7 @@ export function GoldVault({
           reelDurationsMs={reelDurationsMs}
           spinId={spinId}
           reducedMotion={reducedMotion}
-          jackpotReveal={jackpotReveal}
+          jackpotReveal={sceneJackpotReveal}
           onReelStop={handleReelStop}
           onReadyChange={setStageReady}
         />

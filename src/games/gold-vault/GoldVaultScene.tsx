@@ -8,7 +8,13 @@ import {
   Texture,
   type TextStyleOptions,
 } from 'pixi.js';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import {
   COIN_SPRITE_ALIASES,
   SYMBOL_SPRITE_ALIASES,
@@ -240,6 +246,7 @@ export function GoldVaultScene({
   const lastScreenRef = useRef({ w: 0, h: 0 });
   const baseLayoutRef = useRef({ scale: 1, offsetX: 0, offsetY: 0 });
 
+  const activeSpinIdRef = useRef<number | null>(null);
   const spinStartMsRef = useRef(0);
   const firedStopsRef = useRef<Set<number>>(new Set());
   const slamStartMsRef = useRef<number | null>(null);
@@ -345,13 +352,27 @@ export function GoldVaultScene({
     };
   }, [inBonus]);
 
-  // Reset per-spin timing and fired reel-stop trackers
-  useEffect(() => {
-    if (isSpinning && reelStrips && !reducedMotion) {
-      spinStartMsRef.current = performance.now();
-      firedStopsRef.current.clear();
+  // Synchronously initialize per-spin timing before useTick registers/runs
+  useLayoutEffect(() => {
+    if (!inBonus && isSpinning && reelStrips && !reducedMotion) {
+      if (activeSpinIdRef.current !== spinId) {
+        activeSpinIdRef.current = spinId;
+        spinStartMsRef.current = performance.now();
+        firedStopsRef.current.clear();
+      }
+    } else if (!isSpinning) {
+      activeSpinIdRef.current = null;
     }
-  }, [isSpinning, reelStrips, spinId, reducedMotion]);
+  }, [inBonus, isSpinning, reelStrips, spinId, reducedMotion]);
+
+  // Reset winning cell scales whenever reducedMotion toggles on or wins clear
+  useEffect(() => {
+    if (reducedMotion || isSpinning || activeWins.length === 0 || inBonus) {
+      for (const [, node] of winCellRefs.current) {
+        node.scale?.set?.(1);
+      }
+    }
+  }, [reducedMotion, isSpinning, activeWins.length, inBonus]);
 
   // Emit sparks when base payline wins settle
   useEffect(() => {
@@ -457,6 +478,11 @@ export function GoldVaultScene({
 
     // Base spin reel strips
     if (!inBonus && isSpinning && reelStrips && !reducedMotion) {
+      if (activeSpinIdRef.current !== spinId) {
+        activeSpinIdRef.current = spinId;
+        spinStartMsRef.current = now;
+        firedStopsRef.current.clear();
+      }
       const elapsed = now - spinStartMsRef.current;
       for (let col = 0; col < GRID_COLS; col++) {
         const strip = stripRefs.current[col];
@@ -702,68 +728,69 @@ export function GoldVaultScene({
         </pixiContainer>
       )}
 
-      {/* Chamber well mask for base spinning reels */}
-      <pixiGraphics ref={maskRef} draw={drawMask} />
-
-      {/* Base mode 5x3 reels */}
+      {/* Base mode 5x3 reels and chamber well mask */}
       {!inBonus && (
-        <pixiContainer ref={reelsContainerRef}>
-          {isSpinning && reelStrips && !reducedMotion
-            ? COLUMN_INDICES.map((colIndex) => {
-                const strip = reelStrips[colIndex];
-                const initialY = -(strip.length - GRID_ROWS) * ROW_H;
-                return (
-                  <pixiContainer
-                    key={`${colIndex}-${spinId}`}
-                    ref={(node: Container | null) => {
-                      stripRefs.current[colIndex] = node;
-                    }}
-                    x={cellCenterX(colIndex)}
-                    y={initialY}
-                  >
-                    {strip.map((cell, itemIdx) => (
+        <>
+          <pixiGraphics label="reel-mask" ref={maskRef} draw={drawMask} />
+          <pixiContainer ref={reelsContainerRef}>
+            {isSpinning && reelStrips && !reducedMotion
+              ? COLUMN_INDICES.map((colIndex) => {
+                  const strip = reelStrips[colIndex];
+                  const initialY = -(strip.length - GRID_ROWS) * ROW_H;
+                  return (
+                    <pixiContainer
+                      key={`${colIndex}-${spinId}`}
+                      ref={(node: Container | null) => {
+                        stripRefs.current[colIndex] = node;
+                      }}
+                      x={cellCenterX(colIndex)}
+                      y={initialY}
+                    >
+                      {strip.map((cell, itemIdx) => (
+                        <pixiContainer
+                          key={itemIdx}
+                          x={0}
+                          y={WELL_Y + itemIdx * ROW_H + ROW_H / 2}
+                        >
+                          <CellVisual cell={cell} />
+                        </pixiContainer>
+                      ))}
+                    </pixiContainer>
+                  );
+                })
+              : COLUMN_INDICES.map((colIndex) =>
+                  ROW_INDICES.map((rowIndex) => {
+                    const key = `${rowIndex}-${colIndex}`;
+                    const cell = grid[rowIndex][colIndex];
+                    const isWin = winningCells.has(key);
+                    const alpha =
+                      isSpinning && reducedMotion
+                        ? 0.55
+                        : activeWins.length > 0 && !isWin
+                          ? 0.42
+                          : 1;
+                    return (
                       <pixiContainer
-                        key={itemIdx}
-                        x={0}
-                        y={WELL_Y + itemIdx * ROW_H + ROW_H / 2}
+                        key={key}
+                        ref={(node: Container | null) => {
+                          if (isWin && node) {
+                            winCellRefs.current.set(key, node);
+                          } else {
+                            winCellRefs.current.delete(key);
+                          }
+                        }}
+                        x={cellCenterX(colIndex)}
+                        y={cellCenterY(rowIndex)}
+                        scale={1}
+                        alpha={alpha}
                       >
                         <CellVisual cell={cell} />
                       </pixiContainer>
-                    ))}
-                  </pixiContainer>
-                );
-              })
-            : COLUMN_INDICES.map((colIndex) =>
-                ROW_INDICES.map((rowIndex) => {
-                  const key = `${rowIndex}-${colIndex}`;
-                  const cell = grid[rowIndex][colIndex];
-                  const isWin = winningCells.has(key);
-                  const alpha =
-                    isSpinning && reducedMotion
-                      ? 0.55
-                      : activeWins.length > 0 && !isWin
-                        ? 0.42
-                        : 1;
-                  return (
-                    <pixiContainer
-                      key={key}
-                      ref={(node: Container | null) => {
-                        if (isWin && node) {
-                          winCellRefs.current.set(key, node);
-                        } else {
-                          winCellRefs.current.delete(key);
-                        }
-                      }}
-                      x={cellCenterX(colIndex)}
-                      y={cellCenterY(rowIndex)}
-                      alpha={alpha}
-                    >
-                      <CellVisual cell={cell} />
-                    </pixiContainer>
-                  );
-                }),
-              )}
-        </pixiContainer>
+                    );
+                  }),
+                )}
+          </pixiContainer>
+        </>
       )}
 
       {/* Hold-and-Win 5x3 locked Coin chambers */}
