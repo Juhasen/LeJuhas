@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a8f5c4"/>
+      <stop offset="0.5" stop-color="#1fae5b"/>
+      <stop offset="1" stop-color="#05501f"/>
+    </linearGradient>
+  </defs>
+  <polygon points="76,32 180,32 216,68 216,188 180,224 76,224 40,188 40,68" fill="url(#g)" stroke="#043617" stroke-width="6" stroke-linejoin="round"/>
+  <polygon points="96,64 160,64 184,88 184,168 160,192 96,192 72,168 72,88" fill="#27c46a" stroke="#0b6b31" stroke-width="3"/>
+  <polygon points="112,92 144,92 156,104 156,152 144,164 112,164 100,152 100,104" fill="#5ee394" stroke="#159147" stroke-width="3"/>
+  <polygon points="76,32 180,32 160,64 96,64" fill="#c4ffd9" opacity="0.75"/>
+  <polygon points="40,68 72,88 72,168 40,188" fill="#18a04f" opacity="0.8"/>
+  <polygon points="216,68 184,88 184,168 216,188" fill="#0a6a2b" opacity="0.85"/>
+  <polygon points="76,224 96,192 160,192 180,224" fill="#07471c" opacity="0.85"/>
+  <rect x="108" y="98" width="18" height="40" rx="6" fill="#ffffff" opacity="0.55"/>
+</svg>
